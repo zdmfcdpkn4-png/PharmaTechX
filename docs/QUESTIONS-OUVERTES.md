@@ -377,6 +377,32 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+136. **Statut d'essai lu au moment de la réimpression** — posée le
+    08/12/2026, trente-deuxième question de l'audit des quatre chantiers,
+    chantier rapports. Corrige un écart plutôt qu'il ne réduit le texte.
+
+    Depuis le 02/10/2026, la procédure est scellée à l'émission. La mise en
+    service, elle, est encore lue au rendu (app/admin/rapports/[id]/
+    rendu.ts:50). Un rapport émis en phase d'essai et réimprimé après
+    MISE_EN_SERVICE porte donc « Document qualité · en service depuis le
+    … », contrairement à docs/DEPLOIEMENT.md:462-465, qui annonce que ces
+    rapports restent marqués « phase d'essai ». La base est unique et peut
+    être rétiquetée (question 23) : le cas peut se produire. La mention de
+    preuve (lib/mention.ts) lit la même valeur.
+    - **a (recommandé)** : Au rendu, comparer la date d'émission (heure de
+      Paris) au jour de MISE_EN_SERVICE : un rapport émis avant garde
+      « Phase d'essai — ne vaut pas preuve ». Même règle pour la mention de
+      preuve. La durée de conservation reste celle du moment. Contre :
+      repose sur une variable d'environnement modifiable après coup sans
+      trace en base.
+    - **b** : Sceller le statut (essai ou service) à l'émission, dans une
+      colonne, comme la procédure. Contre : un changement de schéma (« fais-
+      le dans la base » pour la production) ; les rapports déjà émis n'ont
+      pas de valeur scellée : il faut une règle de repli pour eux.
+    - **c** : Ne rien changer : la séparation par l'étiquette d'instance
+      (question 23) suffit. Contre : la base reste unique et rétiquetable :
+      la documentation promet un comportement que le code n'a pas.
+
 135. **Version du modèle et réimpression des rapports déjà émis** — posée
     le 08/12/2026, trente et unième question de l'audit des quatre
     chantiers, chantier rapports ; suit les questions 111 à 125.
@@ -406,6 +432,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       l'étiquette vN du dépôt (question 41). Contre : un auditeur voit deux
       présentations d'une même pièce sans rien qui les explique (réserve de
       la question 24).
+
+    Tranchée le même jour (choix c, réponse « C »). Aucune mention de
+    version sur le rapport ; un seul rendu, le nouveau ; le repère reste
+    l'étiquette vN du dépôt.
 
 134. **Avant le premier quiz : introduction de 15 s et visite guidée (tous
     profils)** — posée le 08/12/2026, trentième question de l'audit des

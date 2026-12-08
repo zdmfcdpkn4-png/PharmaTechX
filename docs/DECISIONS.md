@@ -9020,6 +9020,25 @@ en pastilles (109), pastille qui ouvre le quiz (112), « Mes résultats »
 première fois ; sur un poste partagé, l'introduction se rejoue à chaque
 nouvelle session de navigateur.
 
+## Version du modèle de rapport : aucune mention, un seul rendu (08/12/2026, question 135, choix c)
+
+**Question.** L'empreinte ne couvre pas le rendu : la nouvelle mise en page
+(questions 111 à 125) n'invalide aucun rapport ni visa. Mais le HTML est
+recalculé à chaque impression et à chaque paquet : une réimpression sort au
+nouveau modèle, différente de la copie classée.
+
+**Décidé.** Un seul rendu, le nouveau, pour tous les rapports, y compris
+ceux émis avant. Aucune mention de version de modèle sur le rapport. Le
+repère reste l'étiquette vN du dépôt (questions 21 et 41) ; le JSON garde
+« rapport/2 ».
+
+**Coût accepté.** Un auditeur peut voir deux présentations d'une même pièce
+(copie classée à l'ancien modèle, réimpression au nouveau) sans rien sur le
+papier qui l'explique : la réserve de la question 24 reste ouverte. Le même
+numéro, la même empreinte et les mêmes visas permettent de les rapprocher ;
+la procédure qualité devra le dire. Un paquet reproduit contient un HTML
+différent du paquet classé pour la même empreinte (question 33).
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
