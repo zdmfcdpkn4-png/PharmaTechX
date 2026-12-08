@@ -377,6 +377,36 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+135. **Version du modèle et réimpression des rapports déjà émis** — posée
+    le 08/12/2026, trente et unième question de l'audit des quatre
+    chantiers, chantier rapports ; suit les questions 111 à 125.
+
+    L'empreinte porte sur le résultat scellé et l'identifiant de l'agent,
+    pas sur le rendu : une nouvelle mise en page n'invalide aucun rapport ni
+    aucun visa. Mais le HTML est recalculé à chaque impression et à chaque
+    paquet : une réimpression sortira au nouveau modèle, différente de la
+    copie classée. La question 41 l'avait accepté pour le logo seul ; ici la
+    présentation du contenu change aussi, ce qui rouvre la réserve de la
+    question 24. Le JSON porte « rapport/2 » ; la codification du modèle
+    reste ouverte.
+    - **a (recommandé)** : Un seul rendu, le nouveau, pour tous les
+      rapports. Une version de modèle propre au rendu, distincte de la
+      version du JSON, est imprimée dans le pied (« modèle de rapport 2 »).
+      Une réimpression sort à ce modèle, avec le même numéro, la même
+      empreinte et les mêmes visas. Contre : la réimpression ne ressemble
+      plus à la copie classée ; un paquet reproduit contient un HTML
+      différent du paquet classé pour la même empreinte (question 33), ce
+      que la procédure doit expliquer ; le numéro choisi peut entrer en
+      conflit avec la codification encore ouverte.
+    - **b** : Sceller le numéro de modèle à l'émission (nouvelle colonne) et
+      garder l'ancien rendu pour les rapports émis avant. Contre : deux
+      chemins de rendu à maintenir, le motif qui avait fait écarter le
+      choix b de la question 20 ; une colonne en base.
+    - **c** : Aucune mention de version sur le rapport ; le repère reste
+      l'étiquette vN du dépôt (question 41). Contre : un auditeur voit deux
+      présentations d'une même pièce sans rien qui les explique (réserve de
+      la question 24).
+
 134. **Avant le premier quiz : introduction de 15 s et visite guidée (tous
     profils)** — posée le 08/12/2026, trentième question de l'audit des
     quatre chantiers, chantier agent ; tient compte de la question 121.
@@ -403,6 +433,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       l'identifiant, test/tutoriel.test.ts:37 casse.
     - **c** : Ne rien changer. Contre : jusqu'à 15 s et 5 clics avant de
       voir un module la première fois.
+
+    Tranchée le même jour (choix c, réponse « C »). L'introduction et la
+    visite restent telles quelles ; seuls les textes de la visite que
+    d'autres décisions rendent faux sont corrigés.
 
 133. **Liste des rapports : visas visibles, au-delà de 300** — posée le
     08/12/2026, vingt-neuvième question de l'audit des quatre chantiers,

@@ -9003,6 +9003,23 @@ quand restent sur la fiche du rapport et dans le registre CSV.
 ou le CSV. Le verdict retenu après arbitrage (`rapportRetenu`) doit être
 calculable en SQL : à vérifier à la réalisation.
 
+## Introduction et visite guidée inchangées (08/12/2026, question 134, choix c)
+
+**Question.** L'introduction animée (15 s, une fois par session de
+navigateur, avant la connexion, donc pour tous les profils) et la visite du
+poste (5 étapes) précèdent le premier module.
+
+**Décidé.** Rien ne change dans leur principe : l'introduction garde sa durée
+et sa fréquence (question 82 et décision du 27/09 maintenues), la visite du
+poste garde ses étapes. Seuls les textes de la visite que d'autres décisions
+du jour rendent faux sont corrigés à la réalisation : modules sur l'accueil
+en pastilles (109), pastille qui ouvre le quiz (112), « Mes résultats »
+(127), identifiant exigé avant tout quiz (121), Pilotage (132).
+
+**Coût accepté.** Jusqu'à 15 s et 5 clics avant de voir un module la
+première fois ; sur un poste partagé, l'introduction se rejoue à chaque
+nouvelle session de navigateur.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
