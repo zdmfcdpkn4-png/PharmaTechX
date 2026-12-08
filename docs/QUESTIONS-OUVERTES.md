@@ -377,6 +377,29 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+138. **Verre dépoli et fond animé : les retirer ou leur donner un repli** —
+    posée le 08/12/2026, trente-quatrième question de l'audit des quatre
+    chantiers, chantier design.
+
+    La feuille compte environ 19 surfaces floutées (39 déclarations,
+    préfixe -webkit- compris) et quatre formes floutées animées en fond
+    (app/globals.css:192-240). Le texte tient l'AA sur le verre (6,09:1,
+    calculé). La passation signale le coût sur les postes anciens et
+    demande un repli opaque, qui n'existe toujours pas. Le repli opaque
+    était le point 5 de la question 90, non retenu le 02/10. La question 89
+    garde le verre dépoli clair « tel quel ».
+    - **a (recommandé)** : Surfaces opaques (--surface) et fond uni (--fond)
+      partout. Le fond animé est retiré, les ombres sont gardées. Contre :
+      revient sur la question 89 et abandonne le langage visuel de la
+      refonte de septembre.
+    - **b** : Garder le verre, avec un repli opaque sous
+      prefers-reduced-transparency et en mode zone. Contre : repropose le
+      point 5 de la question 90, non retenu ; la prise en charge par Safari
+      sur iPad est [à vérifier] ; un repli partiel change les contrastes, à
+      remesurer.
+    - **c** : Ne rien changer. Contre : le coût sur les postes anciens n'a
+      jamais été mesuré.
+
 137. **Étiquettes d'information : des rôles, une seule définition** —
     posée le 08/12/2026, trente-troisième question de l'audit des quatre
     chantiers, chantier design ; suit la question 106.
@@ -401,6 +424,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       identiques pour deux sens.
     - **c** : Ne rien changer. Contre : les doublons et les couleurs écrites
       en dur restent.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Une
+    définition et cinq rôles ; les états passent à la pastille commune ;
+    capitales retirées ; corrigé inchangé.
 
 136. **Statut d'essai lu au moment de la réimpression** — posée le
     08/12/2026, trente-deuxième question de l'audit des quatre chantiers,

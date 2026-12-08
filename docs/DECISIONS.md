@@ -9064,6 +9064,24 @@ au démarrage, à valider avant tout déploiement en production). Le repli
 garde, pour l'existant seulement, la faiblesse d'une variable modifiable sans
 trace.
 
+## Étiquettes d'information : cinq rôles, une seule définition (08/12/2026, question 137, choix a)
+
+**Question.** `.etiquette` compte 11 variantes définies à trois endroits de
+`app/globals.css` ; « obligatoire » et « pharmacien » partagent une couleur ;
+« poste » utilise une couleur écrite en dur ; `attention` sert à plusieurs
+sens sans rapport.
+
+**Décidé.** Une seule définition regroupée et cinq rôles : neutre ;
+important (obligatoire, éliminatoire) ; code ; rôle (profil) ; corrigé
+(correct / incorrect, décision du 05/10, couleurs inchangées). Les
+étiquettes qui disent un état passent à la pastille commune (question 106),
+appel par appel. `ok` et `site` restent pour l'origine base / site. Les
+capitales sont retirées. Les couleurs viennent des jetons, aucune en dur.
+
+**Coût accepté.** Une soixantaine d'appels et des sélecteurs du parcours de
+bout en bout à reprendre ; la couleur exacte des pastilles du corrigé,
+vérifiée par le parcours, doit rester intacte.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
