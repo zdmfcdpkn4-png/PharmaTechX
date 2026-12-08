@@ -9039,6 +9039,31 @@ numéro, la même empreinte et les mêmes visas permettent de les rapprocher ;
 la procédure qualité devra le dire. Un paquet reproduit contient un HTML
 différent du paquet classé pour la même empreinte (question 33).
 
+## Statut d'essai scellé à l'émission (08/12/2026, question 136, choix b)
+
+**Question.** La procédure est scellée à l'émission depuis le 02/10/2026,
+mais la mise en service est lue au rendu : un rapport émis en phase d'essai
+et réimprimé après `MISE_EN_SERVICE` porte « Document qualité · en service
+depuis le … », contrairement à `docs/DEPLOIEMENT.md`. La base est unique et
+rétiquetable (question 23).
+
+**Décidé.** Le statut du rapport (phase d'essai ou en service) est scellé à
+l'émission dans une colonne, comme la procédure. Le rendu, la mention de
+preuve (`lib/mention.ts`) et les écrans de l'administration lisent cette
+valeur, jamais `MISE_EN_SERVICE` du moment. Un rapport émis en phase d'essai
+reste « Phase d'essai — ne vaut pas preuve » à toute réimpression.
+
+**Règle de repli pour les rapports déjà émis (sans valeur scellée).** Leur
+statut se déduit de la date d'émission comparée au jour de `MISE_EN_SERVICE`
+(heure de Paris). Cette déduction est faite au rendu, sans écrire en base ;
+la remplir une fois pour toutes dans la colonne serait une écriture en
+production, qui exige « fais-le dans la base ».
+
+**Coût accepté.** Un changement de schéma (colonne ajoutée par la migration
+au démarrage, à valider avant tout déploiement en production). Le repli
+garde, pour l'existant seulement, la faiblesse d'une variable modifiable sans
+trace.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

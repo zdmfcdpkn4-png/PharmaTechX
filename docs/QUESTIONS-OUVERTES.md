@@ -377,6 +377,31 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+137. **Étiquettes d'information : des rôles, une seule définition** —
+    posée le 08/12/2026, trente-troisième question de l'audit des quatre
+    chantiers, chantier design ; suit la question 106.
+
+    .etiquette compte 11 variantes, définies à trois endroits (app/
+    globals.css:452-484, 2342, 2792). « obligatoire » et « pharmacien » ont
+    la même couleur. « poste » utilise une couleur écrite en dur, partagée
+    avec le bouton de reprise. ok et site distinguent l'origine « base » ou
+    « site ». attention marque aussi un signalement ou l'administrateur
+    initial. Le parcours de bout en bout vérifie la couleur exacte des
+    pastilles du corrigé et cible .etiquette--attention dans des sens sans
+    rapport avec l'état.
+    - **a (recommandé)** : Une définition regroupée et cinq rôles : neutre,
+      important (obligatoire, éliminatoire), code, rôle, et corrigé
+      (correct/incorrect, décision du 05/10, inchangé). Les variantes d'état
+      passent à la pastille commune (question 106), appel par appel. ok et
+      site restent pour l'origine base/site. Les capitales sont retirées.
+      Contre : une soixantaine d'appels et des sélecteurs de bout en bout à
+      reprendre, en gardant intacte la couleur vérifiée du corrigé.
+    - **b** : Regrouper les trois définitions dispersées sans toucher aux
+      variantes. Contre : onze signaux restent à apprendre, dont deux
+      identiques pour deux sens.
+    - **c** : Ne rien changer. Contre : les doublons et les couleurs écrites
+      en dur restent.
+
 136. **Statut d'essai lu au moment de la réimpression** — posée le
     08/12/2026, trente-deuxième question de l'audit des quatre chantiers,
     chantier rapports. Corrige un écart plutôt qu'il ne réduit le texte.
@@ -402,6 +427,11 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Ne rien changer : la séparation par l'étiquette d'instance
       (question 23) suffit. Contre : la base reste unique et rétiquetable :
       la documentation promet un comportement que le code n'a pas.
+
+    Tranchée le même jour (choix b, réponse « B »). Le statut (essai ou
+    service) est scellé à l'émission dans une colonne, comme la procédure ;
+    règle de repli pour les rapports déjà émis ; aucune écriture en
+    production sans « fais-le dans la base ».
 
 135. **Version du modèle et réimpression des rapports déjà émis** — posée
     le 08/12/2026, trente et unième question de l'audit des quatre
