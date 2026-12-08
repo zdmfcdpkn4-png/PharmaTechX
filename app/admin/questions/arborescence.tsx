@@ -125,7 +125,7 @@ function ModuleArbre({ bm, profil, ctx }: { bm: BrancheModule; profil: ProfilTir
         open={estOuvert(bm.chemin, 3, ctx.etat)}
       >
         <summary>
-          <span className="etiquette etiquette--site">{m.etiquette}</span>
+          <span className="etiquette etiquette--code">{m.etiquette}</span>
           <span className="arbre-titre">{m.titre}</span>
           <Affichees ids={[m.id]} ctx={ctx} />
           <Compte c={c} />
@@ -183,7 +183,7 @@ function FiliereArbre({ f, ctx }: { f: BrancheFiliere; ctx: Contexte }) {
                     <span className="arbre-titre">Tous niveaux</span>
                   ) : (
                     <>
-                      <span className={`etiquette ${n.connu ? "etiquette--neutre" : "etiquette--attention"}`}>{n.code}</span>
+                      <span className={`etiquette ${n.connu ? "etiquette--neutre" : "etiquette--important"}`}>{n.code}</span>
                       <span className="arbre-titre">{n.libelle}</span>
                     </>
                   )}

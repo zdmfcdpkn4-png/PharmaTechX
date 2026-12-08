@@ -80,7 +80,7 @@ export default async function Signalements({
         {signalements.map((s) => (
           <li key={s.id} className="carte">
             <div className="etape-tete">
-              <span className={`etiquette ${s.statut === "ouvert" ? "etiquette--attention" : "etiquette--neutre"}`}>{LIBELLES_STATUT_SIGNALEMENT[s.statut]}</span>
+              <span className={`etiquette ${s.statut === "ouvert" ? "etiquette--important" : "etiquette--neutre"}`}>{LIBELLES_STATUT_SIGNALEMENT[s.statut]}</span>
               <strong>{s.motif}</strong>
               <span className="legende" style={{ marginLeft: "auto" }}>
                 {new Date(s.cree_le).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })} ·{" "}

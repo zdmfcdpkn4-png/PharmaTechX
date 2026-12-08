@@ -23,6 +23,7 @@ import {
 import { getReferentiel } from "@/content/referentiel-db";
 import { listeBlocs, modulesDeposesParBloc } from "@/content/blocs-db";
 import { LienModule } from "@/components/LienModule";
+import { PastilleEtat } from "@/components/PastilleEtat";
 import { getSession } from "@/lib/auth";
 import { baseConfiguree } from "@/lib/db";
 import { profilImpose } from "@/lib/profil-impose";
@@ -39,11 +40,11 @@ export const metadata: Metadata = {
 };
 
 const LIEUX: Record<string, { texte: string; classe: string }> = {
-  site: { texte: "Dans ce site", classe: "etiquette etiquette--site" },
-  terrain: { texte: "Au poste", classe: "etiquette etiquette--poste" },
+  site: { texte: "Dans ce site", classe: "etiquette etiquette--role" },
+  terrain: { texte: "Au poste", classe: "etiquette etiquette--role" },
   pharmacien: {
     texte: "Pharmacien",
-    classe: "etiquette etiquette--pharmacien",
+    classe: "etiquette etiquette--role",
   },
 };
 
@@ -309,11 +310,8 @@ export default async function Reperes({
                     {x.obligatoire && (
                       <span className="obligatoire">Obligatoire</span>
                     )}
-                    {!x.moduleId && (
-                      <span className="etiquette etiquette--attention">
-                        À rédiger
-                      </span>
-                    )}
+                    {/* État du module : la pastille commune (question 137, choix a). */}
+                    {!x.moduleId && <PastilleEtat pastille={{ etat: "a-rediger", detail: "" }} />}
                   </div>
                 ))}
               </div>

@@ -114,7 +114,7 @@ export default async function Personnel({
                   </td>
                   <td>{date(a.cree_le)}</td>
                   <td>
-                    <span className={`etiquette ${a.actif ? "etiquette--ok" : "etiquette--neutre"}`}>{a.actif ? "actif" : "clos"}</span>
+                    <span className={"etiquette etiquette--neutre"}>{a.actif ? "actif" : "clos"}</span>
                     {!a.actif && a.clos_le ? <span className="legende"> le {date(a.clos_le)}</span> : null}
                   </td>
                   {/* Codes reliés à l'identifiant (question 99, choix a) ; vide : il se rattache sous un code partagé. Un code de
@@ -126,7 +126,7 @@ export default async function Personnel({
                         {a.codes_tutorat.length > 0 ? (
                           <>
                             {" "}
-                            <span className="etiquette etiquette--neutre" title="Identifiant d'un tuteur : parcours, code personnel et rapports supervisés par un pharmacien">
+                            <span className="etiquette etiquette--role" title="Identifiant d'un tuteur : parcours, code personnel et rapports supervisés par un pharmacien">
                               tutorat
                             </span>
                           </>
@@ -160,7 +160,7 @@ export default async function Personnel({
                     {a.derniere_activite ? <span className="legende"> · {date(a.derniere_activite)}</span> : null}
                   </td>
                   <td>
-                    <span className={`etiquette ${a.code_defini ? "etiquette--ok" : "etiquette--neutre"}`}>{a.code_defini ? "défini" : "absent"}</span>{" "}
+                    <span className={"etiquette etiquette--neutre"}>{a.code_defini ? "défini" : "absent"}</span>{" "}
                     {a.code_defini && (
                       <form action={actionReinitialiserCode} style={{ display: "inline" }}>
                         <input type="hidden" name="id" value={a.id} />
@@ -244,7 +244,7 @@ export default async function Personnel({
                   <span className="legende">{date(l.emis_le)}</span>
                 </td>
                 <td>{decision.score} % · {LIBELLES_COURTS_VERDICT[verdictFinal]}</td>
-                <td><span className={`etiquette ${l.statut === "clos" ? "etiquette--ok" : "etiquette--attention"}`}>{LIBELLES_STATUT_RAPPORT[l.statut].split(" — ")[0]}</span></td>
+                <td><span className={`etiquette ${l.statut === "clos" ? "etiquette--neutre" : "etiquette--important"}`}>{LIBELLES_STATUT_RAPPORT[l.statut].split(" — ")[0]}</span></td>
                 <td>{l.nb_clos} clos / {l.nb_rapports}</td>
               </tr>
             );

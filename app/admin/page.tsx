@@ -312,8 +312,8 @@ export default async function Admin({
         {retenus.length === 0 && <li className="legende">Aucun code ne correspond à ces filtres.</li>}
         {retenus.map((a) => (
           <li key={a.id} className="carte">
-            <span className="etiquette">{a.role}</span> <strong>{a.libelle}</strong>{" "}
-            {!a.actif && <span className="etiquette etiquette--attention">révoqué</span>}
+            <span className="etiquette etiquette--role">{a.role}</span> <strong>{a.libelle}</strong>{" "}
+            {!a.actif && <span className="etiquette etiquette--important">révoqué</span>}
             <br />
             <span className="legende">
               {a.programme_id

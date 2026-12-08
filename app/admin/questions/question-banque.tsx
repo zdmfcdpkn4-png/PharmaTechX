@@ -88,26 +88,26 @@ export function EtiquettesQuestion({
 }) {
   return (
     <>
-      <span className="etiquette etiquette--site">{q.format === "SCH" ? "Schéma" : q.format}</span>
-      <span className={`etiquette ${q.statut === "valide" ? "etiquette--ok" : q.statut === "retire" ? "etiquette--neutre" : "etiquette--attention"}`}>
+      <span className="etiquette etiquette--code">{q.format === "SCH" ? "Schéma" : q.format}</span>
+      <span className={`etiquette ${q.statut === "valide" || q.statut === "retire" ? "etiquette--neutre" : "etiquette--important"}`}>
         {LIBELLES_STATUT[q.statut]}
       </span>
       {/* Validation par son auteur, permise à l'administration seule (23/09/2026) : elle se distingue. */}
       {q.statut === "valide" && q.valide_par_auteur && <span className="etiquette etiquette--neutre">Validée par son auteur</span>}
       {/* Question 54 (a + b) : le signalement se voit là où la question se corrige. */}
       {signalements > 0 && (
-        <span className="etiquette etiquette--attention">
+        <span className="etiquette etiquette--important">
           {signalements} signalement{signalements > 1 ? "s" : ""} ouvert{signalements > 1 ? "s" : ""}
         </span>
       )}
       {q.niveau_question ? (
         <span className="etiquette etiquette--neutre">{libellesNiveaux[q.niveau_question]}</span>
       ) : (
-        <span className="etiquette etiquette--attention">Niveau à préciser</span>
+        <span className="etiquette etiquette--important">Niveau à préciser</span>
       )}
-      {q.eliminatoire && <span className="etiquette etiquette--obligatoire">Éliminatoire</span>}
+      {q.eliminatoire && <span className="etiquette etiquette--important">Éliminatoire</span>}
       {q.reservee && <span className="etiquette etiquette--neutre">Réservée à l&apos;évaluation</span>}
-      {q.obligatoire && <span className="etiquette etiquette--neutre">Obligatoire</span>}
+      {q.obligatoire && <span className="etiquette etiquette--important">Obligatoire</span>}
       {q.situation_titre && <span className="etiquette etiquette--neutre">Situation : {q.situation_titre}</span>}
       {/* Question 74 : posée dans plusieurs modules, limitée à des profils. */}
       {ici && ici !== q.module_id ? (
@@ -120,11 +120,11 @@ export function EtiquettesQuestion({
         )
       )}
       {(q.profil_filieres.length > 0 || q.profil_niveaux.length > 0) && (
-        <span className={`etiquette ${horsProfil ? "etiquette--attention" : "etiquette--neutre"}`}>
+        <span className={`etiquette ${horsProfil ? "etiquette--important" : "etiquette--neutre"}`}>
           {horsProfil ? "Hors du profil de cette branche" : "Profils limités"}
         </span>
       )}
-      {stat && questionARevoir(stat.reperes) && <span className="etiquette etiquette--attention">À revoir (statistiques)</span>}
+      {stat && questionARevoir(stat.reperes) && <span className="etiquette etiquette--important">À revoir (statistiques)</span>}
     </>
   );
 }

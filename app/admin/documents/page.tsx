@@ -203,7 +203,7 @@ export default async function Documents({
             <span className="etiquette etiquette--neutre">{libelleNature(d.nature)}</span>{" "}
             {d.nature === "synthese" && (
               <>
-                <span className={`etiquette ${d.statut === "valide" ? "etiquette--ok" : d.statut === "retire" ? "etiquette--neutre" : "etiquette--attention"}`}>
+                <span className={`etiquette ${d.statut === "valide" || d.statut === "retire" ? "etiquette--neutre" : "etiquette--important"}`}>
                   {LIBELLES_STATUT_FICHE[d.statut]}
                 </span>{" "}
               </>

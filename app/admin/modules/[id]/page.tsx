@@ -41,7 +41,7 @@ export default async function ModuleDepose({
       </p>
       <section className="panneau-titre">
         <ul className="meta-module" style={{ margin: 0 }}>
-          <li className={`etiquette ${m.statut === "publie" ? "etiquette--ok" : m.statut === "retire" ? "etiquette--neutre" : "etiquette--attention"}`}>
+          <li className={`etiquette ${m.statut === "publie" || m.statut === "retire" ? "etiquette--neutre" : "etiquette--important"}`}>
             {STATUTS_MODULE[m.statut]}
           </li>
           <li className="legende">

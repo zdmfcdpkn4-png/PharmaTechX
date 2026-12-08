@@ -109,14 +109,14 @@ export default async function Connexion({
               <Badge nom="preparation" taille={28} />
               <div>
                 <strong>Poste de travail</strong>{" "}
-                <span className="etiquette etiquette--neutre">apprenant</span>
+                <span className="etiquette etiquette--role">apprenant</span>
                 <p>Modules, entraînements, évaluations, rapport.</p>
               </div>
             </li>
             <li>
               <Badge nom="formation" taille={28} />
               <div>
-                <strong>Tutorat</strong> <span className="etiquette etiquette--neutre">N3</span>
+                <strong>Tutorat</strong> <span className="etiquette etiquette--role">N3</span>
                 <p>
                   Et&nbsp;: banque de questions, dépôts, signalements, codes de poste
                   {conservation ? ", identifiants d'agents, visa tuteur" : ""}.
@@ -127,7 +127,7 @@ export default async function Connexion({
               <Badge nom="controle" taille={28} />
               <div>
                 <strong>Administration</strong>{" "}
-                <span className="etiquette etiquette--neutre">pharmacien</span>
+                <span className="etiquette etiquette--role">pharmacien</span>
                 <p>
                   Et&nbsp;: codes de tous rôles, référentiel, barème, journal
                   {conservation ? ", visa pharmacien, annulation et purge" : ""}.

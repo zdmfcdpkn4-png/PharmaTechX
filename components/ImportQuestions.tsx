@@ -372,23 +372,23 @@ function ApercuImport({
                   />
                   <span>Exclure</span>
                 </label>
-                <span className="etiquette etiquette--site">{libelleFormat(formats[i])}</span>
+                <span className="etiquette etiquette--code">{libelleFormat(formats[i])}</span>
                 {q.niveauQuestion ? (
                   <span className="etiquette etiquette--neutre">{libellesNiveaux[q.niveauQuestion]}</span>
                 ) : (
-                  <span className="etiquette etiquette--attention">Niveau à préciser</span>
+                  <span className="etiquette etiquette--important">Niveau à préciser</span>
                 )}
-                {!choix[i] && <span className="etiquette etiquette--attention">Module à choisir</span>}
-                {q.eliminatoire && <span className="etiquette etiquette--obligatoire">Éliminatoire</span>}
-                {!q.corrigeDetecte && <span className="etiquette etiquette--attention">Sans corrigé</span>}
+                {!choix[i] && <span className="etiquette etiquette--important">Module à choisir</span>}
+                {q.eliminatoire && <span className="etiquette etiquette--important">Éliminatoire</span>}
+                {!q.corrigeDetecte && <span className="etiquette etiquette--important">Sans corrigé</span>}
                 {q.format === "SCH" ? (
-                  <span className={`etiquette ${q.imageId ? "etiquette--neutre" : "etiquette--attention"}`}>
+                  <span className={`etiquette ${q.imageId ? "etiquette--neutre" : "etiquette--important"}`}>
                     {q.imageId ? "Image appariée" : "Image à choisir"}
                   </span>
                 ) : images[i] ? (
                   <span className="etiquette etiquette--neutre">{images[i] === q.imageId ? "Image appariée" : "Image ajoutée"}</span>
                 ) : q.imageNom || q.imageAlt || q.imageAnnoncee ? (
-                  <span className="etiquette etiquette--attention">Image à ajouter</span>
+                  <span className="etiquette etiquette--important">Image à ajouter</span>
                 ) : null}
               </div>
               <div className="rangee apercu-rattachement">

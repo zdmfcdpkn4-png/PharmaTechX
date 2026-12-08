@@ -41,9 +41,9 @@ const MESSAGES: Record<string, string> = {
 };
 
 const COULEURS: Record<string, string> = {
-  acquis: "etiquette--ok",
-  non_acquis: "etiquette--attention",
-  indetermine: "etiquette--obligatoire",
+  acquis: "etiquette--neutre",
+  non_acquis: "etiquette--important",
+  indetermine: "etiquette--important",
   non_concluant: "etiquette--neutre",
 };
 

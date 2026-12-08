@@ -313,7 +313,7 @@ export default async function Accueil({
             className={`bouton bouton--compact ${programmeOuvert?.id === x.id ? "" : "bouton--discret"}`}
             aria-label={`${x.nom}, programme à la carte, ${MENTION_DEGRADE}`}
           >
-            {x.nom} <span className="etiquette etiquette--attention">dégradé</span>
+            {x.nom} <span className="etiquette etiquette--important">dégradé</span>
           </Link>
         ))}
       </nav>

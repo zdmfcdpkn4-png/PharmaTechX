@@ -149,7 +149,7 @@ export default async function Statistiques({ searchParams }: { searchParams: Pro
                 {bilans.map((b) => (
                   <li key={b.moduleId}>
                     <div className="etape-tete">
-                      {b.aRevoir && <span className="etiquette etiquette--echec">À revoir</span>}
+                      {b.aRevoir && <span className="etiquette etiquette--important">À revoir</span>}
                       <Link href={avecFiltres(`/admin/statistiques/${encodeURIComponent(b.moduleId)}`, f.parametres.filter(([k]) => k === "periode"))}>
                         {b.titre}
                       </Link>

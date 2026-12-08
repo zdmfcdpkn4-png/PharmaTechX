@@ -1248,9 +1248,9 @@ export function Evaluation({
       <div className="etape-tete" id={sousLaQuestion ? `correction-${d.questionId}` : undefined}>
         <strong>Question {i + 1}</strong>
         <span className="etiquette etiquette--neutre">{etatLisible(d)}</span>
-        {d.eliminatoire && <span className="etiquette etiquette--obligatoire">Éliminatoire</span>}
+        {d.eliminatoire && <span className="etiquette etiquette--important">Éliminatoire</span>}
         {d.reservee && <span className="etiquette etiquette--neutre">Réservée à l&apos;évaluation</span>}
-        {d.obligatoire && <span className="etiquette etiquette--neutre">Obligatoire</span>}
+        {d.obligatoire && <span className="etiquette etiquette--important">Obligatoire</span>}
         <span style={{ marginLeft: "auto", fontWeight: 650 }}>{nombre(d.note)} pt</span>
       </div>
       {!sousLaQuestion && (
@@ -1328,10 +1328,10 @@ export function Evaluation({
           <span className="question-numero" aria-hidden="true">
             Question {i + 1} / {total}
           </span>
-          <span className="etiquette etiquette--site">{libelleFormat(q)}</span>
-          {q.eliminatoire && <span className="etiquette etiquette--obligatoire">Éliminatoire</span>}
+          <span className="etiquette etiquette--code">{libelleFormat(q)}</span>
+          {q.eliminatoire && <span className="etiquette etiquette--important">Éliminatoire</span>}
           {q.reservee && <span className="etiquette etiquette--neutre">Réservée à l&apos;évaluation</span>}
-          {q.obligatoire && <span className="etiquette etiquette--neutre">Obligatoire</span>}
+          {q.obligatoire && <span className="etiquette etiquette--important">Obligatoire</span>}
         </div>
 
         {q.type === "TAT" ? (

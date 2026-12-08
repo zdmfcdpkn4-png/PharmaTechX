@@ -53,7 +53,7 @@ export function SectionFiches({
             <li key={f.id} className="fiche-ligne">
               <div className="etape-tete">
                 <span
-                  className={`etiquette ${f.statut === "valide" ? "etiquette--ok" : f.statut === "retire" ? "etiquette--neutre" : "etiquette--attention"}`}
+                  className={`etiquette ${f.statut === "valide" || f.statut === "retire" ? "etiquette--neutre" : "etiquette--important"}`}
                 >
                   {LIBELLES_STATUT_FICHE[f.statut]}
                 </span>
@@ -61,7 +61,7 @@ export function SectionFiches({
                   <span className="etiquette etiquette--neutre">Validée par son auteur</span>
                 )}
                 {f.signalements_ouverts > 0 && (
-                  <span className="etiquette etiquette--attention">
+                  <span className="etiquette etiquette--important">
                     {f.signalements_ouverts} signalement{f.signalements_ouverts > 1 ? "s" : ""} ouvert{f.signalements_ouverts > 1 ? "s" : ""}
                   </span>
                 )}

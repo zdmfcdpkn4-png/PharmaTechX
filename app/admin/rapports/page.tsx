@@ -185,7 +185,7 @@ export default async function Rapports({
                   {r.arbitrage ? <span className="legende"> (arbitré)</span> : null}
                   {decision.verdictBrut === "indetermine" && !r.arbitrage && r.statut === "emis" ? <span className="legende"> — arbitrage attendu</span> : null}
                 </td>
-                <td><span className={`etiquette ${r.statut === "clos" ? "etiquette--ok" : r.statut === "annule" ? "etiquette--neutre" : "etiquette--attention"}`}>{LIBELLES_STATUT_RAPPORT[r.statut].split(" — ")[0]}</span></td>
+                <td><span className={`etiquette ${r.statut === "clos" || r.statut === "annule" ? "etiquette--neutre" : "etiquette--important"}`}>{LIBELLES_STATUT_RAPPORT[r.statut].split(" — ")[0]}</span></td>
                 <td>
                   {(() => {
                     const m = mentionDePreuve(

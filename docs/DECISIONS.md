@@ -9130,6 +9130,32 @@ capitales sont retirées. Les couleurs viennent des jetons, aucune en dur.
 bout en bout à reprendre ; la couleur exacte des pastilles du corrigé,
 vérifiée par le parcours, doit rester intacte.
 
+**Fait (08/12/2026).** Une seule définition regroupée dans `app/globals.css`
+(« Étiquettes d'information ») : neutre (`.etiquette`, `--neutre`),
+important (`--important`), code (`--code`), rôle (`--role`), corrigé
+(`--correct`, `--incorrect`), plus `--ok` et `--site` pour la seule origine
+base / site. Les variantes `--attention`, `--obligatoire`, `--pharmacien`,
+`--poste` et `--echec` disparaissent ; capitales retirées ; couleurs par
+jetons, dont deux nouveaux (`--marque-accent-fond`, `--turquoise-fond`, qui
+remplace le turquoise écrit en dur). Les pastilles du corrigé gardent fond et
+texte exacts. Appel par appel : obligatoire, éliminatoire et ce qui appelle
+un geste (à vérifier, brouillon, révoqué, niveau à préciser, signalement
+ouvert, à revoir, taux d'erreur, verrouillé, échéance de maintien, parcours
+dégradé, texte à rédiger, image ou module à choisir, sans corrigé, verdict
+non acquis ou indéterminé) → important ; publié, validé, retiré, clos,
+actif, renseigné, défini, acquis → neutre ; formats (QCM, Schéma…) et codes
+de module de la banque → code ; profils de la connexion, rôle d'un code,
+tutorat et lieux des étapes des Repères → rôle. Un seul appel disait un état
+de module au sens de la pastille : « À rédiger » du programme complet des
+Repères, qui passe à la pastille commune. Restent étiquettes, faute d'état
+de pastille qui leur corresponde : le statut éditorial d'un module (publié,
+brouillon, retiré) et « Texte à rédiger » sur la carte de l'apprenant, qui
+porte déjà sa pastille (une seule par carte, question 106).
+
+**Vérifié.** `npm run verifier` : 548 tests verts. Le parcours de bout en
+bout suit les nouvelles classes et contrôle désormais aussi la couleur du
+texte des pastilles du corrigé (blanc), en plus de leur fond.
+
 ## Verre dépoli et fond animé gardés (08/12/2026, question 138, choix c)
 
 **Question.** Environ 19 surfaces floutées et quatre formes floutées animées

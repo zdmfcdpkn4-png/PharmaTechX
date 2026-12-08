@@ -65,11 +65,11 @@ export default async function Programmes({
           {retenus.length === 0 && <li className="legende">Aucun programme ne correspond à ces filtres.</li>}
           {retenus.map((x) => (
             <li key={x.id} className="carte programme-ligne">
-              <span className="etiquette etiquette--attention">{MENTION_DEGRADE}</span>{" "}
+              <span className="etiquette etiquette--important">{MENTION_DEGRADE}</span>{" "}
               <strong>
                 <Link href={`/admin/programmes/${x.id}`}>{x.nom}</Link>
               </strong>{" "}
-              <span className={`etiquette${x.statut === "valide" ? "" : " etiquette--neutre"}`}>
+              <span className={"etiquette etiquette--neutre"}>
                 {LIBELLES_STATUT_PROGRAMME[x.statut]}
               </span>
               <br />

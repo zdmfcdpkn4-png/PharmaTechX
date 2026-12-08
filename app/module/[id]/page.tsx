@@ -301,7 +301,7 @@ export default async function PageModule({
               {mod.critereId === A_PRECISER ? <code className="a-preciser">{A_PRECISER}</code> : mod.critereId}
             </li>
           )}
-          {critere?.obligatoire && <li className="etiquette etiquette--obligatoire">Obligatoire</li>}
+          {critere?.obligatoire && <li className="etiquette etiquette--important">Obligatoire</li>}
         </ul>
         <div className="titre-vignette">
           {/* Acquis à l'écran : la vignette porte la coche de validation (06/10/2026). */}

@@ -310,7 +310,7 @@ export default async function FicheStatistique({
                 {manques.map((e) => (
                   <li key={`${e.questionId}-${e.nature}-${e.element}`}>
                     <div className="etape-tete">
-                      <span className="etiquette etiquette--echec">{e.tauxErreur.taux} %</span>
+                      <span className="etiquette etiquette--important">{e.tauxErreur.taux} %</span>
                       <span>
                         <strong>{NATURES[e.nature]}</strong> : {court(e.element, 160)}
                       </span>

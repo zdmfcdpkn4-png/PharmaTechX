@@ -66,6 +66,8 @@
   --hdv-rose: #e82a63;
   --hdv-turquoise: #46b4b3;
   --hdv-jaune: #f4c137;
+  /* Fond turquoise clair (étiquette « rôle ») : texte dessus = 14:1. */
+  --turquoise-fond: #dff0f0;
 
   --marque: #005586;
   --marque-fonce: #003f65;
@@ -73,6 +75,8 @@
   --marque-accent: #e82a63;
   /* Rose assombri, réservé aux fonds portant du petit texte blanc (AA). */
   --marque-accent-texte: #b41f4d;
+  /* Fond rosé des étiquettes « important » (question 137) : #b41f4d dessus = 5,6:1. */
+  --marque-accent-fond: #fbe9ef;
   --marque-contraste: #ffffff;
   --marque-anneau: rgba(0, 85, 134, 0.28);
 
@@ -453,42 +457,60 @@ a.carte-lien:hover .carte {
 .grille { display: grid; gap: 0.875rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
 
 /* =============================================================================
- * Étiquettes et états
- * Jamais la couleur seule : chaque état porte aussi un libellé en texte.
+ * Étiquettes d'information (question 137, choix a)
+ * Une seule définition, cinq rôles ; jamais la couleur seule : chaque
+ * étiquette porte son libellé en texte, en casse normale. Un état de module
+ * ne s'y dit pas : il a sa pastille commune (`.pastille-etat`, question 106).
+ *   neutre     — l'étiquette par défaut (`.etiquette` ou `--neutre`) ;
+ *   important  — obligatoire, éliminatoire, et ce qui appelle un geste ;
+ *   code       — un code ou un format (critère, module, QCM…) ;
+ *   rôle       — un profil ou un lieu d'étape (apprenant, pharmacien, au poste…) ;
+ *   corrigé    — `--correct` / `--incorrect` (décision du 05/10/2026,
+ *                couleurs inchangées, vérifiées par le parcours).
+ * Restent, pour la seule origine d'un élément : `--ok` (fiche de base) et
+ * `--site` (déposé sur le site). Couleurs : jetons seulement. Contrastes
+ * calculés : neutre 5,5:1, important 5,6:1, code 9,6:1, rôle 14:1.
  * ========================================================================== */
 
-.etiquette {
+.etiquette,
+.etiquette--neutre {
   display: inline-block;
   font-size: var(--taille-14);
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  padding: 0.1875rem 0.5625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  padding: 0.125rem 0.5625rem;
   border-radius: 999px;
-  background: var(--marque-clair);
-  color: var(--marque-fonce);
-  border: 1px solid transparent;
+  border: 1px solid var(--bord);
+  background: var(--surface-douce);
+  color: var(--texte-doux);
 }
+.etiquette--important { background: var(--marque-accent-fond); color: var(--marque-accent-texte); border-color: var(--marque-accent-texte); }
 .etiquette--code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  text-transform: none;
-  letter-spacing: 0;
   border-radius: 5px;
+  background: var(--marque-clair);
+  color: var(--marque-fonce);
+  border-color: transparent;
 }
-.etiquette--obligatoire { background: var(--marque-accent-texte); color: #ffffff; }
-.etiquette--site { background: var(--marque); color: #ffffff; }
-.etiquette--poste { background: #dff0f0; color: var(--texte); border-color: var(--hdv-turquoise); }
-.etiquette--pharmacien { background: var(--marque-accent-texte); color: #ffffff; }
-.etiquette--neutre { background: var(--surface-douce); color: var(--texte-doux); border-color: var(--bord); }
-.etiquette--attention { background: var(--alerte-fond); color: var(--alerte); }
+.etiquette--role { background: var(--turquoise-fond); color: var(--texte); border-color: var(--hdv-turquoise); }
 /* Pastilles du corrigé (05/10/2026, demande directe) : « correct » sur une
    proposition attendue ou vraie, « incorrect » sur les autres. Fond plein,
    texte blanc : 6,5:1 sur --succes, 7,9:1 sur --echec. Même largeur pour
    les deux : les textes qu'elles ouvrent s'alignent. */
 .etiquette--correct,
-.etiquette--incorrect { color: #ffffff; white-space: nowrap; min-width: 6.5rem; text-align: center; }
+.etiquette--incorrect { color: var(--marque-contraste); border-color: transparent; font-weight: 700; white-space: nowrap; min-width: 6.5rem; text-align: center; }
 .etiquette--correct { background: var(--succes); }
 .etiquette--incorrect { background: var(--echec); }
+/* Origine seulement : base (fiche) ou site. */
+.etiquette--ok { background: var(--succes-fond); color: var(--succes); border-color: transparent; }
+.etiquette--site { background: var(--marque); color: var(--marque-contraste); border-color: transparent; }
+.propositions-corrigees .etiquette { vertical-align: 0.0625rem; }
+.ordonnable-texte .etiquette { margin-left: 0.5rem; }
+/* Module sans question : en retrait par la couleur, pas par la transparence,
+   qui portait l'étiquette à 2,75:1 et la légende à 2,37:1 (contrôle axe du
+   22/09/2026) ; dans la couverture comme dans l'arborescence de la banque. */
+.arbre-module--vide .etiquette--code,
+.arbo-module--vide > summary .etiquette--code { background: var(--surface-douce); color: var(--texte-doux); }
 
 .a-preciser {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -871,7 +893,6 @@ fieldset.question {
 }
 .justif-proposition--option { margin: -0.5rem 0 0 1.25rem; }
 .propositions-corrigees { list-style: none; margin: 0.25rem 0; padding: 0; display: grid; gap: 0.625rem; max-width: 66ch; line-height: 1.5; }
-.propositions-corrigees .etiquette { vertical-align: 0.0625rem; }
 .propositions-corrigees .justif-proposition { margin-top: 0.25rem; }
 .apercu-options li:has(.justif-proposition) { flex-wrap: wrap; }
 .apercu-options .justif-proposition { font-size: var(--taille-14); }
@@ -2383,7 +2404,6 @@ fieldset.groupe { margin: 0.75rem 0; padding: 0.875rem 1rem; border: 1px solid v
 .relecture { margin: 0.5rem 0 0; font-size: var(--taille-16); max-width: 72ch; }
 .relecture p { margin: 0.25rem 0 0; }
 .relecture > summary { cursor: pointer; font-size: var(--taille-14); font-weight: 600; color: var(--marque); }
-.etiquette--ok { background: var(--succes-fond); color: var(--succes); }
 
 .nav-admin {
   display: flex; flex-wrap: wrap; gap: 0.375rem;
@@ -2517,10 +2537,7 @@ details.sources li { font-size: var(--taille-14); line-height: 1.5; max-width: n
 }
 .arbre-module > a { display: flex; align-items: center; gap: 0.5rem; flex: 1 1 18rem; text-decoration: none; }
 .arbre-module > a:hover .arbre-titre { text-decoration: underline; }
-/* Module sans question : en retrait par la couleur, pas par la transparence,
-   qui portait l'étiquette à 2,75:1 et la légende à 2,37:1 (contrôle axe du
-   22/09/2026). */
-.arbre-module--vide .etiquette--site { background: var(--surface-douce); color: var(--texte-doux); }
+/* Module sans question : son étiquette, voir « Étiquettes d'information ». */
 .arbre-module--vide .arbre-titre { color: var(--texte-doux); }
 .arbre-module--actif { background: var(--marque-clair); border-radius: var(--rayon-sm); }
 .arbre-titre { font-size: var(--taille-16); }
@@ -2571,7 +2588,6 @@ details.sources li { font-size: var(--taille-14); line-height: 1.5; max-width: n
 .arbo-enfants { margin: 0 0 0.25rem 1.125rem; padding-left: 0.5rem; border-left: 2px solid var(--bord); }
 .arbo-module > summary { border-top: 1px solid var(--bord); border-radius: 0; }
 /* Module sans question : en retrait par la couleur, comme dans la couverture. */
-.arbo-module--vide > summary .etiquette--site { background: var(--surface-douce); color: var(--texte-doux); }
 .arbo-module--vide > summary .arbre-titre { color: var(--texte-doux); }
 .arbo-liens { margin: 0.25rem 0 0.5rem; }
 .arbo-rien { margin: 0 0 0.5rem; }
@@ -2833,7 +2849,6 @@ body.a-selection .retour-haut { bottom: calc(var(--hauteur-selection, 9rem) + 1.
 .case-seule input { width: 18px; height: 18px; accent-color: var(--marque); }
 
 /* ── tableau de bord de pilotage ─────────────────────────────────────────── */
-.etiquette--echec { background: var(--echec-fond); color: var(--echec); }
 
 .filtres-pilotage .rangee { align-items: end; }
 .actions--fin { margin-top: 0; justify-content: flex-end; }
@@ -3043,7 +3058,6 @@ body.a-selection .retour-haut { bottom: calc(var(--hauteur-selection, 9rem) + 1.
 }
 .ordonnable-texte { flex: 1 1 12rem; min-width: 0; }
 .ordonnable-texte code { margin-right: 0.25rem; }
-.ordonnable-texte .etiquette { margin-left: 0.5rem; }
 .ordonnable-fleches { flex: none; display: flex; gap: 0.25rem; }
 .ordonnable-fleches [aria-disabled="true"] { opacity: 0.4; cursor: default; }
 @media (max-width: 40rem) {

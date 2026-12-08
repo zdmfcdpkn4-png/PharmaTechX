@@ -100,7 +100,7 @@ export default async function ACompleter({ searchParams }: { searchParams: Promi
                   <div className="etape-tete">
                     <h3 style={{ margin: 0 }}>{c.libelle}</h3>
                     {v ? (
-                      <span className="etiquette etiquette--ok">Renseigné</span>
+                      <span className="etiquette etiquette--neutre">Renseigné</span>
                     ) : (
                       <code className="a-preciser">[à compléter]</code>
                     )}

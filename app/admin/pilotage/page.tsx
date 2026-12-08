@@ -326,7 +326,7 @@ export default async function Pilotage({
                 {difficiles.map((q) => (
                   <li key={q.question_id}>
                     <div className="etape-tete">
-                      <span className="etiquette etiquette--echec">{q.taux} %</span>
+                      <span className="etiquette etiquette--important">{q.taux} %</span>
                       <span>{q.enonce || q.question_id}</span>
                       <span className="legende" style={{ marginLeft: "auto" }}>
                         {q.reussies} / {q.posees}
@@ -367,7 +367,7 @@ export default async function Pilotage({
                   const a = attenteDe(r.statut, r.verdict_brut, r.arbitre);
                   return (
                     <li key={r.id} className="ligne-attente">
-                      <span className={`etiquette ${r.verrouille ? "etiquette--echec" : "etiquette--attention"}`}>
+                      <span className={"etiquette etiquette--important"}>
                         {r.verrouille ? "Verrouillé" : a ? LIBELLES_ATTENTE[a] : "—"}
                       </span>
                       <Link href={`/admin/rapports/${r.id}`}>{r.numero}</Link>
@@ -411,7 +411,7 @@ export default async function Pilotage({
                   .map((l) => (
                     <li key={`${l.agent_identifiant}-${l.module_id}`} className="ligne-attente">
                       <span
-                        className={`etiquette ${l.mois >= maintien.periodiciteMois ? "etiquette--attention" : "etiquette--ok"}`}
+                        className={`etiquette ${l.mois >= maintien.periodiciteMois ? "etiquette--important" : "etiquette--neutre"}`}
                       >
                         {libelleAnciennete(l.mois)}
                       </span>

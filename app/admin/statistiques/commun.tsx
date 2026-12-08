@@ -120,7 +120,7 @@ export function Reperes({ reperes }: { reperes: readonly Repere[] }) {
   return (
     <>
       {reperes.map((r) => (
-        <span key={r} className={`etiquette ${r === "tres-facile" ? "etiquette--neutre" : "etiquette--attention"}`}>
+        <span key={r} className={`etiquette ${r === "tres-facile" ? "etiquette--neutre" : "etiquette--important"}`}>
           {LIBELLES_REPERE[r]}
         </span>
       ))}

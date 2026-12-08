@@ -135,7 +135,7 @@ export default async function Modules({
           <li key={m.id} className="carte">
             <div className="etape-tete">
               <span
-                className={`etiquette ${m.statut === "publie" ? "etiquette--ok" : m.statut === "retire" ? "etiquette--neutre" : "etiquette--attention"}`}
+                className={`etiquette ${m.statut === "publie" || m.statut === "retire" ? "etiquette--neutre" : "etiquette--important"}`}
               >
                 {STATUTS_MODULE[m.statut]}
               </span>

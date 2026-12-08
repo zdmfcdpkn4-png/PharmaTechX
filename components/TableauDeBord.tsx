@@ -160,7 +160,7 @@ function CarteModule({
         <PastilleEtat pastille={pastilleDuModule(etat)} />
       </div>
       <ul className="meta-module">
-        {rang ? <li className="etiquette">n° {rang}</li> : null}
+        {rang ? <li className="etiquette etiquette--neutre">n° {rang}</li> : null}
         {m.origine === "base" && <li className="etiquette etiquette--site">Module déposé</li>}
         {m.origine === "base" && m.critereId === A_PRECISER ? null : (
           <>
@@ -173,12 +173,12 @@ function CarteModule({
           </>
         )}
         {evaluable ? (
-          <li className="etiquette">
+          <li className="etiquette etiquette--neutre">
             {m.nbQuestions} question{m.nbQuestions > 1 ? "s" : ""}
             {m.nbSituations > 0 ? ` · ${m.nbSituations} mise${m.nbSituations > 1 ? "s" : ""} en situation` : ""}
           </li>
         ) : null}
-        {!m.redige && etat !== "a-rediger" && <li className="etiquette etiquette--attention">Texte à rédiger</li>}
+        {!m.redige && etat !== "a-rediger" && <li className="etiquette etiquette--important">Texte à rédiger</li>}
       </ul>
 
       <h3>{m.titre}</h3>
@@ -612,7 +612,7 @@ export function TableauDeBord({
       {aLaCarte ? (
         <section className="carte bandeau-degrade" id="composer" aria-labelledby="t-carte">
           <p className="sur-titre" style={{ marginTop: 0 }}>
-            <span className="etiquette etiquette--attention">{MENTION_DEGRADE}</span>
+            <span className="etiquette etiquette--important">{MENTION_DEGRADE}</span>
           </p>
           <h2 id="t-carte">Programme à la carte « {aLaCarte.nom} »</h2>
           {aLaCarte.destinataire && <p style={{ margin: "0 0 .5rem" }}>Pour : {aLaCarte.destinataire}.</p>}

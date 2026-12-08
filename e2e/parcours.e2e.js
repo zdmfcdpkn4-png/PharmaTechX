@@ -839,10 +839,10 @@ Justification : cf. procédure interne.`,
 
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b6-11&statut=a_verifier");
   const alphaBeta = page.locator(".question-ligne:has-text('lesquelles sont fausses')");
-  assert.equal(await alphaBeta.locator(".etiquette--site").innerText(), "QCM", "enregistrée dans le format choisi à l'aperçu");
+  assert.equal(await alphaBeta.locator(".etiquette--code").innerText(), "QCM", "enregistrée dans le format choisi à l'aperçu");
   assert.equal(await page.locator(".question-ligne:has-text('Laquelle est juste')").count(), 1);
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b6-10&statut=a_verifier");
-  assert.equal(await page.locator(".question-ligne:has-text('réception des matières premières') .etiquette--site").innerText(), "QIM");
+  assert.equal(await page.locator(".question-ligne:has-text('réception des matières premières') .etiquette--code").innerText(), "QIM");
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b1-05&statut=a_verifier");
   assert.equal(await page.locator(".question-ligne:has-text('incendie')").count(), 1);
   ok("dépôt mêlé : module proposé avec ses mots, ligne Module lue ou inconnue, intertitre, corrigé à l'envers signalé puis corrigé, rien sans module, trois modules servis");
@@ -993,16 +993,16 @@ Justification : cf. procédure interne.`,
   const pastilleDe = async (k) =>
     lignesCorrigees.nth(k).evaluate((li) => {
       const p = li.firstElementChild;
-      return { classe: p?.className, texte: p?.textContent, fond: p ? getComputedStyle(p).backgroundColor : null };
+      return { classe: p?.className, texte: p?.textContent, fond: p ? getComputedStyle(p).backgroundColor : null, encre: p ? getComputedStyle(p).color : null };
     });
   assert.deepEqual(
     await pastilleDe(0),
-    { classe: "etiquette etiquette--correct", texte: "✓ correct", fond: "rgb(31, 107, 69)" },
+    { classe: "etiquette etiquette--correct", texte: "✓ correct", fond: "rgb(31, 107, 69)", encre: "rgb(255, 255, 255)" },
     "proposition vraie : pastille verte « correct » en tête de ligne",
   );
   assert.deepEqual(
     await pastilleDe(1),
-    { classe: "etiquette etiquette--incorrect", texte: "✗ incorrect", fond: "rgb(153, 39, 31)" },
+    { classe: "etiquette etiquette--incorrect", texte: "✗ incorrect", fond: "rgb(153, 39, 31)", encre: "rgb(255, 255, 255)" },
     "proposition fausse : pastille rouge « incorrect » en tête de ligne",
   );
   assert.match(
@@ -1292,7 +1292,7 @@ Justification : cf. procédure interne.`,
   // Question 54 (a + b) : statut accentué, module nommé, et le signalement lu
   // aussi dans la banque — sur la liste et sur la fiche de la question.
   const carteSignalement = page.locator("li.carte", { hasText: "Test de signalement e2e" });
-  // textContent : l'étiquette est en capitales à l'écran (text-transform).
+  // textContent : le texte du DOM, indépendant de la casse affichée.
   assert.equal((await carteSignalement.locator(".etiquette").first().textContent()).trim(), "Ouvert", "statut accentué, non plus la valeur brute");
   const enteteSignalement = await carteSignalement.locator(".etape-tete .legende").textContent();
   assert.ok(
@@ -1304,7 +1304,7 @@ Justification : cf. procédure interne.`,
   // Depuis la liste, « Modifier » porte l'adresse de retour (24/09/2026) : on compare le chemin.
   const ligneSignalee = page.locator("li.question-ligne", { has: page.locator(`a[href^="${lienQuestion}?"]`) });
   assert.equal(
-    (await ligneSignalee.locator(".etiquette--attention", { hasText: "signalement" }).textContent()).trim(),
+    (await ligneSignalee.locator(".etiquette--important", { hasText: "signalement" }).textContent()).trim(),
     "1 signalement ouvert",
     "la liste de la banque marque la question signalée",
   );
@@ -1470,8 +1470,8 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/admin/pilotage#anciennete");
   const anciennete = page.locator("#anciennete");
   await anciennete.waitFor();
-  // `innerText` rend le texte **après** CSS : la classe `etiquette` le met en
-  // capitales, donc on compare sans casse.
+  // `innerText` rend le texte **après** CSS ; les étiquettes ne sont plus en
+  // capitales (question 137), on compare quand même sans casse.
   const texteAnciennete = (await anciennete.innerText()).toLowerCase();
   assert.ok(texteAnciennete.includes("ag-001"), "l'agent figure au tableau d'ancienneté");
   assert.ok(texteAnciennete.includes("ce mois-ci"), "rapport clos du jour : ancienneté nulle");
@@ -3267,7 +3267,7 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/reperes#niveaux");
   const niveauDepose = page.locator("section#niveaux li.carte", { hasText: "S1 — stérilisation (base)" });
   assert.equal(await niveauDepose.count(), 1, "niveau déposé lu dans les conditions des niveaux");
-  // textContent : l'étiquette est en capitales à l'écran (text-transform).
+  // textContent : le texte du DOM, indépendant de la casse affichée.
   assert.ok((await niveauDepose.textContent()).includes("Ajouté par l'unité"), "niveau déposé signalé hors fiche");
   assert.equal(
     await page.locator("section#niveaux li.carte", { hasText: "N1a — socle général" }).locator(".etiquette--neutre").count(),
@@ -3680,7 +3680,7 @@ Justification : cf. procédure interne.`,
   // B5-09, critère de chimiothérapie de niveau N1a : N1a est au référentiel,
   // il ne se dit plus « absent » sous la filière Chimiothérapie.
   assert.deepEqual(
-    (await page.locator("section.arbre .etiquette--attention").allTextContents()).filter((t) => t.trim() === "N1a"),
+    (await page.locator("section.arbre .etiquette--important").allTextContents()).filter((t) => t.trim() === "N1a"),
     [],
     "aucun niveau du référentiel donné absent dans l'arborescence",
   );
@@ -4964,7 +4964,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("[role=alert]:has-text('ne permet pas')");
   await page.goto(BASE + "/admin");
   assert.equal(
-    await page.locator("li.carte:has-text('Administrateur initial') .etiquette--attention").count(),
+    await page.locator("li.carte:has-text('Administrateur initial') .etiquette--important").count(),
     0,
     "requête forgée par le tutorat : le code d'administration n'est pas révoqué",
   );
@@ -4980,7 +4980,7 @@ Justification : cf. procédure interne.`,
   await formeRevocation.locator("button:has-text('Révoquer mon code')").click();
   await page.waitForSelector("[role=alert]:has-text('Code incorrect')");
   assert.equal(
-    await carteAdmin.locator(".etiquette--attention").count(),
+    await carteAdmin.locator(".etiquette--important").count(),
     0,
     "code faux : le code de la session n'est pas révoqué",
   );
@@ -5595,7 +5595,7 @@ Justification : cf. procédure interne.`,
   const lienCritere = page.locator("section#programme .ligne-critere a[href='/module/comportement-zac']");
   assert.ok((await lienCritere.count()) > 0, "Repères : un critère rédigé ouvre son module");
   assert.equal(
-    await page.locator("section#programme .ligne-critere:has(.etiquette--attention:text-is('À rédiger')) a").count(),
+    await page.locator("section#programme .ligne-critere:has(.pastille-etat[data-etat='a-rediger']) a").count(),
     0,
     "Repères : un critère à rédiger reste du texte",
   );

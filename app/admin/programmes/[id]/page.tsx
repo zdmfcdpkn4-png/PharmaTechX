@@ -58,7 +58,7 @@ export default async function Programme({
         <p className="sur-titre">Programme à la carte — {MENTION_DEGRADE}</p>
         <h1>{p.nom}</h1>
         <p>
-          <span className={`etiquette${p.statut === "valide" ? "" : " etiquette--neutre"}`}>
+          <span className={"etiquette etiquette--neutre"}>
             {LIBELLES_STATUT_PROGRAMME[p.statut]}
           </span>{" "}
           {p.destinataire ? `Pour : ${p.destinataire}.` : ""}

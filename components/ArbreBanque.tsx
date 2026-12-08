@@ -100,7 +100,7 @@ function LigneModule({
   return (
     <li className={`arbre-module${vide ? " arbre-module--vide" : ""}${actif === m.id ? " arbre-module--actif" : ""}`}>
       <Link href={`/admin/questions?vue=liste&module=${encodeURIComponent(m.id)}`}>
-        <span className="etiquette etiquette--site">{m.etiquette}</span>
+        <span className="etiquette etiquette--code">{m.etiquette}</span>
         <span className="arbre-titre">{m.titre}</span>
       </Link>
       <Compte c={c} />
@@ -178,7 +178,7 @@ function Groupe({
         return (
           <div key={code} className="arbre-niveau">
             <p className="arbre-niveau-titre">
-              <span className="etiquette etiquette--attention">{code}</span> niveau absent du référentiel
+              <span className="etiquette etiquette--important">{code}</span> niveau absent du référentiel
               <Compte c={cumul(liste)} />
             </p>
             <ul className="liste-nue">
