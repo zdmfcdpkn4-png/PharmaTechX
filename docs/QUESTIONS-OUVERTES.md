@@ -377,6 +377,39 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+108. **Notices : une ligne visible, le reste replié** — posée le 08/12/2026,
+    quatrième question de l'audit des quatre chantiers, chantier design ;
+    les questions sur l'écran de réglage de l'évaluation, sur « ne vaut pas
+    habilitation » et sur les notices de l'administration en dépendent.
+
+    On compte environ 330 légendes grises de 13 px (327 className=« legende
+    » dans 60 fichiers) et 149 encarts. La question 91 a déjà ramené les
+    introductions à 635 mots sur 22 écrans (docs/DECISIONS.md:6332). Elle
+    garde la phrase « valider ≠ habilitation » sur le programme,
+    l'évaluation et les Repères (docs/DECISIONS.md:6274). Le pied de page la
+    répète sur chaque écran (app/layout.tsx:546-547). La passation de design
+    demande la phrase « sur chaque écran de cette passation », c'est-à-dire
+    accueil et programme, module, évaluation, connexion et rapport, mais pas
+    l'administration (docs/PASSATION-DESIGN.md:13-19). Aucun composant
+    d'aide repliable commun n'existe. Cette règle de système sera appliquée
+    ensuite par les chantiers agent et administration.
+    - **a (recommandé)** : Règle : une ligne d'aide visible au plus par bloc
+      ; le reste passe dans un composant « Aide » commun, replié, avec une
+      cible de 44 px. Restent toujours visibles : le bandeau « Mode test :
+      rien n'est enregistré », l'information RGPD de la connexion,
+      l'explication du verdict (lib/decision.ts:137-149), toute mention «
+      document qualité », et la phrase d'habilitation là où la question 91
+      l'a laissée, pied de page compris. Contre : Une aide repliée est moins
+      lue, et les étapes de bout en bout qui attendent un texte visible
+      échouent si ce texte passe dans un repli fermé (par exemple
+      e2e/parcours.e2e.js:1722).
+    - **b** : La même règle, avec en plus le retrait de la phrase du pied de
+      page. Contre : La connexion, couverte par la passation et absente des
+      trois écrans de la question 91, perdrait la phrase.
+    - **c** : Pas de règle commune : chaque chantier réduit son texte à sa
+      manière. Contre : Trois façons de cacher l'aide, sans cohérence d'un
+      rôle à l'autre.
+
 107. **Le mot de l'état réussi : « Acquis » ou « Validé »** — posée le
     08/12/2026, troisième question de l'audit des quatre chantiers, chantier
     design, suite de la question 106.
@@ -401,6 +434,8 @@ telle. Ordre : ce qui change le déploiement en premier.
       déjà émis se liraient autrement à la réimpression (l'empreinte reste
       valide, lib/sceau.ts:13-14), la phrase centrale est à réécrire, et le
       mot se confond avec le statut des questions.
+    Tranchée le même jour (choix a, réponse « a ») : « Acquis » reste le mot
+    de la pastille, des verdicts et des rapports. Rien à changer.
 
 106. **Un vocabulaire commun de pastilles d'état** — posée le 08/12/2026,
     deuxième question de l'audit des quatre chantiers (`docs/AUDIT-QUATRE-

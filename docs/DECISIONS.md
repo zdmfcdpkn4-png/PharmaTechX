@@ -8374,8 +8374,13 @@ l'administration.
 statistiques. « Non concluant » sous « En cours » adoucit un résultat
 d'évaluation : signalé à la pose de la question, retenu tel quel.
 
-**Réalisation.** En cours au 08/12/2026 ; le mot de l'état réussi dépend de
-la question 107.
+**Le mot de l'état réussi (question 107, choix a, même jour).** « Acquis »
+reste, sur la pastille comme sur les verdicts et les rapports. « Validé »
+écarté : il entretient l'idée que le site habilite, quand le message central
+est « valider un module à l'écran ne vaut pas habilitation », et il désigne
+déjà le statut d'une question de la banque.
+
+**Réalisation.** En cours au 08/12/2026.
 
 ## Non fait
 
