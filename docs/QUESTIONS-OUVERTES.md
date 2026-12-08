@@ -377,6 +377,31 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+107. **Le mot de l'état réussi : « Acquis » ou « Validé »** — posée le
+    08/12/2026, troisième question de l'audit des quatre chantiers, chantier
+    design, suite de la question 106.
+
+    Le propriétaire a écrit « badges des modules validés ou grisés »
+    (docs/DECISIONS.md:1809). Le site dit partout « Acquis » : dans les
+    états (content/tableau.ts:32), les verdicts (lib/decision.ts:130) et les
+    rapports. Le brief pose un message central : « valider un module à
+    l'écran ne vaut pas habilitation » (docs/BRIEF-DESIGN.md:16-18). La
+    question 91 garde cette phrase sur trois écrans
+    (docs/DECISIONS.md:6274). « Validée » désigne déjà le statut d'une
+    question de la banque (docs/DECISIONS.md:2863). Les rapports sont rendus
+    à l'affichage à partir de LIBELLES_VERDICT (lib/rapport.ts:214-219).
+    - **a (recommandé)** : Garder « Acquis » sur la pastille, comme sur les
+      verdicts et les rapports. Contre : Ce n'est pas le mot du propriétaire
+      ni celui de l'usage courant (« module validé »).
+    - **b** : « Validé » sur la pastille, « acquis » sur les verdicts et les
+      rapports. Contre : Deux mots pour un même résultat ; « validé »
+      entretient le malentendu que le site combat et se confond avec le
+      statut « validée » des questions.
+    - **c** : « Validé » partout, rapports compris. Contre : Les rapports
+      déjà émis se liraient autrement à la réimpression (l'empreinte reste
+      valide, lib/sceau.ts:13-14), la phrase centrale est à réécrire, et le
+      mot se confond avec le statut des questions.
+
 106. **Un vocabulaire commun de pastilles d'état** — posée le 08/12/2026,
     deuxième question de l'audit des quatre chantiers (`docs/AUDIT-QUATRE-
     CHANTIERS.md`), chantier design ; l'accueil de l'agent, la grille de
@@ -419,6 +444,11 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Garder les libellés et seulement aligner les couleurs, à
       commencer par « non concluant ». Contre : Le texte ne diminue pas, et
       retirer des mots ramène à la couleur seule.
+    Tranchée le même jour (choix a, réponse « a »). Une seule pastille à six
+    états pour les trois rôles : À faire, En cours, En attente du tuteur,
+    Acquis, À revoir, Fermé ; pictogramme, mot court et couleur ensemble. Le
+    rapport ne change pas. « Non concluant » se range sous « En cours », le
+    détail restant écrit. Détail dans `DECISIONS.md`.
 
 105. **Périmètre des chantiers de l'administration : administration seule,
     ou aussi tutorat ?** — posée le 08/12/2026, première des 35 questions de

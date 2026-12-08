@@ -8341,6 +8341,42 @@ menu allégé, Pilotage, liste des rapports).
 
 **Coût accepté.** Deux variantes à maintenir et à vérifier de bout en bout.
 
+## Un vocabulaire commun de pastilles d'état (08/12/2026, question 106, choix a)
+
+**Question.** Un même module s'affiche avec dix états chez l'agent
+(`content/tableau.ts`), sept sur la fiche de l'agent
+(`content/avancement-agent.ts`) et quatre verdicts (`lib/decision.ts`).
+« Non concluant » est gris chez l'agent et sur le rapport, ambre sur la fiche ;
+« Non concluant » et « Fermé par le tutorat » ont le même rendu. Hors du
+corrigé, seuls le texte et la couleur disent l'état : réduire le texte
+laisserait la couleur seule. Choix a : une seule pastille à six états, servie
+aux trois rôles.
+
+**Décidé.** Six états, chacun avec un pictogramme, un mot court et une
+couleur déjà présente dans les jetons :
+
+| Pastille | Regroupe |
+|---|---|
+| À faire | à faire, pas commencé, lecture seule |
+| En cours | lecture en cours, lu, entraîné, non concluant |
+| En attente du tuteur | arbitrage en attente, indéterminé |
+| Acquis | acquis |
+| À revoir | non acquis |
+| Fermé | pas encore ouvert, fermé par le tutorat (« par le tutorat » écrit en clair) |
+
+Le détail s'écrit en texte court visible ou dans le nom accessible, jamais
+dans une infobulle, qui ne s'ouvre pas au doigt. `lib/decision.ts` et le
+rapport ne changent pas. « À rédiger » reste réservé au tutorat et à
+l'administration.
+
+**Coût accepté.** L'administration perd à l'œil une partie des nuances
+(arbitrage, non concluant) ; « À revoir » a déjà un autre sens dans ses
+statistiques. « Non concluant » sous « En cours » adoucit un résultat
+d'évaluation : signalé à la pose de la question, retenu tel quel.
+
+**Réalisation.** En cours au 08/12/2026 ; le mot de l'état réussi dépend de
+la question 107.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
