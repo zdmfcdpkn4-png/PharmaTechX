@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { VignetteModule } from "./VignetteModule";
 import { useSessionFormation } from "./SessionFormation";
-import { ouvrable } from "@/content/tableau";
+import { ouvrable, type EtatModule } from "@/content/tableau";
+import { nomAccessible, pastilleDuModule } from "@/content/pastille-etat";
 
 /**
  * Barre de progression du parcours (demande du 22/09/2026) : « utiliser les
@@ -21,6 +22,10 @@ import { ouvrable } from "@/content/tableau";
  * elles servent ici de repère de couleur, et le titre du module est dans le
  * nom accessible et l'infobulle de chaque badge. Un badge acquis porte aussi
  * la coche de validation (06/10/2026, `VignetteModule`).
+ *
+ * L'état écrit dans ce nom est celui de la carte du module, avec les mots de
+ * la pastille (question 106, choix a, `content/pastille-etat.ts`) : un seul
+ * vocabulaire sur l'écran. Le rendu du badge, lui, ne change pas.
  */
 
 export interface EtapeBadge {
@@ -38,6 +43,8 @@ export interface EtapeBadge {
   redige?: boolean;
   /** Tenu fermé par le tutorat dans le parcours de l'agent (question 103, choix a) : grisé, sans lien. */
   ferme?: boolean;
+  /** État du module, celui de sa carte (`etatModule`) : il se dit avec les mots de la pastille. */
+  etat: EtatModule;
 }
 
 export function BarreBadges({
@@ -68,7 +75,7 @@ export function BarreBadges({
       <ol className="barre-badges-liste">
         {etapes.map((e, i) => {
           const ok = acquis(e.id);
-          const etat = ok ? "acquis" : e.ferme ? "fermé par le tutorat" : e.evaluable ? "à valider" : "pas encore d'évaluation";
+          const etat = nomAccessible(pastilleDuModule(e.etat));
           const nom = `${i + 1}. ${e.critereId && e.critereId !== "[à préciser]" ? `${e.critereId} — ` : ""}${e.titre} : ${etat}`;
           const contenu = (
             <>

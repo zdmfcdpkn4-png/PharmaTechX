@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import { ListeOrdonnable, type ElementOrdonnable } from "@/components/ListeOrdonnable";
 import { VignetteModule } from "@/components/VignetteModule";
+import { PastilleEtat } from "@/components/PastilleEtat";
+import { pastilleDeLAvancement } from "@/content/pastille-etat";
 import { chronologie } from "@/content/ordres";
 import type { EtatAvancement } from "@/content/avancement-agent";
 
@@ -24,16 +26,6 @@ export interface AvancementAffiche {
 }
 
 const VIERGE: AvancementAffiche = { etat: "vierge", libelle: "Pas commencé" };
-
-const CLASSES_AVANCEMENT: Record<EtatAvancement, string> = {
-  acquis: "etiquette--ok",
-  non_acquis: "etiquette--echec",
-  indetermine: "etiquette--attention",
-  non_concluant: "etiquette--attention",
-  entraine: "etiquette--neutre",
-  lu: "etiquette--neutre",
-  vierge: "etiquette--neutre",
-};
 
 /** Comparaison sans accents ni casse, pour la recherche d'un module hors périmètre. */
 function plat(s: string): string {
@@ -172,9 +164,9 @@ export function ComposeurParcours({
             const a = avancementDe(el.id);
             return (
               <>
-                <span className={`etiquette avancement-module avancement-module--${a.etat} ${CLASSES_AVANCEMENT[a.etat]}`}>
-                  {a.libelle}
-                </span>
+                {/* Pastille d'état commune aux trois rôles (question 106, choix a) ; le libellé daté du serveur
+                    en est le détail écrit (« lu le 05/10/2026 », « non concluant le … · 40 % »). */}
+                <PastilleEtat pastille={pastilleDeLAvancement(a.etat, a.libelle)} />
                 <label className="choix-parcours">
                   <input
                     type="checkbox"

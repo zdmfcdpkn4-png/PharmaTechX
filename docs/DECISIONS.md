@@ -8380,7 +8380,52 @@ reste, sur la pastille comme sur les verdicts et les rapports. « Validé »
 est « valider un module à l'écran ne vaut pas habilitation », et il désigne
 déjà le statut d'une question de la banque.
 
-**Réalisation.** En cours au 08/12/2026.
+**Fait (08/12/2026).** Règle pure `content/pastille-etat.ts` : table unique
+des six mots, rangement exhaustif (vérifié par le type) des dix états de
+l'écran de l'agent et des sept de la fiche ; « À rédiger » hors des six.
+Composant unique `components/PastilleEtat.tsx` (pictogramme SVG distinct par
+état, mot, détail écrit à la suite ; nom accessible « mot — détail », aucune
+infobulle) et une seule définition CSS `.pastille-etat`, aux jetons
+existants (contrastes de 5,4:1 à 14,7:1). Branchée sur la carte de l'agent
+(`components/TableauDeBord.tsx`) et sur chaque ligne du parcours de la fiche
+(`app/admin/personnel/[id]/parcours.tsx`) ; le nom accessible des badges de
+la barre de progression dit le même état avec les mêmes mots. Relecture :
+le détail ne se réduit plus à une lettre par ligne sur téléphone (il passe à
+la ligne, entier), et la ligne du parcours ne sort plus de sa carte entre
+641 et 1 100 px (choix et flèches passent à la ligne). « Non concluant » est
+désormais « En cours » bleu des deux côtés.
+
+**Vérifié.** `npm run verifier` : 544 tests (537 + 7 nouveaux), build, deux
+passes du parcours de bout en bout à 123 étapes, 0 erreur de page ; le
+parcours contrôle désormais chaque pastille (un état parmi les six,
+pictogramme visible, nom accessible exact, pas de title, détail entier) et
+l'absence de débord de la fiche à 1 024, 820, 768 et 390 px.
+
+**Non fait.** Le rendu visuel de la barre de badges, le filet coloré des
+cartes, les verdicts des traces et des rapports (inchangés par décision),
+l'aperçu du parcours. Le texte de la pastille reste à 12 px, comme avant :
+le plancher dépend de la question 126.
+
+## Débord du tableau « Identifiants d'agents » (08/12/2026, correctif)
+
+**Constat.** Le parcours de bout en bout échouait à l'étape « 1 024 px :
+aucun débord » sur Personnel, sans changement de code depuis octobre : le
+Chromium récent du conteneur mesure le texte un peu plus large. En cause, le
+tableau « Identifiants d'agents » (neuf colonnes, affiché dès qu'un agent
+existe) : ses en-têtes en capitales, que la règle de coupure des cellules ne
+couvre pas, et le bouton « Rouvrir » fixent 722,88 px de largeur minimale
+pour 677 px de carte à 1 024 px. Il sortait de sa carte de 46 px (78 px à
+992 px) et la page défilait de côté.
+
+**Corrigé.** `.carte:has(> table.tableau) { overflow-x: auto; }` : la carte
+défile seule ; la largeur des tableaux et des colonnes est inchangée à toutes
+les largeurs mesurées (1 920 à 390 px). La vérification du parcours n'a pas
+été touchée. Variantes écartées : couper les en-têtes (mots coupés dès
+1 280 px), tableau en bloc défilant (lignes plus courtes que le tableau).
+
+**Reste.** À 1 024 px ce tableau, contraint, garde des cellules broyées
+(dates, étiquette « CLOS » et bouton « Rouvrir » coupés lettre par lettre) :
+défaut antérieur, chantier d'affichage à ouvrir à part.
 
 ## Notices : une ligne visible, le reste replié (08/12/2026, question 108, choix a)
 

@@ -230,6 +230,12 @@ apprenant — code de poste, mode test, site sans base — n'ouvre qu'un module
 qui compte au moins une question validée : les autres restent visibles dans
 « Mes modules », grisés, et ne lui sont jamais proposés, ni en reprise ni en
 module suivant (05/10/2026). Le tutorat et l'administration ouvrent tout.
+L'état d'un module — carte de l'agent comme fiche de l'agent côté tutorat —
+se lit sur une seule pastille à six états, **À faire**, **En cours**, **En
+attente du tuteur**, **Acquis**, **À revoir**, **Fermé**, chacun avec son
+pictogramme, son mot et sa couleur, le détail fin écrit à la suite (« non
+concluant », « par le tutorat »…) ; « À rédiger » reste réservé au tutorat et
+à l'administration (08/12/2026, questions 106 et 107, `content/pastille-etat.ts`).
 
 ## 7. Banque de questions, modules et documents déposés (profils tuteur et admin)
 
@@ -493,7 +499,7 @@ en cours (contrôle de forme), identifiants d'agents,
 famille d'adresses et socket IPv4 vers la base, schéma (RLS sur chaque
 table), voisins du parcours, parcours d'un agent (composition, application
 au programme du code et hors périmètre, motifs de fermeture), avancement par
-module, constructeur de rapport (identifiant, nom hors
+module, pastille d'état à six états, constructeur de rapport (identifiant, nom hors
 sceau, barème porté), registre CSV et JSON, archive zip, modèle vierge de
 la table de correspondance.
 `npm run verifier` enchaîne typecheck, lint et tests.

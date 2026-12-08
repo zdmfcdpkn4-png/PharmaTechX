@@ -124,6 +124,60 @@ const etapes = [];
 const ok = (m) => { etapes.push("✔ " + m); console.log("✔", m); };
 
 /*
+ * Pastille d'état d'un module (08/12/2026, question 106, choix a) : une seule,
+ * pour les trois rôles. Elle porte ensemble un pictogramme, un mot et un nom
+ * accessible qui redit le mot et son détail écrit — jamais une infobulle seule.
+ * Vérifie les trois dans `conteneur`, puis rend { etat, mot, detail }.
+ */
+const ETATS_PASTILLE = ["a-faire", "en-cours", "en-attente", "acquis", "a-revoir", "ferme", "a-rediger"];
+async function lirePastille(conteneur) {
+  const p = conteneur.locator(".pastille-etat");
+  assert.equal(await p.count(), 1, "une seule pastille d'état");
+  const etat = await p.getAttribute("data-etat");
+  assert.ok(ETATS_PASTILLE.includes(etat), "pastille : un des six états, ou « à rédiger » : " + etat);
+  const picto = p.locator("svg.pastille-etat-picto");
+  assert.ok(await picto.isVisible(), "pastille : un pictogramme visible");
+  assert.ok((await picto.locator("path, circle, rect").count()) > 0, "pastille : un pictogramme tracé");
+  const mot = (await p.locator(".pastille-etat-mot").innerText()).trim();
+  assert.ok(mot.length > 0, "pastille : un mot");
+  const d = p.locator(".pastille-etat-detail");
+  const detail = (await d.count()) > 0 ? (await d.innerText()).trim() : "";
+  const nom = detail ? `${mot} — ${detail}` : mot;
+  assert.equal(await p.getAttribute("aria-label"), nom, "pastille : le nom accessible redit le mot et son détail");
+  assert.equal(await conteneur.getByRole("img", { name: nom, exact: true }).count(), 1, "pastille : nommée pour un lecteur d'écran");
+  assert.equal(await p.getAttribute("title"), null, "pastille : rien dans une infobulle");
+  return { etat, mot, detail };
+}
+
+/*
+ * Le détail de la pastille reste lisible quand la place manque (relecture du
+ * 08/12/2026) : il passe à la ligne sous le mot, chaque mot entier — sans
+ * `flex-wrap`, il se réduisait à côté du mot jusqu'à une lettre par ligne à
+ * 320 px. Vérifie aussi que la pastille ne sort pas de `cadre`.
+ */
+async function detailEntier(conteneur, cadre, quoi) {
+  const p = conteneur.locator(".pastille-etat");
+  const m = await p.evaluate((el, selecteurCadre) => {
+    const d = el.querySelector(".pastille-etat-detail");
+    const boite = el.getBoundingClientRect();
+    const bord = el.closest(selecteurCadre).getBoundingClientRect();
+    const r = { dedans: boite.left >= bord.left - 0.5 && boite.right <= bord.right + 0.5, largeur: 0, plusLong: 0, mot: "" };
+    if (!d) return r;
+    const st = getComputedStyle(d);
+    const ctx = document.createElement("canvas").getContext("2d");
+    ctx.font = `${st.fontWeight} ${st.fontSize} ${st.fontFamily}`;
+    r.largeur = d.getBoundingClientRect().width;
+    for (const mot of d.textContent.trim().split(/\s+/)) {
+      const l = ctx.measureText(mot).width;
+      if (l > r.plusLong) Object.assign(r, { plusLong: l, mot });
+    }
+    return r;
+  }, cadre);
+  assert.ok(m.dedans, `${quoi} : la pastille reste dans son cadre`);
+  assert.ok(m.plusLong <= m.largeur + 1, `${quoi} : chaque mot du détail entier (« ${m.mot} » : ${m.plusLong.toFixed(1)} px pour ${m.largeur.toFixed(1)} px)`);
+}
+
+/*
  * Banque déposée : huit QCM, un QIM, un schéma. Le scénario connaît le
  * corrigé et répond faux aux QCM 2 et 3 : 8 / 10 = 80 %, dans la bande de
  * garde (70 à 89 %), donc verdict indéterminé.
@@ -3094,7 +3148,8 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("#modules .section-titre:has(h2:text-is('Résultats'))");
   const carteTrouvee = page.locator(`#modules .grille a.carte-lien[href='/module/${idFormats}']`);
   await carteTrouvee.waitFor();
-  assert.equal((await carteTrouvee.locator(".etat-module").innerText()).trim(), "Acquis", "la carte dit l'état acquis");
+  const pastilleTrouvee = await lirePastille(carteTrouvee);
+  assert.deepEqual([pastilleTrouvee.etat, pastilleTrouvee.mot, pastilleTrouvee.detail], ["acquis", "Acquis", ""], "la carte dit l'état acquis");
   assert.equal(await carteTrouvee.locator(".carte-module-vignette .vignette-coche").count(), 1, "la vignette de la carte acquise porte la coche");
   await capture("carte-acquise", carteTrouvee);
   assert.equal(await page.locator("#modules .grille a.carte-lien").count(), 1, "un seul module répond à « formats test »");
@@ -3128,7 +3183,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector(".titre-vignette .vignette-coche");
   assert.equal(await page.locator(".titre-vignette .vignette-module--acquise").count(), 1, "vignette du titre marquée acquise");
   await capture("titre-module-acquis", page.locator(".titre-vignette"));
-  ok("tableau de bord : état des cartes, avancement par bloc, recherche et filtres, Reprendre et modules consultés ; coche de validation sur le badge, la carte et le titre du module acquis");
+  ok("tableau de bord : état des cartes (pastille commune : pictogramme, mot, nom accessible), avancement par bloc, recherche et filtres, Reprendre et modules consultés ; coche de validation sur le badge, la carte et le titre du module acquis");
   await page.goto(BASE + "/admin/bareme");
   await page.click("button:has-text('Rétablir les valeurs par défaut')");
   await page.waitForURL(/ok=defaut/);
@@ -6518,7 +6573,18 @@ Source : Procédure statistiques — section 5`;
   await pi.waitForSelector("#composer h2:has-text('Mon programme')");
   const carteSansQuestion = pi.locator("#modules article.carte--module:has(h3:has-text('Module sans question test'))");
   assert.equal(await carteSansQuestion.count(), 1, "poste : le module sans question reste visible");
-  assert.equal((await carteSansQuestion.locator(".etat-module").textContent()).trim(), "Pas encore ouvert");
+  // Sa carte est dans un grand module replié par défaut : on le déplie pour voir la pastille comme l'agent la voit.
+  const groupeSansQuestion = pi.locator("#modules details.groupe-modules:has(h3:has-text('Module sans question test'))");
+  if ((await groupeSansQuestion.count()) === 1 && !(await groupeSansQuestion.evaluate((d) => d.open))) {
+    await groupeSansQuestion.locator("> summary").click();
+    await carteSansQuestion.waitFor();
+  }
+  const pastilleSansQuestion = await lirePastille(carteSansQuestion);
+  assert.deepEqual(
+    [pastilleSansQuestion.etat, pastilleSansQuestion.mot, pastilleSansQuestion.detail],
+    ["ferme", "Fermé", "pas encore ouvert"],
+    "poste : le module sans question, « Fermé », pas encore ouvert",
+  );
   assert.equal(await pi.locator("#modules a.carte-lien:has(h3:has-text('Module sans question test'))").count(), 0, "poste : sa carte ne s'ouvre pas");
   assert.ok(!programmePoste.has(idSansQuestion), "poste : le module sans question n'est pas parmi ses modules ouverts");
   await pi.goto(BASE + "/module/" + idSansQuestion);
@@ -6589,9 +6655,13 @@ Source : Procédure statistiques — section 5`;
   assert.ok((await ligneParcours("comportement-zac").locator(".ordonnable-vignette .badge").count()) === 1, "la vignette du module en tête de ligne");
   // Avancement par module (06/10/2026) : la trace de lecture laissée à l'étape précédente, rien sur les autres ; le
   // module N1c, hors du programme du code, n'est pas dans la liste tant qu'il n'y est pas ajouté.
-  const avancementDe = async (id) => (await ligneParcours(id).locator(".avancement-module").innerText()).trim();
-  assert.match(await avancementDe("comportement-zac"), /^Lu le \d{2}\/\d{2}\/\d{4}$/, "avancement : la lecture conservée, datée");
-  assert.equal(await avancementDe(idSansQuestion), "Pas commencé", "avancement : rien sur un module jamais ouvert");
+  // Pastille d'état commune (question 106, choix a) : le libellé daté en est le détail écrit.
+  const avancementDe = (id) => lirePastille(ligneParcours(id));
+  const avancementLu = await avancementDe("comportement-zac");
+  assert.equal(avancementLu.mot, "En cours", "avancement : une lecture, « En cours »");
+  assert.match(avancementLu.detail, /^lu le \d{2}\/\d{2}\/\d{4}$/, "avancement : la lecture conservée, datée");
+  const avancementVierge = await avancementDe(idSansQuestion);
+  assert.deepEqual([avancementVierge.mot, avancementVierge.detail], ["À faire", "pas commencé"], "avancement : rien sur un module jamais ouvert");
   assert.equal(await page.locator(`.liste-ordonnable li:has(input[name=modules][value='${idModule}'])`).count(), 0, "hors périmètre : absent de la liste avant d'être ajouté");
   const avecQuestions = [];
   for (const id of candidats) {
@@ -6687,7 +6757,22 @@ Source : Procédure statistiques — section 5`;
   const liensParcours = await pp.locator("#modules .grille a.carte-lien").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
   assert.deepEqual(liensParcours.map((h) => /\/module\/([^?#]+)/.exec(h)[1]), choisis.slice(0, -1), "cartes ouvertes dans l'ordre du parcours, le module fermé sans lien");
   const carteVerrou = cartesParcours.filter({ has: pp.locator(`.etiquette:text-is("n° ${choisis.length}")`) });
-  assert.equal((await carteVerrou.locator(".etat-module").textContent()).trim(), "Fermé par le tutorat");
+  const pastilleVerrou = await lirePastille(carteVerrou);
+  assert.deepEqual([pastilleVerrou.etat, pastilleVerrou.mot, pastilleVerrou.detail], ["ferme", "Fermé", "par le tutorat"], "« par le tutorat » écrit en clair");
+  // La barre de badges dit l'état avec les mêmes mots que la carte (question 106) : un seul vocabulaire sur l'écran.
+  const nomsBadges = await pp.locator(".barre-badges li .visually-hidden").allInnerTexts();
+  assert.equal(
+    nomsBadges.filter((n) => n.endsWith(`${titresParcours[choisis.length - 1]} : Fermé — par le tutorat`)).length,
+    1,
+    "barre de badges : le module fermé, « Fermé — par le tutorat », comme sa carte",
+  );
+  // Sur téléphone, le détail passe à la ligne, entier, et la pastille reste dans sa carte.
+  const vueParcours = pp.viewportSize();
+  for (const largeur of [320, 390]) {
+    await pp.setViewportSize({ width: largeur, height: 780 });
+    await detailEntier(carteVerrou, "article.carte--module", `poste, ${largeur} px`);
+  }
+  await pp.setViewportSize(vueParcours);
   assert.equal(await pp.locator(".nav-sections").count(), 0, "parcours : plus de choix Intégration / Maintien");
   // Le module fermé : page, évaluation et correction refusées, avec le motif.
   await pp.goto(BASE + "/module/" + verrou);
@@ -6741,12 +6826,34 @@ Source : Procédure statistiques — section 5`;
   await page.goto(urlFiche);
   await page.waitForLoadState("networkidle");
   const avancementZac = await avancementDe("comportement-zac");
+  const texteZac = `${avancementZac.mot} · ${avancementZac.detail}`;
   assert.match(
-    avancementZac,
-    /^(Acquis|Non acquis|Indéterminé|Non concluant) le \d{2}\/\d{2}\/\d{4} · \d+ %$/,
-    "avancement : le verdict de la dernière évaluation, daté, avec son score : " + avancementZac,
+    texteZac,
+    /^(Acquis · le|À revoir · non acquis le|En attente du tuteur · indéterminé le|En cours · non concluant le) \d{2}\/\d{2}\/\d{4} · \d+ %$/,
+    "avancement : le verdict de la dernière évaluation, daté, avec son score, dans sa pastille : " + texteZac,
   );
-  const zacAcquis = avancementZac.startsWith("Acquis");
+  // La pastille la plus longue de la fiche (relecture du 08/12/2026) : la ligne reste dans sa carte, l'intitulé lisible,
+  // la page sans débord, le détail entier — elle sortait de 18 à 141 px entre 641 et 1 100 px environ.
+  const vueFiche = page.viewportSize();
+  for (const largeur of [1024, 820, 768, 390]) {
+    await page.setViewportSize({ width: largeur, height: 900 });
+    const ligne = ligneParcours("comportement-zac");
+    const l = await ligne.evaluate((li) => {
+      const carte = li.closest("ol").getBoundingClientRect();
+      const boite = (s) => li.querySelector(s).getBoundingClientRect();
+      return {
+        dedans: [li.getBoundingClientRect(), boite(".ordonnable-fleches"), boite(".ordonnable-choix")].every((b) => b.right <= carte.right + 0.5),
+        intitule: boite(".ordonnable-texte").width,
+        debord: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    assert.ok(l.dedans, `fiche, ${largeur} px : la ligne, ses choix et ses flèches restent dans la liste`);
+    assert.ok(l.intitule >= 100, `fiche, ${largeur} px : l'intitulé du module reste lisible (${l.intitule} px)`);
+    assert.equal(l.debord, 0, `fiche, ${largeur} px : aucun débord`);
+    await detailEntier(ligne, "li.ordonnable", `fiche, ${largeur} px`);
+  }
+  await page.setViewportSize(vueFiche);
+  const zacAcquis = avancementZac.etat === "acquis";
   assert.equal(await apercuParcours.first().locator(".vignette-coche").count(), zacAcquis ? 1 : 0, "aperçu : la coche suit le verdict");
   assert.match((await page.locator(".apercu-parcours-tete [role=status]").innerText()).trim(), zacAcquis ? /· 1 acquis$/ : /· aucun acquis$/);
   assert.match(await page.locator("section[aria-labelledby='t-parcours-agent'] > p.legende").first().innerText(), zacAcquis ? /Avancement : 1 acquis sur/ : /Avancement : aucun acquis sur/);

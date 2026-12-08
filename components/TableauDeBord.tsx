@@ -16,10 +16,11 @@ import { auNiveau, chronologie, cleProfil, ordreApplicable, requeteProfil } from
 import type { TypeParcours } from "@/content/types";
 import { BarreBadges } from "./BarreBadges";
 import { VignetteModule } from "./VignetteModule";
+import { PastilleEtat } from "./PastilleEtat";
+import { pastilleDuModule } from "@/content/pastille-etat";
 import {
   AUCUN_FILTRE,
   LIBELLES_AVANCEMENT,
-  LIBELLES_ETAT,
   avancementDe,
   etatModule,
   filtrerModules,
@@ -155,7 +156,8 @@ function CarteModule({
             secours={<span className="vignette-vide">{m.critereId === A_PRECISER ? "·" : m.critereId}</span>}
           />
         </span>
-        <span className={`etat-module etat-module--${etat}`}>{LIBELLES_ETAT[etat]}</span>
+        {/* Pastille d'état commune aux trois rôles (question 106, choix a) : pictogramme, mot, détail écrit. */}
+        <PastilleEtat pastille={pastilleDuModule(etat)} />
       </div>
       <ul className="meta-module">
         {rang ? <li className="etiquette">n° {rang}</li> : null}
@@ -719,6 +721,7 @@ export function TableauDeBord({
           evaluable: m.nbQuestions > 0,
           redige: m.redige,
           ferme: fermes.has(m.id),
+          etat: etatDe(m),
         }))}
         requete={requeteCarte}
         questionsRequises={questionsRequises}
