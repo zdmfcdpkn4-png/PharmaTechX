@@ -8426,6 +8426,33 @@ l'accueil sont à réécrire.
 
 **Réalisation.** Après celle de la question 106, dont elle dépend.
 
+## Un écran « Tests » pour l'administration (08/12/2026, question 110, choix a)
+
+**Question.** Aucun écran ne liste tous les tests. Rapports lit les 300 plus
+récents ; la fiche de l'agent montre ses traces une à une, sans filtre, et
+garde les 300 plus anciennes, si bien qu'au-delà les plus récentes manquent
+sans signal. Un agent non rattaché n'apparaît que par ses rapports émis.
+
+**Décidé.** Un onglet « Tests » dans Équipe › Personnel, réservé à
+l'administration (question 105) ; le serveur le refuse au tutorat. Une ligne
+par test : date, AG-NNN, module, nature, score, verdict (« brut » tant que le
+test n'est pas émis, « retenu » après arbitrage), étape. Filtres : agent,
+module, période, verdict, étape ; les entraînements n'apparaissent que sous
+le filtre Nature. Chaque ligne ouvre le rapport ou la fiche de l'agent. La
+requête complète la constante `ESSAIS` (`lib/statistiques-db.ts`) :
+entraînements, annulés, verdict retenu. En mode de conservation « aucune »,
+l'écran disparaît. Le suivi individuel reste sur la fiche de l'agent
+(question 78).
+
+**Préalable.** Avant mise en service : avis du DPO sur cet usage de la liste
+de tous les agents (finalité 4 de `docs/RGPD.md`), et correction avec lui de
+la contradiction de ce même document, qui range les entraînements parmi les
+données « jamais traitées ».
+
+**Coût accepté.** Un écran nouveau, le plus gros chantier de la série. Un
+« acquis » brut voisine un « acquis » visé : le libellé « brut » et la
+phrase d'habilitation restent visibles (question 108).
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

@@ -377,6 +377,46 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+111. **Rapport imprimé : contenu de la page 1 (synthèse)** — posée le
+    08/12/2026, septième question de l'audit des quatre chantiers, chantier
+    rapports.
+
+    Aujourd'hui, la décision, l'identification, le tableau par question et
+    les visas tiennent sur 3 pages, et les visas sont seuls en page 3
+    (lib/rapport.ts:327-371 ; mesure sur données fictives : 7 à 10 pages
+    pour 10 questions). Pièce de l'étape 2 (question 7), la page 1 doit
+    porter au minimum : en-tête et logos (questions 20 et 41), statut,
+    identifiant AG et nom, module, critère, tirage, date, verdict final,
+    score, seuil et bande, verdict brut et motif d'arbitrage (questions 4
+    et 26), exclusions et retraits (question 19), trois visas avec la
+    signature (questions 2 et 25), numéro et empreinte. La décision du
+    05/10/2026 fixe la règle des pastilles (le mot porte le sens, la couleur
+    et le symbole le doublent) et garde le rapport en texte. Sans
+    conservation, l'identification est remplie à la main
+    (lib/rapport.ts:260), dans des cellules de visa vides de 56 px.
+    - **a (recommandé)** : Page 1 : en-tête ; cadre de la décision (verdict,
+      score, seuil, bande ; verdict brut et motif seulement en cas
+      d'arbitrage ; une ligne pour les exclusions et retraits) ;
+      identification sur 2 lignes ; une rangée de pastilles numérotées par
+      question, chacune avec un mot court et un symbole (« ✓ juste »,
+      « ½ partiel », « ✗ faux », « élim. », « exclue » barrée) et une
+      légende ; les 3 visas avec signature ; l'empreinte. Les lignes scellées
+      des fiches remises, du niveau cible et du jugement des caches
+      (questions 59, 62-63, 52) passent en tête d'annexe. Saut de page
+      forcé, puis l'annexe : tableau de synthèse, détail, barème, sources.
+      Contre : revient en partie sur la décision du 05/10/2026 (rapport
+      gardé en texte) ; les tests qui figent les phrases sont à réécrire ;
+      la page 1 peut déborder sans alerte (motif d'arbitrage jusqu'à 1 000
+      caractères, bandeau d'essai, nom porté hors sceau) : il faut une règle
+      de repli.
+    - **b** : La même page 1, sans aucun résultat par question : seulement
+      un renvoi « Détail par question : annexe A ». Contre : un auditeur
+      doit tourner la page pour voir quelle question éliminatoire a fait
+      échouer le critère.
+    - **c** : Garder le tableau « Synthèse par question » en page 1 et
+      resserrer le reste. Contre : la page déborde au-delà d'environ 10 à 12
+      questions, donc toujours pour un tirage Complet.
+
 110. **Un écran « Tests » qui réunit tous les tests** — posée le
     08/12/2026, sixième question de l'audit des quatre chantiers, chantier
     administration ; s'appuie sur la question 105 (administration seule).
@@ -411,6 +451,12 @@ telle. Ordre : ce qui change le déploiement en premier.
       (nature, module, période), un lien vers le rapport émis, et garder les
       300 traces les plus récentes au lieu des plus anciennes. Contre : la
       vue reste agent par agent, sans vue d'ensemble par module ou par date.
+
+    Tranchée le même jour (choix a, réponse « A »). Un onglet « Tests » dans
+    Équipe › Personnel, administration seule, refus côté serveur pour le
+    tutorat. L'avis du DPO sur la finalité 4 et la contradiction de
+    docs/RGPD.md sur les entraînements sont à obtenir avant la mise en
+    service de l'écran.
 
 109. **Accueil de l'agent : ses modules en pastilles** — posée le
     08/12/2026, cinquième question de l'audit des quatre chantiers, chantier
