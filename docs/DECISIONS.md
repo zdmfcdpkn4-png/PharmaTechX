@@ -8923,6 +8923,25 @@ Les entrées suivent les nouvelles adresses de l'accueil (question 109) et de
 Menu sur téléphone. La vérification des entrées du menu dans le parcours de
 bout en bout est à adapter.
 
+## Mode zone : une liste de composants agrandis (08/12/2026, question 130, choix b)
+
+**Question.** Le mode zone passe body à 18 px, mais les tailles en rem
+restent sur une base de 16 px : propositions de quiz à 16 px, légendes à
+13 px. Le bouton ne dit pas qu'il est activé (audit Z4).
+
+**Décidé.** Le mode zone agrandit une liste explicite de composants, tenue à
+un seul endroit de `app/globals.css` sous `html[data-zone="1"]` : au moins
+les propositions de quiz, les pastilles (d'état et du corrigé) et les
+légendes, avec les autres textes de l'évaluation repérés à la réalisation.
+Le bouton affiche « Mode zone : activé » quand il l'est. La décision A6 du
+21/09 est respectée : réglage par poste, sans effet sur le poste de bureau,
+mise en page inchangée.
+
+**Coût accepté.** Une liste à tenir à jour : un composant oublié reste
+petit. Chaque nouveau composant de l'agent devra y être ajouté ; la
+réalisation ajoute une vérification au parcours de bout en bout sur les
+composants listés.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

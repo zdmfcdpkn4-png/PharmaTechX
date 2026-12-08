@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+131. **Rapport de session à plusieurs critères : ordre des pages** — posée
+    le 08/12/2026, vingt-septième question de l'audit des quatre chantiers,
+    chantier rapports ; suit la question 111.
+
+    Le rapport que l'apprenant télécharge peut couvrir plusieurs critères ;
+    chaque critère commence alors une nouvelle page, avec tout son contenu
+    (lib/rapport.ts:327, 535). Avec une synthèse d'une page suivie d'une
+    annexe (question 111), il faut fixer l'ordre des pages. Sans
+    conservation, les cellules de visa vides servent à la signature à la
+    main.
+    - **a (recommandé)** : Une page de synthèse par critère, à la suite,
+      puis toutes les annexes regroupées à la fin, chacune titrée par son
+      critère. Contre : pour un critère donné, la synthèse et son détail sont
+      éloignés dans le fichier.
+    - **b** : Pour chaque critère, sa synthèse suivie de son annexe. Contre :
+      les pages à signer sont dispersées dans le document.
+    - **c** : Une page de synthèse commune listant tous les critères, puis
+      les annexes. Contre : une seule zone de signatures pour plusieurs
+      critères, alors que le rapport compte une pièce par critère.
+
 130. **Un mode zone qui agrandit vraiment** — posée le 08/12/2026, vingt-
     sixième question de l'audit des quatre chantiers, chantier design.
 
@@ -398,6 +418,10 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Mode zone automatique sur tout écran tactile, sans bouton.
       Contre : contredit la décision A6 ; ce n'est plus un réglage par poste,
       et le téléphone y passe aussi.
+
+    Tranchée le même jour (choix b, réponse « B »). Une liste explicite de
+    composants agrandis en mode zone (propositions, pastilles, légendes), et
+    le libellé « Mode zone : activé ».
 
 129. **Menu du poste : ce qui ne sert pas au quiz** — posée le 08/12/2026,
     vingt-cinquième question de l'audit des quatre chantiers, chantier
