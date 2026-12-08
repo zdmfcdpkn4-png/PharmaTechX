@@ -8686,6 +8686,27 @@ Un clic ouvre la fiche de l'agent. Réservée à l'administration (question
 traces : la grille ne doit pas le montrer « pas commencé » s'il a des
 rapports émis ; la façon de le signaler est à fixer à la réalisation.
 
+## Rapport imprimé : une phrase de statut, des mentions non répétées (08/12/2026, question 119, choix a)
+
+**Question.** Environ 250 mots d'explication par rapport : encadré « ne vaut
+pas habilitation » (50 mots), note sous les visas (30), notice du détail
+(55), objet de chaque visa (environ 15), phrase de conservation au pied de
+chaque page, numéro écrit deux fois en tête.
+
+**Décidé.** Une phrase de statut en page 1 : « Preuve de l'étape 2
+seulement, ne vaut pas habilitation (chapitre IV de la fiche) » (question 7,
+mention gardée en version courte). Objets des visas du tuteur et du
+pharmacien en 3 ou 4 mots, le visa du pharmacien restant celui qui ne
+prononce pas l'habilitation (question 9) ; l'attestation de l'apprenant
+reste imprimée telle qu'elle est enregistrée. La notice du détail est
+remplacée par la légende des pastilles de la page 1 (question 111), qui
+explique aussi « éliminatoire », « réservée » et « obligatoire ». La phrase
+de conservation est imprimée une fois, en annexe. Le numéro est écrit une
+seule fois. Textes seulement, aucune logique touchée ; l'empreinte porte sur
+la forme canonique et ne change pas.
+
+**Coût accepté.** Trois tests de `test/rapport.test.ts` à adapter.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

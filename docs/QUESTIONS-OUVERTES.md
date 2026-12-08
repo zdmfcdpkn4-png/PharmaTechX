@@ -377,6 +377,28 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+120. **Quiz accessibles : propositions de QIM groupées, touche « suivant »**
+    — posée le 08/12/2026, seizième question de l'audit des quatre
+    chantiers, chantier design.
+
+    Les boutons Vrai / Faux / Je ne sais pas d'une QIM ne sont pas groupés
+    avec leur proposition : pas de role=radiogroup
+    (components/Evaluation.tsx:1379-1412), alors que le schéma l'est
+    (components/SchemaQuestion.tsx:129). Un lecteur d'écran annonce donc
+    « Vrai » cinq fois, sans dire pour quelle proposition (audit Z4). La
+    touche « suivant » du clavier virtuel est toujours déclarée sur le
+    schéma à écrire (components/SchemaQuestion.tsx:199 ; audit Z3). L'audit
+    du 24/09 a laissé ces deux correctifs sans décision.
+    - **a (recommandé)** : Grouper chaque proposition de QIM dans un
+      radiogroup nommé par son texte, et faire passer la touche « suivant »
+      au champ suivant du schéma. Contre : deux changements à contrôler au
+      lecteur d'écran et sur iPad, où le comportement de « suivant » reste
+      [à vérifier].
+    - **b** : Seulement le groupement des propositions. Contre : la touche
+      « suivant » reste trompeuse sur le schéma à écrire.
+    - **c** : Ne rien faire. Contre : un lecteur d'écran continue d'annoncer
+      « Vrai » sans dire à quelle proposition il se rapporte.
+
 119. **Rapport imprimé : textes explicatifs et mentions répétées** —
     posée le 08/12/2026, quinzième question de l'audit des quatre chantiers,
     chantier rapports ; suit la question 111 (pastilles en page 1).
@@ -404,6 +426,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       c'est elle que lit l'auditeur.
     - **c** : Tout garder. Contre : environ 250 mots d'explication par
       rapport, dont une partie répétée sur chaque page.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Une
+    phrase de statut en page 1, objets des visas courts, légende des
+    pastilles au lieu de la notice, conservation et numéro une seule fois.
 
 118. **Une grille agents × modules en pastilles** — posée le 08/12/2026,
     quatorzième question de l'audit des quatre chantiers, chantier
