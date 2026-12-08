@@ -8885,6 +8885,25 @@ vers /#modules (menu, visite, chemin, corrigé) sont à réorienter vers
 l'accueil ; `lib/arrivee.ts` et `app/page.tsx` doivent rester d'accord. Le
 parcours de bout en bout est à reprendre.
 
+## Menu d'administration allégé (08/12/2026, question 128, choix a)
+
+**Question.** 26 liens en 6 sous-menus pour l'administration ; deux doublons
+réels (« Signalées » et Suivi › Signalements ; « Écrire une question » et le
+bouton « Nouvelle question »).
+
+**Décidé.** Pour l'administration (question 105) : le groupe Formation est
+retiré ; Questions passe de 6 à 4 liens (Banque, À vérifier, Déposer, Mises
+en situation) ; Squelette et Réglages fusionnent en un sous-menu
+« Paramétrage ». La recherche « Aller à » trouve toujours tout. Le tutorat
+garde son menu.
+
+**Revient sur.** Les questions 81, 89 et 91 (lot 2) pour l'administration.
+
+**Coût accepté.** Gain modeste (un intitulé, trois liens dans des sous-menus
+déjà repliés). Le programme n'est plus accessible directement avec les
+droits de gestion, seulement par la vue apprenant (mode test). Le parcours de
+bout en bout et la visite guidée (`content/tutoriel.ts`) sont à reprendre.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

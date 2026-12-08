@@ -377,6 +377,27 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+129. **Menu du poste : ce qui ne sert pas au quiz** — posée le 08/12/2026,
+    vingt-cinquième question de l'audit des quatre chantiers, chantier
+    agent ; suit les questions 109 et 127.
+
+    Pour le poste, le menu compte 9 à 11 entrées selon le code (app/layout.
+    tsx:136-145). L'en-tête porte la barre « Rechercher un écran », Mode
+    zone et Quitter. L'entrée RGPD doit rester à un geste de chaque écran
+    (décision du 22/09). La recherche ne trouve que les écrans du menu.
+    - **a (recommandé)** : Repères en une seule entrée (la page /reperes,
+      qui existe déjà). « Ma progression » et « Mes évaluations » fusionnées
+      en « Mes résultats » (question 127). Pas de barre de recherche pour le
+      poste. Vos données, Mode zone et Quitter restent. Les entrées suivent
+      les nouvelles adresses de l'accueil et de la page programme. Contre :
+      revient sur la question 93 (barre de recherche pour tous) pour le
+      poste ; le parcours de bout en bout vérifie les entrées du menu.
+    - **b** : Garder les groupes ; seulement réduire Repères à une entrée et
+      fusionner « Ma progression » avec « Mes évaluations ». Contre : la
+      barre de recherche et le menu restent presque aussi chargés.
+    - **c** : Ne rien changer. Contre : le menu montre surtout des écrans de
+      lecture, pas de quiz.
+
 128. **Menu d'administration allégé** — posée le 08/12/2026, vingt-
     quatrième question de l'audit des quatre chantiers, chantier
     administration ; s'appuie sur la question 105.
@@ -401,6 +422,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       au menu) pour un gain minime.
     - **c** : Menu inchangé. Contre : six sous-menus à ouvrir un par un, et
       deux doublons.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Groupe
+    Formation retiré, Questions à 4 liens, Squelette et Réglages fusionnés en
+    « Paramétrage » ; la recherche « Aller à » trouve toujours tout.
 
 127. **La page programme (/) pour l'agent : que garder ?** — posée le
     08/12/2026, vingt-troisième question de l'audit des quatre chantiers,
