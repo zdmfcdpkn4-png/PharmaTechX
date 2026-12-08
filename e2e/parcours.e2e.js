@@ -120,8 +120,138 @@ function docxIllustre() {
     { nom: "word/media/image2.png", contenu: png },
   ]);
 }
+/*
+ * Garde-fous automatiques (08/12/2026, question 139, choix a) : deux contrôles
+ * bloquants sur les écrans que le parcours traverse déjà.
+ *
+ *  1. Au pointeur tactile (question 116), toute commande hors du texte
+ *     courant — lien de navigation, bouton, summary, puce, croix de
+ *     fermeture — mesure au moins 44 px de haut.
+ *  2. Tout texte affiché à l'écran mesure au moins 14 px (question 126).
+ *
+ * Exceptions, chacune motivée, et seulement celles-ci :
+ *  - graduations des schémas SVG (`.graduation`) : hors échelle par la
+ *    question 126 ; tout autre texte SVG est tenu au plancher, en unités du
+ *    schéma ;
+ *  - impression : la feuille `@media print` ne s'applique pas à l'écran
+ *    mesuré, et le rapport A4 (questions 111 et 114) n'est pas un écran ;
+ *  - liens dans une phrase (WCAG 2.5.8, exception « en ligne ») : un lien
+ *    affiché en ligne dont le bloc porte d'autre texte que lui.
+ * Ne sont pas mesurés, faute d'être affichés : ce qui est masqué, replié,
+ * hors de la page (lien d'évitement au repos) ou réservé aux lecteurs d'écran
+ * (`.visually-hidden`, 1 px).
+ */
+const PLANCHER_TEXTE = 14;
+const CIBLE_TACTILE = 44;
+
+/** Mesure dans la page ; rend la liste des fautes, sans rien affirmer. */
+function mesurerGardeFous({ plancher, cible, cibles }) {
+  const fautes = [];
+  const affiche = (el) => {
+    if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 1 || r.height <= 1) return false;
+    if (r.right <= 0 || r.bottom <= 0 || r.left >= document.documentElement.scrollWidth) return false;
+    return true;
+  };
+  const nom = (el) => {
+    const t = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 50);
+    const c = typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "";
+    return `${el.tagName.toLowerCase()}${c} « ${t} »`;
+  };
+  // Lien dans une phrase : affiché en ligne, dans un bloc qui porte d'autre texte que lui.
+  const dansUnePhrase = (a) => {
+    if (getComputedStyle(a).display !== "inline") return false;
+    let bloc = a.parentElement;
+    while (bloc && getComputedStyle(bloc).display === "inline") bloc = bloc.parentElement;
+    const texte = (bloc?.textContent ?? "").replace(/\s+/g, "");
+    return texte.length > a.textContent.replace(/\s+/g, "").length;
+  };
+  if (cibles) {
+    const sel = "a[href], button, summary, select, [role='button'], [role='tab'], [role='switch'], input[type='submit'], input[type='button']";
+    for (const el of document.querySelectorAll(sel)) {
+      if (!affiche(el)) continue;
+      if (el.closest("svg")) continue;
+      if (el.matches("a[href]") && dansUnePhrase(el)) continue;
+      const h = el.getBoundingClientRect().height;
+      if (h < cible - 0.5) fautes.push(`cible ${h.toFixed(1)} px : ${nom(el)}`);
+    }
+  }
+  const vus = new Set();
+  // Sans fonction de filtre : la page mesurée n'exécute pas de script.
+  const marche = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = marche.nextNode(); n; n = marche.nextNode()) {
+    if (!n.nodeValue.trim()) continue;
+    const el = n.parentElement;
+    if (!el || vus.has(el)) continue;
+    vus.add(el);
+    if (el.closest("script, style, noscript, template, option")) continue;
+    if (el.closest(".graduation")) continue;
+    if (!affiche(el)) continue;
+    const rr = document.createRange();
+    rr.selectNodeContents(n);
+    const b = rr.getBoundingClientRect();
+    if (b.width < 1 || b.height < 1) continue;
+    const taille = parseFloat(getComputedStyle(el).fontSize);
+    if (taille < plancher - 0.01) fautes.push(`texte ${taille} px : ${nom(el)}`);
+  }
+  return fautes;
+}
+
+/**
+ * Les deux contrôles sur chaque écran ouvert du parcours, tel qu'il est au
+ * moment de l'étape (dépliés, corrigé, tiroir ouvert compris), à sa largeur.
+ * Son DOM, sans scripts, est rendu dans une page d'un contexte tactile à part
+ * (`hasTouch` : `pointer: coarse`, `hover: none`) : émuler le doigt sur la
+ * page du parcours y laisserait `hover: none` collé pour la suite (Chromium,
+ * vérifié le 08/12/2026). Un écran déjà mesuré à l'identique ne l'est pas
+ * deux fois.
+ */
+let contexteTactile = null;
+const ecransMesures = new Set();
+async function gardeFous(browser, base, etape) {
+  if (!contexteTactile) contexteTactile = await browser.newContext({ hasTouch: true, javaScriptEnabled: false });
+  const origine = new URL(base).origin;
+  for (const c of browser.contexts()) {
+    if (c === contexteTactile) continue;
+    for (const p of c.pages()) {
+      if (p.isClosed() || !p.url().startsWith(origine)) continue;
+      const html = await p
+        .evaluate(() => {
+          if (document.contentType !== "text/html" || !document.body) return null;
+          const d = document.documentElement.cloneNode(true);
+          d.querySelectorAll("script, link[rel=preload], link[rel=modulepreload]").forEach((s) => s.remove());
+          return "<!doctype html>" + d.outerHTML;
+        })
+        .catch(() => null);
+      if (!html) continue;
+      const vue = p.viewportSize() ?? { width: 1280, height: 900 };
+      const cle = `${vue.width}x${vue.height}|${html}`;
+      if (ecransMesures.has(cle)) continue;
+      ecransMesures.add(cle);
+      const p2 = await contexteTactile.newPage({ viewport: vue });
+      try {
+        await p2.setContent(html.replace(/<head([^>]*)>/, `<head$1><base href="${origine}/">`), { waitUntil: "load" });
+        await p2.evaluate(() => document.fonts.ready);
+        assert.ok(await p2.evaluate(() => matchMedia("(pointer: coarse)").matches), "garde-fous : pointeur tactile");
+        const fautes = await p2.evaluate(mesurerGardeFous, { plancher: PLANCHER_TEXTE, cible: CIBLE_TACTILE, cibles: true });
+        const ecran = `${new URL(p.url()).pathname} à ${vue.width} px, étape « ${etape} »`;
+        assert.deepEqual(fautes, [], `garde-fous (au doigt, cibles de 44 px ; texte d'au moins 14 px) : ${ecran}`);
+      } finally {
+        await p2.close();
+      }
+    }
+  }
+}
+
 const etapes = [];
-const ok = (m) => { etapes.push("✔ " + m); console.log("✔", m); };
+let navigateur = null;
+/** Une étape réussie : les garde-fous passent d'abord sur chaque écran ouvert (question 139). */
+const ok = async (m) => {
+  if (navigateur) await gardeFous(navigateur, BASE, m);
+  etapes.push("✔ " + m);
+  console.log("✔", m);
+};
 
 /*
  * Pastille d'état d'un module (08/12/2026, question 106, choix a) : une seule,
@@ -218,6 +348,7 @@ Justification : cf. procédure interne.`,
 
 (async () => {
   const browser = await chromium.launch();
+  navigateur = browser;
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   // Introduction animée (27/09/2026) : vérifiée à part (étape 0 bis) ; ici
   // tenue pour vue, sinon elle couvrirait les quinze premières secondes.
@@ -269,7 +400,7 @@ Justification : cf. procédure interne.`,
   if (process.env.BASE_ATTENDUE) {
     assert.equal(sante.base_instance, process.env.BASE_ATTENDUE, "étiquette inscrite dans la base");
   }
-  ok("santé : base joignable, conservation pseudonyme, horloge et étiquette d'instance exposées");
+  await ok("santé : base joignable, conservation pseudonyme, horloge et étiquette d'instance exposées");
 
   // 0 bis. introduction animée (27/09/2026, components/Introduction.tsx) :
   //    jouée à l'ouverture d'une session de navigation. Un clic ou un toucher
@@ -419,7 +550,7 @@ Justification : cf. procédure interne.`,
     await p.click("input[name=code]");
     await c.close();
   }
-  ok("introduction : couvre la page à l'ouverture ; un clic ou un toucher floute le pourtour et montre « Passer l'introduction » en bas à droite aux couleurs du site, sans passer, et rien pendant le vol final ; passée par le bouton (souris, toucher, Entrée), une touche gardée, Échap ou sa fin ; pas rejouée dans la session ; absente en mouvement réduit");
+  await ok("introduction : couvre la page à l'ouverture ; un clic ou un toucher floute le pourtour et montre « Passer l'introduction » en bas à droite aux couleurs du site, sans passer, et rien pendant le vol final ; passée par le bouton (souris, toucher, Entrée), une touche gardée, Échap ou sa fin ; pas rejouée dans la session ; absente en mouvement réduit");
 
   // 1. connexion de l'administrateur initial
   //    Amorçage par la variable ADMIN_INITIAL (décision du 19/09/2026) : plus
@@ -434,7 +565,7 @@ Justification : cf. procédure interne.`,
   const icone = await page.request.get(BASE + hrefIcone);
   assert.equal(icone.status(), 200, "icône servie sans session");
   assert.match(icone.headers()["content-type"], /image\/png/);
-  ok("icône d'onglet : logo Pharmacotechnie servi sans session");
+  await ok("icône d'onglet : logo Pharmacotechnie servi sans session");
   // la porte d'amorçage n'existe plus sur cette page publique
   assert.equal(
     await page.locator("button:has-text(\"Créer l'administrateur initial\")").count(),
@@ -446,7 +577,7 @@ Justification : cf. procédure interne.`,
     0,
     "aucun encart d'amorçage sur la page de connexion",
   );
-  ok("amorçage : aucune porte publique sur /connexion");
+  await ok("amorçage : aucune porte publique sur /connexion");
 
   // 1 bis. volet d'avant-connexion (19/09/2026) : plus un seul raccourci vers
   //        une page gardée — ils renvoyaient tous ici —, des informations à la
@@ -462,11 +593,11 @@ Justification : cf. procédure interne.`,
   assert.equal(await volet.locator("a.rail-onglet").count(), 1, "volet de connexion : ce lien est l'onglet RGPD");
   assert.equal(await volet.locator("a.rail-onglet .picto-menu--rgpd").count(), 1, "volet de connexion : cadenas de l'onglet RGPD (question 77)");
   assert.equal(await page.locator("main a[href='/donnees-personnelles']").count(), 0, "connexion : plus de ligne RGPD dans la page");
-  ok("volet de connexion : aucun raccourci gardé, trois blocs d'information");
+  await ok("volet de connexion : aucun raccourci gardé, trois blocs d'information");
 
   // La mention « phase d'essai » a quitté les écrans (19/09/2026).
   assert.equal(await page.locator("text=Phase d'essai").count(), 0, "mention d'essai encore à l'écran");
-  ok("écrans : plus aucune mention de phase d'essai");
+  await ok("écrans : plus aucune mention de phase d'essai");
 
   const codeAdmin = process.env.ADMIN_INITIAL ?? "";
   assert.match(codeAdmin, /^[A-Z2-9]{5}-[A-Z2-9]{5}$/, "ADMIN_INITIAL posé pour la vérification");
@@ -475,7 +606,7 @@ Justification : cf. procédure interne.`,
   // Accueil après la connexion, pour tous les profils (question 91, choix a).
   await page.waitForURL(/\/accueil$/);
   await page.waitForSelector("text=Administrateur initial");
-  ok("amorçage par ADMIN_INITIAL : session administrateur ouverte, sur l'accueil");
+  await ok("amorçage par ADMIN_INITIAL : session administrateur ouverte, sur l'accueil");
 
   // 1 ter. visite guidée du premier passage (19/09/2026) : elle s'ouvre seule,
   //        se parcourt, se ferme, ne revient pas, et se rouvre à la demande.
@@ -498,7 +629,7 @@ Justification : cf. procédure interne.`,
   assert.match(await page.locator(".visite-entete .sur-titre").innerText(), /étape 1 sur 6/i, "reprise à la première étape");
   await page.keyboard.press("Escape");
   await visite.waitFor({ state: "detached", timeout: 3000 });
-  ok("visite guidée : ouverte au premier passage, six étapes admin, non rejouée, rouvrable");
+  await ok("visite guidée : ouverte au premier passage, six étapes admin, non rejouée, rouvrable");
 
   /**
    * Referme la visite du profil qui vient d'entrer et rend ce qu'elle disait,
@@ -584,7 +715,7 @@ Justification : cf. procédure interne.`,
   await page.waitForURL(/erreur=type-metier/);
   await page.waitForSelector("[role=alert]:has-text('du métier de son type')");
   assert.equal(await page.locator("li.carte").count(), codesAvantForge, "code de poste d'un autre métier : aucun code créé");
-  ok("code tuteur créé : " + codeTuteur + ", nommé " + libelleTuteur + " par le site ; aucun champ libre, type forgé refusé, administration réservée au type Pharmacien, code de poste d'un autre métier refusé");
+  await ok("code tuteur créé : " + codeTuteur + ", nommé " + libelleTuteur + " par le site ; aucun champ libre, type forgé refusé, administration réservée au type Pharmacien, code de poste d'un autre métier refusé");
 
   // 2b. signature du pharmacien déposée (image réduite dans le navigateur)
   await page.goto(BASE + "/admin/signature");
@@ -593,7 +724,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("text=Signature enregistrée");
   await page.reload();
   await page.waitForSelector("img[alt='Signature déposée']");
-  ok("signature du pharmacien déposée et rattachée au code admin");
+  await ok("signature du pharmacien déposée et rattachée au code admin");
 
   // 2c. identifiant d'agent généré par le site — aucun nom saisi nulle part
   await page.goto(BASE + "/admin/personnel");
@@ -603,7 +734,7 @@ Justification : cf. procédure interne.`,
   assert.equal(identifiant, "AG-001");
   await page.waitForSelector("code:has-text('AG-001')");
   await capture("01-personnel-identifiants");
-  ok("identifiant d'agent créé : " + identifiant);
+  await ok("identifiant d'agent créé : " + identifiant);
 
   // 3. nouvelle question QCM validée
   await page.goto(BASE + "/admin/questions/nouvelle?module=comportement-zac");
@@ -664,7 +795,7 @@ Justification : cf. procédure interne.`,
   await page.locator(".question-ligne", { hasText: "Question de test créée dans le formulaire" }).waitFor();
   await page.goto(BASE + "/admin/journal");
   await page.waitForSelector("code:text-is('statut-question:valide-par-auteur')");
-  ok("question QCM créée à vérifier, niveau intermédiaire enregistré et filtrable ; validée par son auteur administrateur, dit avant le geste, marqué sur la question et au journal, puis remise à vérifier");
+  await ok("question QCM créée à vérifier, niveau intermédiaire enregistré et filtrable ; validée par son auteur administrateur, dit avant le geste, marqué sur la question et au journal, puis remise à vérifier");
 
   // 3c. question réservée à l'évaluation (question 18, choix c) : créée par l'administrateur, validée à l'étape 5 par le tuteur
   const ENONCE_RESERVEE = "Question réservée à l'évaluation ?";
@@ -683,7 +814,7 @@ Justification : cf. procédure interne.`,
   await page.waitForURL(/admin\/questions\?module=comportement-zac&ok=creee/);
   await page.goto(BASE + "/admin/questions?vue=liste&module=comportement-zac");
   await page.locator(".question-ligne", { hasText: ENONCE_RESERVEE }).locator(".etiquette:has-text('Réservée')").waitFor();
-  ok("question réservée à l'évaluation créée, étiquetée dans la banque");
+  await ok("question réservée à l'évaluation créée, étiquetée dans la banque");
 
   // 3b. erreur de formulaire (QCM sans réponse exacte) reste sur la page
   await page.goto(BASE + "/admin/questions/nouvelle?module=comportement-zac");
@@ -692,7 +823,7 @@ Justification : cf. procédure interne.`,
   await champs.nth(1).fill("b");
   await page.click("button:has-text('Créer la question')");
   await page.waitForSelector("[role=alert]:has-text('au moins une proposition exacte')");
-  ok("formulaire : erreur affichée sans perdre la saisie");
+  await ok("formulaire : erreur affichée sans perdre la saisie");
 
   // 4. import texte + image : dix questions
   await page.goto(BASE + "/admin/questions/import");
@@ -710,7 +841,7 @@ Justification : cf. procédure interne.`,
     "/admin/questions?module=critere-b1-02&statut=a_verifier",
     "après un dépôt, l'arborescence",
   );
-  ok("import : 10 questions reconnues, image appariée, ajoutées à vérifier ; « Vérifier ces questions » ouvre l'arborescence");
+  await ok("import : 10 questions reconnues, image appariée, ajoutées à vérifier ; « Vérifier ces questions » ouvre l'arborescence");
 
   // 4b. prompt de génération (22/09/2026) : deux variantes copiables, et leur
   //     format passe par l'analyse réelle du dépôt — aperçu seul, rien n'est
@@ -749,7 +880,7 @@ Justification : cf. procédure interne.`,
   assert.ok(apercu.includes("est positif"), "« positif » n'est pas amputé de sa dernière lettre");
   assert.ok(apercu.includes("est curatif"), "« curatif » non plus");
   assert.equal(/Extrait [AB]/.test(apercu), false, "aucun extrait collé à une proposition");
-  ok("prompt de génération : variantes QIM et QCM, format lu par le dépôt, adjectifs en -if intacts");
+  await ok("prompt de génération : variantes QIM et QCM, format lu par le dépôt, adjectifs en -if intacts");
 
   // 4c. un dépôt, plusieurs modules, QCM et QIM mêlés (questions 57 et 58,
   //     23/09/2026) : module proposé d'après les mots, ligne « Module : »,
@@ -845,7 +976,7 @@ Justification : cf. procédure interne.`,
   assert.equal(await page.locator(".question-ligne:has-text('réception des matières premières') .etiquette--code").innerText(), "QIM");
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b1-05&statut=a_verifier");
   assert.equal(await page.locator(".question-ligne:has-text('incendie')").count(), 1);
-  ok("dépôt mêlé : module proposé avec ses mots, ligne Module lue ou inconnue, intertitre, corrigé à l'envers signalé puis corrigé, rien sans module, trois modules servis");
+  await ok("dépôt mêlé : module proposé avec ses mots, ligne Module lue ou inconnue, intertitre, corrigé à l'envers signalé puis corrigé, rien sans module, trois modules servis");
 
   // 4c bis. banque d'un classeur (01/10/2026) : en-tête numéroté « Module 1 :
   //         titre », suivi sans ligne vide ; « QCM . » sans numéro, qui
@@ -871,7 +1002,7 @@ Justification : cf. procédure interne.`,
   for (const i of [0, 1]) assert.equal(await page.inputValue(`select[name=module-${i}]`), "critere-b1-05", "en-tête numéroté résolu par le titre");
   assert.match(await questionApercu(0).locator(".apercu-origine").innerText(), /ligne « Module : Module 1 — Sécurité incendie »/);
   assert.match(await questionApercu(1).innerText(), /Quatre/, "la question sans numéro garde ses propositions");
-  ok("banque d'un classeur : en-tête « Module 1 : titre » résolu, « QCM . » sans numéro lu comme une question");
+  await ok("banque d'un classeur : en-tête « Module 1 : titre » résolu, « QCM . » sans numéro lu comme une question");
 
   // 4c ter. illustrations dès le dépôt (question 84, choix a) : les images
   //         collées dans un .docx arrivent sur leur question, la seconde
@@ -919,7 +1050,7 @@ Justification : cf. procédure interne.`,
   await page.click("button:has-text('Enregistrer les modifications')");
   await page.waitForURL(/ok=modifiee/);
   assert.equal(await illustrationDe("Image annoncée, non collée"), 0, "« Retirer l'illustration » retire l'image d'une question existante");
-  ok("illustrations dès le dépôt : images du Word sur leur question, seconde image signalée, image ajoutée et retirée dans l'aperçu ; retirée dans l'éditeur");
+  await ok("illustrations dès le dépôt : images du Word sur leur question, seconde image signalée, image ajoutée et retirée dans l'aperçu ; retirée dans l'éditeur");
 
   // 4c quater. justification par proposition (question 85, choix a) : l'extrait et le piège de
   //            chaque lettre vont à sa proposition, dans l'aperçu, la banque et la correction ;
@@ -1038,7 +1169,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("textarea[name=enonce]");
   assert.equal(await page.locator(".champ--justif-proposition textarea").nth(1).inputValue(), "Extrait : « deux »\nPiège : inversion.", "enregistrée");
   assert.equal(await page.locator(".proposition--editeur input[type=checkbox]").nth(0).isChecked(), true, "corrigé enregistré");
-  ok("justification par proposition : extrait et piège sous leur proposition au dépôt, en banque et à la correction, gardés au serveur avant la réponse ; texte unique réparti dans l'éditeur ; pastilles « correct » / « incorrect » au corrigé");
+  await ok("justification par proposition : extrait et piège sous leur proposition au dépôt, en banque et à la correction, gardés au serveur avant la réponse ; texte unique réparti dans l'éditeur ; pastilles « correct » / « incorrect » au corrigé");
 
   /** Change de code d'accès : quitter la session, se connecter avec un autre code. */
   const rebrancher = async (code) => {
@@ -1081,7 +1212,7 @@ Justification : cf. procédure interne.`,
   assert.ok(visiteTuteur, "visite du tutorat non ouverte à sa première connexion");
   assert.match(visiteTuteur.entete, /sur 6/i, "visite tutorat : six étapes");
   assert.match(visiteTuteur.texte, /code de tutorat/, "visite tutorat : texte du profil");
-  ok("visite guidée : le tutorat a la sienne, distincte de celle de l'administration");
+  await ok("visite guidée : le tutorat a la sienne, distincte de celle de l'administration");
   // Accueil du tutorat (question 91, choix a) : le même circuit, sans réglages ; la publication reste à l'administration.
   assert.equal(new URL(page.url()).pathname, "/accueil", "le tutorat arrive sur l'accueil");
   assert.equal(await page.locator(".circuit-arret").count(), 6, "tutorat : six arrêts");
@@ -1091,7 +1222,7 @@ Justification : cf. procédure interne.`,
     /^(Publication réservée à l'administration|\d+ modules? en brouillon · publication par l'administration)$/,
   );
   assert.equal(await page.locator("#volet-principal .rail-sous-titre", { hasText: "Réglages" }).count(), 0, "Réglages quitte le menu du tutorat");
-  ok("accueil du tutorat : le circuit, sans réglages ; publication réservée à l'administration");
+  await ok("accueil du tutorat : le circuit, sans réglages ; publication réservée à l'administration");
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b1-02&statut=a_verifier");
 
   // 6. édition du schéma : image et légendes visibles, une légende posée au clic
@@ -1107,7 +1238,7 @@ Justification : cf. procédure interne.`,
   await page.locator(".editeur-legende input[type=text]").nth(3).fill("bandeau bas | bas");
   await page.click("button:has-text('Enregistrer les modifications')");
   await page.waitForURL(/ok=modifiee/);
-  ok("éditeur de schéma : légende posée au clic et enregistrée (4 légendes)");
+  await ok("éditeur de schéma : légende posée au clic et enregistrée (4 légendes)");
 
   for (let i = 0; i < 12; i++) {
     await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b1-02&statut=a_verifier");
@@ -1134,7 +1265,7 @@ Justification : cf. procédure interne.`,
   await page.waitForLoadState("networkidle");
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b1-02&statut=valide");
   assert.equal(await page.locator(".question-ligne").count(), 10);
-  ok("quatre yeux : neuf questions validées par le tuteur, le schéma modifié par le tuteur validé par l'administrateur, dix validées");
+  await ok("quatre yeux : neuf questions validées par le tuteur, le schéma modifié par le tuteur validé par l'administrateur, dix validées");
 
   // 7. apprenant : tirage complet de dix questions, corrigé connu, 8 / 10
   await page.goto(BASE + "/module/critere-b1-02");
@@ -1228,13 +1359,13 @@ Justification : cf. procédure interne.`,
   );
   await page.click(".recap button:has-text('Valider définitivement')");
   await page.waitForSelector(".recap", { state: "detached" });
-  ok("récapitulatif avant validation : omissions nommées, retour à la question, second geste exigé");
+  await ok("récapitulatif avant validation : omissions nommées, retour à la question, second geste exigé");
   await page.waitForSelector(".resultat-entete");
   const score = (await page.locator(".resultat-entete .score").innerText()).replace(/\s+/g, " ");
   assert.equal(score, "80 %");
   await page.waitForSelector(".resultat-entete--indetermine");
   await page.waitForSelector("h2:has-text('Verdict indéterminé')");
-  ok("évaluation complète corrigée : 80 %, verdict indéterminé (bande de garde 70 à 89 %)");
+  await ok("évaluation complète corrigée : 80 %, verdict indéterminé (bande de garde 70 à 89 %)");
   // Pastilles du corrigé (05/10/2026) : chaque QCM et la QIM listent toutes leurs propositions, même sans
   // justification comme ici, chacune ouverte par sa pastille : « correct » si attendue ou vraie, « incorrect » sinon.
   const corriges = await page.locator(".correction").evaluateAll((cs) =>
@@ -1256,7 +1387,7 @@ Justification : cf. procédure interne.`,
       "pastilles du corrigé : " + q.enonce,
     );
   }
-  ok("corrigé de l'évaluation : chaque proposition QCM et QIM listée, pastille « correct » ou « incorrect » en tête");
+  await ok("corrigé de l'évaluation : chaque proposition QCM et QIM listée, pastille « correct » ou « incorrect » en tête");
   assert.equal(await page.locator(".schema-legendes--revele").count(), 1);
   assert.equal(await page.locator(".schema-legendes--revele .legende-juste").count(), 4);
 
@@ -1272,7 +1403,7 @@ Justification : cf. procédure interne.`,
   await page.locator("details.signaler textarea").first().fill("Test de signalement e2e");
   await page.locator("details.signaler button:has-text('Transmettre')").first().click();
   await page.waitForSelector("text=Signalement transmis");
-  ok("signalement transmis");
+  await ok("signalement transmis");
 
   // 9. rapport de session : émission sous identifiant (navigation client, état conservé)
   await page.click("a:has-text('Rapport de session')");
@@ -1288,7 +1419,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("text=émis sous le n° RAP-");
   const ligne = await page.locator(".ligne-rapport").first().innerText();
   const numero = /RAP-\d{4}-\d{4}/.exec(ligne)[0];
-  ok("rapport émis : " + numero);
+  await ok("rapport émis : " + numero);
 
   // 9b. téléchargement du rapport (fichier html)
   const [dl] = await Promise.all([
@@ -1299,7 +1430,7 @@ Justification : cf. procédure interne.`,
   // question 20 (choix c) : le fichier téléchargé incorpore les logos, il se lit sans le site
   const contenuTelecharge = fs.readFileSync(await dl.path(), "utf8");
   assert.ok(contenuTelecharge.includes('<img class="hdv" src="data:image/png;base64,') && contenuTelecharge.includes('<img class="pharmaco" src="data:image/png;base64,'), "logos incorporés dans le rapport téléchargé");
-  ok("rapport téléchargé, logos incorporés : " + dl.suggestedFilename());
+  await ok("rapport téléchargé, logos incorporés : " + dl.suggestedFilename());
 
   // 10. verrou : signalement ouvert sur le tirage, aucun visa possible
   await page.goto(BASE + "/admin/rapports");
@@ -1312,7 +1443,7 @@ Justification : cf. procédure interne.`,
   assert.equal(await titreVisaTuteur.count(), 0);
   assert.equal(await titreArbitrage.count(), 0);
   const urlRapport = page.url().replace(/\?.*$/, "");
-  ok("visas verrouillés par le signalement ouvert : ni visa ni arbitrage");
+  await ok("visas verrouillés par le signalement ouvert : ni visa ni arbitrage");
 
   // 10b. le signalement est traité : l'arbitrage s'ouvre
   await page.goto(BASE + "/admin/signalements");
@@ -1377,12 +1508,12 @@ Justification : cf. procédure interne.`,
   assert.equal(await carteDuCode.locator("strong").first().textContent(), "À mettre à jour (référence ou pratique périmée)");
   await carteDuCode.locator("button:has-text('Rejeter')").click();
   await carteDuCode.locator("text=Rejeté par").waitFor();
-  ok("signalements lisibles : statut accentué, module nommé, énoncé d'une question du code, question signalée marquée sur la liste et la fiche, motif « À mettre à jour »");
+  await ok("signalements lisibles : statut accentué, module nommé, énoncé d'une question du code, question signalée marquée sur la liste et la fiche, motif « À mettre à jour »");
 
   await page.goto(urlRapport);
   await titreArbitrage.waitFor();
   assert.equal(await titreVisaTuteur.count(), 0);
-  ok("signalement clos : arbitrage requis avant le visa du tuteur");
+  await ok("signalement clos : arbitrage requis avant le visa du tuteur");
 
   // 10c. arbitrage motivé, puis visas tuteur et pharmacien (signature incrustée)
   await page.check("input[name=verdict][value=acquis]");
@@ -1410,7 +1541,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("text=Clos — visé par le pharmacien responsable");
   await page.waitForSelector("img[alt='Signature — Administrateur initial']");
   await capture("03-rapport-clos");
-  ok("arbitrage puis visas tuteur et pharmacien : rapport clos, signature incrustée, aucun nom saisi ; retrait postérieur signalé sans bloquer");
+  await ok("arbitrage puis visas tuteur et pharmacien : rapport clos, signature incrustée, aucun nom saisi ; retrait postérieur signalé sans bloquer");
 
   // 10c-bis. tableau de bord de pilotage : c'est le verdict arbitré qui compte, et les filtres
   //          partagent les rapports au lieu d'en inventer
@@ -1441,7 +1572,7 @@ Justification : cf. procédure interne.`,
   await page.locator(".filtres-pilotage .legende", { hasText: "30 derniers jours" }).waitFor();
   assert.equal((await cartouche("Rapports au périmètre").innerText()).trim(), "1", "rapport du jour dans les 30 jours");
   await page.goto(avantPilotage);
-  ok("pilotage : verdict arbitré compté, indicateurs, anneau, courbe, histogramme, filtres par module et par période");
+  await ok("pilotage : verdict arbitré compté, indicateurs, anneau, courbe, histogramme, filtres par module et par période");
 
   // 10d. rapport A4 pseudonyme (GET) puis avec le nom porté à l'édition (POST), hors sceau
   const impr = await page.request.get(urlRapport + "/imprimer");
@@ -1463,7 +1594,7 @@ Justification : cf. procédure interne.`,
   assert.ok(htmlNom.includes("porté à l'édition, hors sceau, non enregistré"));
   await captureHtml("04-a4-pseudonyme", html);
   await captureHtml("05-a4-nom-porte", htmlNom);
-  ok("rapport A4 : pseudonyme en GET, nom porté à l'édition en POST, verdict arbitré, signature incrustée");
+  await ok("rapport A4 : pseudonyme en GET, nom porté à l'édition en POST, verdict arbitré, signature incrustée");
 
   // 10e. mention de preuve pour la colonne « Outils / Preuve de compétence »
   //      (question 48, choix b) : composée sur un rapport clos, sans empreinte.
@@ -1491,7 +1622,7 @@ Justification : cf. procédure interne.`,
     1,
     "rapport : son titre ouvre le module évalué",
   );
-  ok("mention de preuve : composée sur le rapport clos, sans empreinte, proposée aussi dans la liste");
+  await ok("mention de preuve : composée sur le rapport clos, sans empreinte, proposée aussi dans la liste");
 
   // 10f. ancienneté des quiz validés (question 49, choix b) : un fait daté,
   //      jamais une échéance.
@@ -1521,7 +1652,7 @@ Justification : cf. procédure interne.`,
     (await anciennete.locator("a[href^='/module/']").count()) >= 1,
     "pilotage : le module d'un quiz validé s'ouvre (tâche 69)",
   );
-  ok("ancienneté des quiz : dernier rapport clos daté, aucune échéance prononcée");
+  await ok("ancienneté des quiz : dernier rapport clos daté, aucune échéance prononcée");
   const paquet = await page.request.get(urlRapport + "/paquet");
   assert.equal(paquet.status(), 200);
   assert.equal(paquet.headers()["content-type"], "application/zip");
@@ -1533,7 +1664,7 @@ Justification : cf. procédure interne.`,
   const octetsNom = await paquetNom.body();
   assert.equal(octetsNom.readUInt32LE(0), 0x04034b50);
   assert.ok(octetsNom.includes(Buffer.from("Apprenant Test")) && octetsNom.includes(Buffer.from('"hors_sceau": true')));
-  ok("paquet d'archivage : zip HTML, CSV, JSON ; pseudonyme en GET, nom hors sceau en POST");
+  await ok("paquet d'archivage : zip HTML, CSV, JSON ; pseudonyme en GET, nom hors sceau en POST");
   const registre = await page.request.get(BASE + "/admin/rapports/registre.csv");
   const csv = await registre.text();
   assert.ok(csv.startsWith("﻿numero;statut;emis_le;agent;"));
@@ -1541,13 +1672,13 @@ Justification : cf. procédure interne.`,
   assert.ok(!csv.includes("Apprenant Test"));
   // Question 79 (choix a) : un texte qui commence comme une formule est précédé d'une tabulation, entre guillemets.
   assert.ok(csv.includes(';"\t- Les deux erreurs portent sur des points revus en compagnonnage.";'), "motif neutralisé dans le registre");
-  ok("registre cumulatif CSV : ligne du rapport par identifiant, verdict brut et verdict final ; motif qui commence comme une formule neutralisé");
+  await ok("registre cumulatif CSV : ligne du rapport par identifiant, verdict brut et verdict final ; motif qui commence comme une formule neutralisé");
   await page.goto(BASE + "/admin/personnel");
   await page.waitForSelector("td:has-text('AG-001')");
   await page.waitForSelector("td:has-text('80 % · acquis')");
   const repertoire = await page.request.get(BASE + "/admin/personnel/repertoire.csv");
   assert.ok((await repertoire.text()).includes("AG-001;actif;B1-02;"));
-  ok("personnel & historique : ligne par identifiant et critère, export CSV");
+  await ok("personnel & historique : ligne par identifiant et critère, export CSV");
 
   // 11. journal
   await page.goto(BASE + "/admin/journal");
@@ -1559,7 +1690,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("code:has-text('export:impression')");
   const journal = await page.content();
   assert.ok(!journal.includes("Apprenant Test"));
-  ok("journal renseigné : émission, arbitrage, visas, signature, identifiant ; aucun nom");
+  await ok("journal renseigné : émission, arbitrage, visas, signature, identifiant ; aucun nom");
 
   // 11b. purge manuelle : purge datée (rien avant aujourd'hui), puis suppression du rapport
   const aujourdhui = new Date().toISOString().slice(0, 10);
@@ -1577,7 +1708,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("text=Aucun rapport.");
   await page.goto(BASE + "/admin/journal");
   await page.waitForSelector("code:has-text('purge-rapport')");
-  ok("purge manuelle : purge datée à vide, confirmation exigée, rapport supprimé et journalisé");
+  await ok("purge manuelle : purge datée à vide, confirmation exigée, rapport supprimé et journalisé");
 
   // 11c. l'identifiant survit à la purge et se clôt
   await page.goto(BASE + "/admin/personnel");
@@ -1585,7 +1716,7 @@ Justification : cf. procédure interne.`,
   await page.click("button:has-text('Clore')");
   await page.waitForURL(/ok=clos&identifiant=AG-001/);
   await page.waitForSelector("text=Identifiant AG-001 clos");
-  ok("identifiant d'agent conservé après purge, puis clos");
+  await ok("identifiant d'agent conservé après purge, puis clos");
   await page.goto(BASE + "/donnees-personnelles");
   await page.waitForSelector("h1:has-text('Vos données et vos droits')");
   await capture("06-donnees-personnelles");
@@ -1604,7 +1735,7 @@ Justification : cf. procédure interne.`,
   assert.equal(doc.headers()["content-type"], "image/png");
   await page.goto(BASE + "/module/comportement-zac");
   await page.waitForSelector("a:has-text('Schéma déposé test')");
-  ok("document déposé en base, servi, rattaché au module");
+  await ok("document déposé en base, servi, rattaché au module");
 
   // 12b. module déposé (question 10) : création, brouillon invisible, publication au programme
   await page.goto(BASE + "/admin/modules");
@@ -1634,7 +1765,7 @@ Justification : cf. procédure interne.`,
   // un module rattaché à N1c ne paraît pas sous une autre branche.
   await page.selectOption("label:has-text('Niveau visé') select", "N1b");
   assert.equal(await page.locator("h3:has-text('Module déposé test')").count(), 0, "absent au niveau N1b");
-  ok("module déposé : brouillon invisible, publié au programme Chimiothérapie · N1c");
+  await ok("module déposé : brouillon invisible, publié au programme Chimiothérapie · N1c");
 
   // 12b bis. module déposé sans niveau coché (question 86, choix a) : proposé à tous les niveaux de
   //          sa filière, comme son formulaire l'annonce ; supprimé aussitôt, la suite garde ses comptes.
@@ -1658,7 +1789,7 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/admin/modules/" + idTousNiveaux);
   await page.click("button:has-text('Supprimer')");
   await page.waitForURL(/\/admin\/modules\?ok=supprime/);
-  ok("module déposé sans niveau coché : proposé aux niveaux N1b et N1c de sa filière (question 86)");
+  await ok("module déposé sans niveau coché : proposé aux niveaux N1b et N1c de sa filière (question 86)");
 
   // 12c. questions déposées dans le module déposé, présentation et seuil propre
   const TEXTE_DEPOT = `QCM 1. Question déposée une (une seule réponse)
@@ -1702,7 +1833,7 @@ Justification : justification deux.`;
     (await page.textContent("section.panneau-titre p")).replace(/ /g, " ");
   await page.goto(BASE + "/module/" + idModule + "/evaluation");
   assert.match(await seuilDe(idModule), /Seuil 70 %/);
-  ok("module déposé : deux questions importées et validées, présentation affichée, seuil propre 70 %");
+  await ok("module déposé : deux questions importées et validées, présentation affichée, seuil propre 70 %");
 
   // 12d. barème harmonisé : la part d'une proposition fausse de QIM passée à
   // −0,5 et le seuil par défaut à 85 %, annoncés, puis valeurs rétablies
@@ -1728,7 +1859,7 @@ Justification : justification deux.`;
   await page.waitForURL(/ok=defaut/);
   await page.goto(BASE + "/reperes");
   await page.waitForSelector("text=faux -1");
-  ok("barème harmonisé : part d'une proposition fausse à −0,5 et seuil 85 % annoncés sur la page des repères et sous la question, « je ne sais pas » proposé, puis valeurs par défaut rétablies");
+  await ok("barème harmonisé : part d'une proposition fausse à −0,5 et seuil 85 % annoncés sur la page des repères et sous la question, « je ne sais pas » proposé, puis valeurs par défaut rétablies");
 
   // 12e. document général proposé aux profils Chimiothérapie · N1c
   await page.goto(BASE + "/admin/documents");
@@ -1745,7 +1876,7 @@ Justification : justification deux.`;
   await page.waitForSelector("a:has-text('Document profil chimio')");
   await page.selectOption("label:has-text('Niveau visé') select", "N2");
   assert.equal(await page.locator("a:has-text('Document profil chimio')").count(), 0, "invisible au niveau N2");
-  ok("document général proposé aux profils Chimiothérapie · N1c seulement");
+  await ok("document général proposé aux profils Chimiothérapie · N1c seulement");
 
   // 12f. fin de test : document de synthèse, rejeu des questions ratées, module suivant du parcours.
   //      Depuis la question 59 (23/09/2026), la fiche déposée entre « à vérifier » et n'est
@@ -1806,7 +1937,7 @@ Justification : justification deux.`;
   await page.goto(BASE + "/module/comportement-zac");
   await page.waitForSelector("a:has-text('Module suivant')");
   await page.waitForSelector("text=Parcours : Socle transversal, module");
-  ok("fin de test : fiche de synthèse déposée à vérifier, validée par son auteur administrateur, affichée et signalée ; question ratée rejouée en entraînement, module suivant du parcours");
+  await ok("fin de test : fiche de synthèse déposée à vérifier, validée par son auteur administrateur, affichée et signalée ; question ratée rejouée en entraînement, module suivant du parcours");
 
   // 12f bis. fiche de synthèse (questions 59 et 60, choix a) : déposée par le tutorat depuis la
   //          banque, validée par un autre code, citée par le résultat scellé ; signalement lu à
@@ -1879,7 +2010,7 @@ Justification : justification deux.`;
   ]);
   await page.goto(BASE + "/admin/signalements");
   await signalementFiche.locator(".etiquette:text-is('Traité')").waitFor();
-  ok("fiche de synthèse : déposée par le tutorat, validée par un autre code, citée par le résultat scellé ; signalement nommé et clos ; version corrigée repartie à vérifier");
+  await ok("fiche de synthèse : déposée par le tutorat, validée par un autre code, citée par le résultat scellé ; signalement nommé et clos ; version corrigée repartie à vérifier");
 
   // 12g. réglage d'un module du code (question 36, choix a) : un critère
   // restreint au maintien disparaît du parcours d'intégration, puis la fiche
@@ -1917,7 +2048,7 @@ Justification : justification deux.`;
   await page.waitForURL(/ok=seuil/);
   await page.goto(BASE + "/?parcours=integration");
   assert.ok((await page.locator(`a:has-text("${TITRE_ZAC}")`).count()) > 0, "fiche rétablie");
-  ok("réglage d'un module du code : parcours restreint au maintien, écart signalé, puis fiche rétablie");
+  await ok("réglage d'un module du code : parcours restreint au maintien, écart signalé, puis fiche rétablie");
   // La barre de la banque (question 91, choix a, lot 3) : sous un filtre, la liste repliée s'ouvre sur les
   // modules retenus ; sans filtre, elle reste repliée.
   await page.goto(BASE + "/admin/rattachement?q=habillage");
@@ -1932,7 +2063,7 @@ Justification : justification deux.`;
   await page.click("form.filtres a.puces-effacer");
   await page.waitForURL((u) => new URL(u).pathname === "/admin/rattachement" && new URL(u).search === "");
   assert.equal(await page.locator("details.bloc[open]").count(), 0, "rattachement : sans filtre, la liste reste repliée");
-  ok("rattachement des modules : recherche, bloc et niveau ; la liste s'ouvre sous un filtre, repliée sans (question 91, lot 3)");
+  await ok("rattachement des modules : recherche, bloc et niveau ; la liste s'ouvre sous un filtre, repliée sans (question 91, lot 3)");
 
   // 12g bis. rattachement des questions (question 87, choix a) : les deux schémas dans le site,
   // aux Repères (au menu Squelette jusqu'au 02/10/2026), et depuis le dépôt et la banque ; dessin large sur poste, en colonne sur
@@ -1996,7 +2127,7 @@ Justification : justification deux.`;
     1,
     "l'explication de l'arborescence renvoie au schéma complet",
   );
-  ok("comment sont rattachées les questions (question 87, choix a ; libellé et place du 02/10/2026) : page des Repères, ouverte depuis le dépôt et la banque ; menu « Dépôt documents » ; deux schémas, en largeur sur poste, en colonne à 390 px sans débord, le premier avec ses dix éléments ; l'arborescence de la banque y renvoie");
+  await ok("comment sont rattachées les questions (question 87, choix a ; libellé et place du 02/10/2026) : page des Repères, ouverte depuis le dépôt et la banque ; menu « Dépôt documents » ; deux schémas, en largeur sur poste, en colonne à 390 px sans débord, le premier avec ses dix éléments ; l'arborescence de la banque y renvoie");
 
   // 12h. volet de navigation (question 37, choix c) : barre latérale sur poste,
   // tiroir au hamburger sous 62 rem, explications sorties de l'accueil, grands
@@ -2017,7 +2148,7 @@ Justification : justification deux.`;
   );
   await page.click("#volet-principal summary:has-text('Repères')");
   await page.waitForSelector("#volet-principal a[href='/reperes#dispositif']", { state: "visible" });
-  ok("volet : un seul groupe ouvert sur l'accueil, les autres se déplient au clic");
+  await ok("volet : un seul groupe ouvert sur l'accueil, les autres se déplient au clic");
   // Onglet RGPD (22/09/2026, « circonscrire tout le RGPD dans un onglet
   // spécifique ») : une entrée à part en fin de volet ; plus aucune ligne sur
   // les données ailleurs — ni dans Repères, ni au pied, ni dans la page.
@@ -2037,7 +2168,7 @@ Justification : justification deux.`;
     "l'onglet RGPD se marque page courante",
   );
   await page.goto(BASE + "/");
-  ok("RGPD circonscrit à son onglet, en fin de volet");
+  await ok("RGPD circonscrit à son onglet, en fin de volet");
   assert.equal(
     await page.locator("#volet-principal a[href='/admin/journal']").count(),
     1,
@@ -2054,7 +2185,7 @@ Justification : justification deux.`;
     ["suivi", "équipe", "questions", "modules", "squelette", "réglages"],
     "sous-parties de l'administration",
   );
-  ok("volet : l'administration rangée en Suivi, Équipe, Questions, Modules, Squelette et Réglages");
+  await ok("volet : l'administration rangée en Suivi, Équipe, Questions, Modules, Squelette et Réglages");
   // Sous-menus repliables (22/09/2026) : sur l'accueil, aucun ne porte la
   // page — tous restent repliés, leurs liens hors de vue.
   const sousMenu = (titre) => page.locator(`#volet-principal details.rail-sous:has(.rail-sous-titre:text-is("${titre}"))`);
@@ -2068,7 +2199,7 @@ Justification : justification deux.`;
   );
   await sousMenu("Réglages").locator("summary").click();
   await page.waitForSelector("#volet-principal a[href='/admin/bareme']", { state: "visible" });
-  ok("volet : sous-menus repliés hors de leur section, dépliés au clic");
+  await ok("volet : sous-menus repliés hors de leur section, dépliés au clic");
   assert.equal(
     await page.locator("main section#dispositif").count(),
     0,
@@ -2177,7 +2308,7 @@ Justification : justification deux.`;
   await page.fill(".ar-recherche input", "rgpd");
   assert.equal(await page.locator(".acces-rapide button.ar-groupe").count(), 0, "pendant une recherche, les intitulés ne se replient pas");
   await page.fill(".ar-recherche input", "");
-  ok("Menu en accordéon : groupe de la page ouvert, autres repliés, ouverture d'un appui, RGPD en entrée directe");
+  await ok("Menu en accordéon : groupe de la page ouvert, autres repliés, ouverture d'un appui, RGPD en entrée directe");
   // Le volet permanent étant masqué à cette largeur, le panneau doit porter le
   // bouton de la visite guidée, sans quoi il deviendrait inatteignable.
   assert.equal(
@@ -2195,7 +2326,7 @@ Justification : justification deux.`;
     await page.waitForSelector(`section#${id}`);
   }
   await page.waitForSelector("text=ne vaut pas habilitation");
-  ok("volet de navigation : barre latérale sur poste, tiroir au hamburger, repères sortis de l'accueil, grands modules repliés");
+  await ok("volet de navigation : barre latérale sur poste, tiroir au hamburger, repères sortis de l'accueil, grands modules repliés");
 
   // 12h bis. accès rapide, compteurs, fil d'habilitation et mode zone
   // (paquet A, 21/09/2026) — critères d'acceptation de docs/ACCES-RAPIDE.md § 8
@@ -2295,7 +2426,7 @@ Justification : justification deux.`;
   await repliAFaire.click();
   assert.equal(await page.locator(".ar-zone--faire .ar-item:visible").count(), 5, "dépliée d'un appui");
   assert.equal(await page.evaluate(() => localStorage.getItem("fp-a-faire-replie")), null, "déplié : rien de gardé sur le poste");
-  ok("« À faire » repliable : total porté par l'intitulé, état gardé, place rendue à « Aller à », recherche entière");
+  await ok("« À faire » repliable : total porté par l'intitulé, état gardé, place rendue à « Aller à », recherche entière");
 
   // Question 76 (choix a, 25/09/2026) : un pictogramme remplace « Administration · »
   // en tête des sous-menus ; le nom lu et la recherche gardent le mot ; sur
@@ -2357,7 +2488,7 @@ Justification : justification deux.`;
     1,
     "le volet de poste garde son groupe « Administration »",
   );
-  ok("têtes de menu : un pictogramme par thème, le même dans le tiroir et le volet, écusson sur le seul groupe « Administration » du volet ; nom lu et recherche inchangés, une ligne sur poste");
+  await ok("têtes de menu : un pictogramme par thème, le même dans le tiroir et le volet, écusson sur le seul groupe « Administration » du volet ; nom lu et recherche inchangés, une ligne sur poste");
 
   // critère 6 : la tabulation ne sort pas du panneau
   for (let i = 0; i < 25; i++) await page.keyboard.press("Tab");
@@ -2436,7 +2567,7 @@ Justification : justification deux.`;
     "bouton-menu",
     "le focus revient au déclencheur après un clic sur la page",
   );
-  ok("tiroir sur poste (question 61, choix a) : à la place du volet, pleine hauteur, lecture découverte, ni assombrie ni floutée, fermé au clic sur la page sans suivre le lien");
+  await ok("tiroir sur poste (question 61, choix a) : à la place du volet, pleine hauteur, lecture découverte, ni assombrie ni floutée, fermé au clic sur la page sans suivre le lien");
 
   // Barre de recherche de l'en-tête (02/10/2026, question 93, choix b) : la recherche de l'accès rapide,
   // mise en vue. Un clic ouvre le panneau, curseur dans sa recherche ; une lettre tapée sur la barre l'ouvre
@@ -2493,7 +2624,7 @@ Justification : justification deux.`;
   assert.equal(await barreRecherche.isVisible(), false, "téléphone : pas de barre, la recherche reste celle du bouton Menu");
   assert.equal(await hauteurEntete(), 61, "téléphone : l'en-tête garde sa hauteur");
   await page.setViewportSize({ width: 1280, height: 900 });
-  ok("barre de recherche de l'en-tête (question 93, choix b) : champ sur poste, loupe sur tablette, rien sur téléphone, en-tête inchangé ; un clic ouvre l'accès rapide, curseur dans sa recherche, une lettre tapée l'ouvre filtré, Échap rend le focus à la barre");
+  await ok("barre de recherche de l'en-tête (question 93, choix b) : champ sur poste, loupe sur tablette, rien sur téléphone, en-tête inchangé ; un clic ouvre l'accès rapide, curseur dans sa recherche, une lettre tapée l'ouvre filtré, Échap rend le focus à la barre");
 
   // pastilles chiffrées du volet : présentes quand il y a quelque chose,
   // absentes à zéro — le volet est la carte, pas la file
@@ -2523,7 +2654,7 @@ Justification : justification deux.`;
     assert.ok(contraste >= 4.5, `contraste au survol de ${selecteur} : ${contraste.toFixed(2)}:1, minimum 4,5:1`);
   }
   await page.mouse.move(0, 0);
-  ok("survol des boutons secondaires : contraste du texte au moins 4,5:1 (WCAG 1.4.3)");
+  await ok("survol des boutons secondaires : contraste du texte au moins 4,5:1 (WCAG 1.4.3)");
 
   // Depuis le 02/10/2026 (question 89, lot 2), le compteur est sur « À vérifier », la banque filtrée.
   const pastilleQuestions = page.locator("#volet-principal a[href='/admin/questions?statut=a_verifier'] .compte-attente");
@@ -2606,7 +2737,7 @@ Justification : justification deux.`;
   const presentsEval = unCranDePlus(await taillesZone(), tailleEvalZone, "réglage de l'évaluation");
   assert.ok(presentsEval.includes(".option") && presentsEval.includes(".legende"), "mode zone : propositions et légendes de l'évaluation agrandies");
 
-  ok("accès rapide : compteurs égaux aux écrans, item à zéro affiché, filtre, tabulation enfermée, Échap rend le focus ; fil d'habilitation et mode zone");
+  await ok("accès rapide : compteurs égaux aux écrans, item à zéro affiché, filtre, tabulation enfermée, Échap rend le focus ; fil d'habilitation et mode zone");
 
   // 12i. illustration d'un QCM déposé (19/09/2026) : la ligne « Image : … »
   // apparie le fichier déposé du même nom, et l'image suit la question.
@@ -2634,7 +2765,7 @@ Justification : justification deux.`;
     1,
     "le champ d'image est proposé hors schéma",
   );
-  ok("illustration d'un QCM : image appariée par son nom au dépôt, conservée et relue dans l'éditeur");
+  await ok("illustration d'un QCM : image appariée par son nom au dépôt, conservée et relue dans l'éditeur");
 
   // 12i bis. illustration de tout type (23/09/2026) : une séquence annonce sa
   // photo et la description de celle-ci ; la photo, de plus de 2 Mo, est
@@ -2692,7 +2823,7 @@ Justification : justification deux.`;
     DESCRIPTION_SEQ,
     "la description devient le texte lu à la place de l'image",
   );
-  ok("illustration de tout type : séquence illustrée au dépôt, description reprise, photo de plus de 2 Mo réduite sur l'appareil");
+  await ok("illustration de tout type : séquence illustrée au dépôt, description reprise, photo de plus de 2 Mo réduite sur l'appareil");
 
   // 12j. séquence à ordonner et texte à trous (19/09/2026) : dépôt, validation
   // par un autre code, passation au menu déroulant, notation par éléments
@@ -2817,7 +2948,7 @@ Justification : cascade de pression.`,
   await page.waitForSelector("text=2 → zone à atmosphère contrôlée");
   assert.equal(await page.locator(".correction img.illustration-question").count(), 1, "le corrigé de la séquence montre son image");
   await capture("formats-correction");
-  ok("séquence à ordonner et texte à trous : déposés, justification et extrait du document lus à la vérification, validés à quatre yeux, passés au menu déroulant, notés par éléments ; séquence illustrée en passation et au corrigé, numéro dans la carte sous l'en-tête gardé");
+  await ok("séquence à ordonner et texte à trous : déposés, justification et extrait du document lus à la vérification, validés à quatre yeux, passés au menu déroulant, notés par éléments ; séquence illustrée en passation et au corrigé, numéro dans la carte sous l'en-tête gardé");
 
   // 12j bis. schéma à découvrir (question 52, choix b) : caches posés par le créateur,
   //          levés à l'écran, jugés par le tuteur présent qui confirme par son propre
@@ -2926,7 +3057,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector(".schema-legendes--revele");
   assert.equal(await page.locator(".schema-legendes--revele li:has-text('jugé juste')").count(), 1);
   assert.equal(await page.locator("input[name=codeTuteur]").count(), 0, "aucun code demandé en entraînement");
-  ok("schéma à découvrir : caches levés et jugés, code de session et code inconnu refusés, code du tuteur accepté, mention scellée (67 %), journalisé ; entraînement en auto-évaluation, sans code");
+  await ok("schéma à découvrir : caches levés et jugés, code de session et code inconnu refusés, code du tuteur accepté, mention scellée (67 %), journalisé ; entraînement en auto-évaluation, sans code");
 
   // 12j ter. programme à la carte, parcours dégradé (question 50) : composé et validé
   //          par le tuteur, proposé à l'accueil marqué « dégradé », enchaîné dans son
@@ -3017,7 +3148,7 @@ Justification : cf. procédure interne.`,
   assert.equal(await page.locator(".chemin-etape[aria-current=step]").count(), 1, "une étape courante, sur le site");
   assert.equal(await page.locator(".chemin-etape--vers-site").count(), 1, "trait plein de l'étape 1 à l'étape 2 seulement");
   await page.waitForSelector("text=Valider un module à l'écran ne vaut pas habilitation");
-  ok("accueil de l'agent : six étapes, quatre grisées hors du site, une courante");
+  await ok("accueil de l'agent : six étapes, quatre grisées hors du site, une courante");
   // Le chemin mène au programme du code (question 91) : « Mon programme » garde l'adresse du programme à la carte.
   await page.click(".accueil-liens a:has-text('Mon programme')");
   await page.waitForURL(/\?programme=\d+/);
@@ -3038,7 +3169,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("[role=status]:has-text('pas validé')");
   assert.equal(await page.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0);
   await rebrancher(codeAdmin);
-  ok("programme à la carte : brouillon invisible, validé par le tuteur, proposé marqué « dégradé », ordre du programme et module suivant tenus, code de poste ouvert d'office, modifié il repasse en brouillon");
+  await ok("programme à la carte : brouillon invisible, validé par le tuteur, proposé marqué « dégradé », ordre du programme et module suivant tenus, code de poste ouvert d'office, modifié il repasse en brouillon");
 
   // 12j ter bis. ordonnancement par profil de poste et niveau cible (question 55, choix a) :
   //              seuls les modules du profil, rangés au numéro, à la flèche et au glisser ;
@@ -3154,7 +3285,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("code:text-is('ordonnancement:profil')");
   await page.waitForSelector("code:text-is('ordonnancement:profil-retire')");
   await page.emulateMedia({ reducedMotion: null });
-  ok("ordonnancement par profil : modules du seul profil, rangés au numéro, à la flèche et au glisser ; accueil numéroté dans cet ordre, module suivant et retour tenus ; profil sans ordre en blocs ; ordre général rangé de même ; retour à l'ordre général journalisé");
+  await ok("ordonnancement par profil : modules du seul profil, rangés au numéro, à la flèche et au glisser ; accueil numéroté dans cet ordre, module suivant et retour tenus ; profil sans ordre en blocs ; ordre général rangé de même ; retour à l'ordre général journalisé");
 
   // 12j quater. barres de progression (22/09/2026) : dans le test, une pastille par
   //             question, grisée puis en couleur une fois renseignée ; dans le parcours,
@@ -3243,11 +3374,11 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector(".titre-vignette .vignette-coche");
   assert.equal(await page.locator(".titre-vignette .vignette-module--acquise").count(), 1, "vignette du titre marquée acquise");
   await capture("titre-module-acquis", page.locator(".titre-vignette"));
-  ok("tableau de bord : état des cartes (pastille commune : pictogramme, mot, nom accessible), avancement par bloc, recherche et filtres, Reprendre et modules consultés ; coche de validation sur le badge, la carte et le titre du module acquis");
+  await ok("tableau de bord : état des cartes (pastille commune : pictogramme, mot, nom accessible), avancement par bloc, recherche et filtres, Reprendre et modules consultés ; coche de validation sur le badge, la carte et le titre du module acquis");
   await page.goto(BASE + "/admin/bareme");
   await page.click("button:has-text('Rétablir les valeurs par défaut')");
   await page.waitForURL(/ok=defaut/);
-  ok("barres de progression : pastilles du test grisées puis en couleur à chaque réponse ; badges du parcours en couleur pour le critère acquis, grisés sinon");
+  await ok("barres de progression : pastilles du test grisées puis en couleur à chaque réponse ; badges du parcours en couleur pour le critère acquis, grisés sinon");
 
   // 12k. référentiel déposé (question 38, choix b) et arborescence de la banque
   //      Une filière et un niveau ajoutés en base doivent apparaître dans les
@@ -3296,7 +3427,7 @@ Justification : cf. procédure interne.`,
   await ajoutNiveau.locator('button:has-text("Ajouter le niveau")').click();
   await page.waitForURL(/ok=niveau/);
   await page.waitForSelector("text=S1 — stérilisation (base)");
-  ok("référentiel : aide des champs d'une filière ; filière et niveau déposés, badge rendu");
+  await ok("référentiel : aide des champs d'une filière ; filière et niveau déposés, badge rendu");
 
   // la filière déposée est proposée au rattachement d'un module déposé
   await page.goto(BASE + "/admin/modules");
@@ -3304,7 +3435,7 @@ Justification : cf. procédure interne.`,
   assert.ok(await casesFiliere.count() > 0, "filière déposée proposée au rattachement d'un module");
   const casesNiveau = page.locator('input[name=niveaux][value="S1"]');
   assert.ok(await casesNiveau.count() > 0, "niveau déposé proposé au rattachement d'un module");
-  ok("référentiel déposé proposé dans les listes de rattachement des modules");
+  await ok("référentiel déposé proposé dans les listes de rattachement des modules");
 
   // Écrans reliés (23/09/2026) : le réglage d'un module de la fiche garde le
   // niveau et la filière déposés — ils étaient proposés puis écartés en
@@ -3334,7 +3465,7 @@ Justification : cf. procédure interne.`,
     0,
     "niveau de la fiche non corrigé : aucune mention",
   );
-  ok("écrans reliés : réglage d'un module de la fiche avec niveau et filière déposés ; Repères au référentiel");
+  await ok("écrans reliés : réglage d'un module de la fiche avec niveau et filière déposés ; Repères au référentiel");
 
   // Métier d'une filière déposée (question 53, choix b) ; code d'un niveau
   // (question 46, choix a) : le préfixe du métier s'ajoute, celui d'un autre
@@ -3469,7 +3600,7 @@ Justification : cf. procédure interne.`,
   await carteAide.locator("button:has-text('Supprimer le dépôt')").click();
   await page.waitForURL(/filiere-supprimee/);
   await carteAide.waitFor({ state: "detached" });
-  ok("métiers : filière de l'aide déposée, code préfixé AP-, préfixe d'un autre métier refusé, casse de N1a gardée, métier d'une filière à niveaux figé, filière désactivée sans effet sur ses niveaux");
+  await ok("métiers : filière de l'aide déposée, code préfixé AP-, préfixe d'un autre métier refusé, casse de N1a gardée, métier d'une filière à niveaux figé, filière désactivée sans effet sur ses niveaux");
 
   // Ordre des niveaux et renommage à la main (tâche 66, recommandations retenues
   // le 23/09/2026). Un rang de 45 glisse S1 entre N2 et N3, sur tous les écrans.
@@ -3545,7 +3676,7 @@ Justification : cf. procédure interne.`,
   await carteNiveau("S1").locator("input[name=rang]").fill("0");
   await carteNiveau("S1").locator("button:has-text('Enregistrer')").click();
   await carteNiveau("S1").locator(".niveau-rang", { hasText: "sans rang" }).waitFor();
-  ok("ordre des niveaux : rang de la fiche lu, S1 au rang 45 entre N2 et N3 (prérequis, Repères) ; niveau supprimé : code d'accès et plafond du tirage signalés, encart éteint après reprise");
+  await ok("ordre des niveaux : rang de la fiche lu, S1 au rang 45 entre N2 et N3 (prérequis, Repères) ; niveau supprimé : code d'accès et plafond du tirage signalés, encart éteint après reprise");
 
   // Question 80 (choix a, 25/09/2026) : une page par filière — fiche, niveaux,
   // programme, ce qui la cite. Le programme s'enregistre dans le réglage du
@@ -3673,7 +3804,7 @@ Justification : cf. procédure interne.`,
   await page.click("#fiche button:has-text('Supprimer le dépôt')");
   await page.waitForURL(/\/admin\/filieres\?ok=filiere-supprimee/);
   assert.equal(await page.locator('code:text-is("parcours-temoin-80")').count(), 0, "filière supprimée de la liste");
-  ok("filières (question 80, choix a) : page par filière depuis le menu et la liste des filières ; programme enregistré dans le réglage du module (même écart sur l'écran Rattachement des modules), niveaux de la filière par module, dernière filière refusée par le serveur, tout ou rien, seules les cases changées comptent (second onglet) ; niveau ajouté depuis la filière ; filière créée puis supprimée depuis sa page");
+  await ok("filières (question 80, choix a) : page par filière depuis le menu et la liste des filières ; programme enregistré dans le réglage du module (même écart sur l'écran Rattachement des modules), niveaux de la filière par module, dernière filière refusée par le serveur, tout ou rien, seules les cases changées comptent (second onglet) ; niveau ajouté depuis la filière ; filière créée puis supprimée depuis sa page");
 
   // Question 81 (choix a, 26/09/2026) : blocs de compétence. Un bloc de la
   // fiche se corrige, sans case pour le retirer des listes ; un bloc ajouté
@@ -3732,7 +3863,7 @@ Justification : cf. procédure interne.`,
   await carteBloc(numeroBloc).locator("button:has-text('Supprimer le dépôt')").click();
   await page.waitForURL(/ok=bloc-supprime/);
   assert.equal(await carteBloc(numeroBloc).count(), 0, "bloc ajouté supprimé");
-  ok("blocs (question 81, choix a) : bloc de la fiche corrigé puis rétabli, jamais retiré des listes ; bloc ajouté, numéro déjà pris refusé ; module déposé rangé dans le bloc ajouté, lu sur sa page et aux Repères ; suppression refusée tant qu'il porte un module, puis faite");
+  await ok("blocs (question 81, choix a) : bloc de la fiche corrigé puis rétabli, jamais retiré des listes ; bloc ajouté, numéro déjà pris refusé ; module déposé rangé dans le bloc ajouté, lu sur sa page et aux Repères ; suppression refusée tant qu'il porte un module, puis faite");
 
   // arborescence de la banque : filière → niveau → module, avec les comptes
   await page.goto(BASE + "/admin/questions?vue=liste");
@@ -3759,7 +3890,7 @@ Justification : cf. procédure interne.`,
   assert.match(cible, /\/admin\/questions\?vue=liste&module=/, "un module de l'arbre renvoie à sa liste");
   await premier.click();
   await page.waitForURL(/module=/);
-  ok("arborescence de la banque : filière, niveau, module, comptes et renvoi vers la liste");
+  await ok("arborescence de la banque : filière, niveau, module, comptes et renvoi vers la liste");
 
   // 12g. progression rattachée (question 11, choix c) : première fois, code personnel, évaluation conservée
   // AG-001 a été clos plus haut : un identifiant clos ne se rattache pas, d'où un second identifiant.
@@ -3818,7 +3949,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector(".recap:has-text(\"Résultat enregistré sous l'identifiant AG-002\")");
   await page.click(".recap button:has-text('Valider définitivement')");
   await page.waitForSelector(".recap", { state: "detached" });
-  ok("identifiant rattaché rappelé avant de commencer, dans la barre de passation et au récapitulatif");
+  await ok("identifiant rattaché rappelé avant de commencer, dans la barre de passation et au récapitulatif");
   await page.waitForSelector(".resultat-entete");
   // rechargement complet : la mémoire de session repart des évaluations conservées
   await page.goto(BASE + "/#progression");
@@ -3826,7 +3957,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("#progression td:has-text('100 %')");
   await page.waitForSelector("h2:has-text('Mes évaluations')");
   assert.equal(await page.getAttribute("input[name=identifiant][readonly]", "value"), "AG-002");
-  ok("progression rattachée : identifiant clos refusé, code personnel choisi, évaluation conservée et relue après rechargement, identifiant verrouillé à l'émission");
+  await ok("progression rattachée : identifiant clos refusé, code personnel choisi, évaluation conservée et relue après rechargement, identifiant verrouillé à l'émission");
 
   // 12h. évaluation interrompue : sauvegardée, reprise avec la réponse conservée, effacée après correction
   await page.goto(BASE + "/module/comportement-zac/evaluation");
@@ -3847,7 +3978,7 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/module/comportement-zac/evaluation");
   await page.waitForSelector("button:has-text('Commencer')");
   assert.equal(await page.locator("text=interrompue").count(), 0, "session en cours effacée après correction");
-  ok("évaluation interrompue : sauvegardée sous l'identifiant, reprise avec la réponse conservée, effacée après correction");
+  await ok("évaluation interrompue : sauvegardée sous l'identifiant, reprise avec la réponse conservée, effacée après correction");
 
   // 12h bis. poste partagé (question 70, choix a) : « Quitter » ferme la session et détache l'agent ;
   //          l'agent suivant ne trouve plus l'identifiant du précédent. L'agent se rattache ensuite
@@ -3864,7 +3995,7 @@ Justification : cf. procédure interne.`,
   await page.click("#progression button:has-text('Reprendre ma progression')");
   await page.waitForURL(/progression=ok/);
   await page.waitForSelector("#progression code:has-text('AG-002')");
-  ok("poste partagé : « Quitter » détache l'agent, qui se rattache au retour avec son code personnel");
+  await ok("poste partagé : « Quitter » détache l'agent, qui se rattache au retour avec son code personnel");
 
   // 12i. tutorat : traces de l'agent, purge confirmée, code réinitialisé, détachement, nouveau code exigé
   await page.goto(BASE + "/admin/personnel");
@@ -3886,7 +4017,7 @@ Justification : cf. procédure interne.`,
   await page.fill("#progression input[name=identifiant]", "AG-002");
   await page.click("#progression button:has-text('Reprendre ma progression')");
   await page.waitForURL(/premiere=AG-002/);
-  ok("tutorat : traces listées, purge confirmée par recopie, code réinitialisé, détachement, nouveau code exigé au retour");
+  await ok("tutorat : traces listées, purge confirmée par recopie, code réinitialisé, détachement, nouveau code exigé au retour");
 
   // 13. déconnexion, connexion tuteur, journal interdit
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -3900,7 +4031,7 @@ Justification : cf. procédure interne.`,
   assert.equal(await fermerVisite(), null, "la visite du tutorat revient après avoir été vue");
   await page.goto(BASE + "/admin/journal");
   await page.waitForURL(/\/admin$/);
-  ok("connexion tuteur : administration accessible, journal réservé");
+  await ok("connexion tuteur : administration accessible, journal réservé");
   // Rattachement des questions (question 87, choix a) : ouvert au tutorat, qui dépose aussi ;
   // Rattachement des modules lui reste réservé, et la page le nomme sans lien.
   assert.equal(
@@ -3917,7 +4048,7 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("h1:has-text('Comment sont rattachées les questions')");
   assert.equal(await page.locator(".panneau-titre a[href='/admin/rattachement']").count(), 0, "tutorat : écran réservé sans lien");
   await page.locator(".panneau-titre", { hasText: "Rattachement des modules (administration)" }).waitFor();
-  ok("tutorat : « Comment sont rattachées les questions ? » ouvert depuis le menu ; les écrans réservés y sont nommés sans lien");
+  await ok("tutorat : « Comment sont rattachées les questions ? » ouvert depuis le menu ; les écrans réservés y sont nommés sans lien");
 
   // 14. mode entraînement (sans enregistrement)
   await page.goto(BASE + "/module/comportement-zac/evaluation");
@@ -3959,7 +4090,7 @@ Justification : cf. procédure interne.`,
     assert.ok(pastilles.includes("✓ correct"), "au moins une option « correct »");
   }
   assert.equal(vueCorrection.enonceRepete, 0, "énoncé non répété sous la question");
-  ok("entraînement : correction immédiate après la première question, à l'écran, lue sur les propositions");
+  await ok("entraînement : correction immédiate après la première question, à l'écran, lue sur les propositions");
 
   // 14a. questions réservées à l'évaluation (question 18, choix c) : jamais en entraînement ni en Découverte,
   //      tirées en priorité en Habilitation et Complet ; le serveur refuse un tirage non conforme
@@ -3988,7 +4119,7 @@ Justification : cf. procédure interne.`,
   const resultatComplet = await reponseComplete.json();
   assert.deepEqual(resultatComplet.reservees, { posees: 1, disponibles: 1 });
   assert.ok(resultatComplet.detail.some((d) => d.questionId === idReservee && d.reservee === true));
-  ok("questions réservées : écartées de l'entraînement, posées et étiquetées en évaluation complète, tirage non conforme refusé (400), comptées dans le résultat scellé");
+  await ok("questions réservées : écartées de l'entraînement, posées et étiquetées en évaluation complète, tirage non conforme refusé (400), comptées dans le résultat scellé");
 
   // 14a ter. réservées déjà vues (question 71, choix b) : un agent rattaché qui a vu la correction d'une
   //          réservée la voit annoncée en dernier, et le résultat scellé la compte. Ce module n'a pas
@@ -4023,7 +4154,7 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/#progression");
   await page.click("#progression button:has-text('Se détacher')");
   await page.waitForSelector("#progression button:has-text('Reprendre ma progression')");
-  ok("réservées déjà vues : annoncées à l'agent rattaché, comptées au résultat scellé, reposées quand la banque n'offre rien d'autre, correction acceptée");
+  await ok("réservées déjà vues : annoncées à l'agent rattaché, comptées au résultat scellé, reposées quand la banque n'offre rien d'autre, correction acceptée");
 
   // 14a bis. tirage selon le niveau cible (questions 62 et 63, choix a) : plafond et répartition du barème,
   //          question obligatoire toujours posée, question au signalement ouvert écartée de tout tirage,
@@ -4155,7 +4286,7 @@ Justification : cf. procédure interne.`,
     page.locator(".question-ligne", { hasText: ENONCE_OBLIGATOIRE }).locator("form button:has-text('Retirer')").click(),
   ]);
   await rebrancher(codeTuteur);
-  ok("tirage selon le niveau cible : plafonds réglés dans Niveaux des questions ; niveau renommé lu dans la banque, à l'évaluation et dans le résultat scellé qui en garde la copie, nom en double refusé, noms d'origine rétablis ; obligatoire posée et étiquetée, niveau cible dans le résultat scellé, obligatoire omise ou question au-dessus du plafond refusées (400), question signalée écartée de tout tirage et dite sans remplaçante");
+  await ok("tirage selon le niveau cible : plafonds réglés dans Niveaux des questions ; niveau renommé lu dans la banque, à l'évaluation et dans le résultat scellé qui en garde la copie, nom en double refusé, noms d'origine rétablis ; obligatoire posée et étiquetée, niveau cible dans le résultat scellé, obligatoire omise ou question au-dessus du plafond refusées (400), question signalée écartée de tout tirage et dite sans remplaçante");
 
   // 14a ter. banque en arborescence (question 64, choix b) : bascule Liste | Arborescence, filière → niveau →
   //          module → question, repli par défaut, Tout déplier / Tout replier, module rattaché à deux niveaux
@@ -4235,7 +4366,7 @@ Justification : cf. procédure interne.`,
   );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE + "/accueil");
-  ok("accueil de l'administration : le circuit en six arrêts, mêmes comptes que « À faire », chaque ligne nommant ce que compte sa pastille, à côté du circuit, sans débord à 390 px ; les logos y ramènent, sur poste comme sur téléphone");
+  await ok("accueil de l'administration : le circuit en six arrêts, mêmes comptes que « À faire », chaque ligne nommant ce que compte sa pastille, à côté du circuit, sans débord à 390 px ; les logos y ramènent, sur poste comme sur téléphone");
   await page.locator(".circuit-arret", { hasText: "Vérifier" }).locator("a.circuit-lien").click();
   await page.waitForURL(/\/admin\/questions\?statut=a_verifier$/);
   assert.equal(await bascule.locator("a[aria-current=true]").innerText(), "Arborescence", "l'arrêt « Vérifier » ouvre l'arborescence");
@@ -4354,7 +4485,7 @@ Justification : cf. procédure interne.`,
   );
   await page.setViewportSize({ width: 1280, height: 900 });
   await rebrancher(codeTuteur);
-  ok("banque en arborescence : vue par défaut, repliée, bascule vers la liste, Tout déplier / Tout replier, module rattaché à deux niveaux signalé, filtres gardés, créer, valider, modifier, retirer et supprimer ramènent à la branche, rouverte, en vue et avec le focus ; rien ne déborde à 360 px");
+  await ok("banque en arborescence : vue par défaut, repliée, bascule vers la liste, Tout déplier / Tout replier, module rattaché à deux niveaux signalé, filtres gardés, créer, valider, modifier, retirer et supprimer ramènent à la branche, rouverte, en vue et avec le focus ; rien ne déborde à 360 px");
 
   // 14a ter bis. gestes en lot (02/10/2026, questions 88 et 89, choix a) : cases dans l'arborescence et la
   //              liste, « Tout sélectionner », case d'un module, Maj + clic ; chaque geste s'ouvre dans une
@@ -4410,7 +4541,7 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/admin/questions?module=comportement-zac");
   await page.locator(`#${BRANCHE_LOT}[open]`).waitFor();
   assert.equal(await page.locator("#arb-_2a__2f_N1a[open]").count(), 1, "la branche ouverte le reste au retour sur la page");
-  ok("arborescence repliée, filtre compris ; une branche ouverte le reste pendant la session (question 91)");
+  await ok("arborescence repliée, filtre compris ; une branche ouverte le reste pendant la session (question 91)");
   const dansModule = await page.evaluate(
     (b) => new Set([...document.querySelectorAll(`#${b} input.case-question`)].map((c) => c.value)).size,
     BRANCHE_LOT,
@@ -4718,7 +4849,7 @@ Justification : cf. procédure interne.`,
       page.locator(".question-ligne", { hasText: enonce }).locator("form button:has-text('Supprimer')").click(),
     ]);
   }
-  ok("gestes en lot (questions 88 et 89, choix a) : cases dans l'arborescence et la liste, tout sélectionner, case de module, Maj + clic ; classer, poser aussi dans, retirer d'un module, niveau et statut annoncés avant d'appliquer, validée modifiée repassée à vérifier, quatre yeux question par question, validation par son auteur tracée, journalisés ; tutorat compris ; « Actions… » et fenêtre dans l'écran à 390 px ; recherche, puces, plus de filtres, tri, dépôt et menu (lot 2) ; journal filtré par action, jour, question, et page suivante (question 90)");
+  await ok("gestes en lot (questions 88 et 89, choix a) : cases dans l'arborescence et la liste, tout sélectionner, case de module, Maj + clic ; classer, poser aussi dans, retirer d'un module, niveau et statut annoncés avant d'appliquer, validée modifiée repassée à vérifier, quatre yeux question par question, validation par son auteur tracée, journalisés ; tutorat compris ; « Actions… » et fenêtre dans l'écran à 390 px ; recherche, puces, plus de filtres, tri, dépôt et menu (lot 2) ; journal filtré par action, jour, question, et page suivante (question 90)");
 
   // 14a quater. une question dans plusieurs blocs et plusieurs profils (question 74, choix c) : créée
   //             dans comportement-zac (bloc 1, tronc commun), aussi posée dans un module du bloc 4
@@ -4851,7 +4982,7 @@ Justification : cf. procédure interne.`,
   ]);
   assert.equal(await presente("module=critere-b4-02"), 0, "supprimée, elle quitte aussi les modules où elle était posée");
   await rebrancher(codeTuteur);
-  ok("question dans plusieurs blocs et profils (question 74, choix c) : aussi posée dans deux autres modules, étiquetée bloc 7 et filière Chimiothérapie ; relue dans l'éditeur, comptée dans chaque banque, filtrée par bloc et filière, sous ses trois modules dans l'arborescence et hors profil sous celle du préparatoire ; tirée pour la filière cochée seulement, dite au résultat scellé, refusée par le serveur pour une autre ; supprimée avec ses rattachements");
+  await ok("question dans plusieurs blocs et profils (question 74, choix c) : aussi posée dans deux autres modules, étiquetée bloc 7 et filière Chimiothérapie ; relue dans l'éditeur, comptée dans chaque banque, filtrée par bloc et filière, sous ses trois modules dans l'arborescence et hors profil sous celle du préparatoire ; tirée pour la filière cochée seulement, dite au résultat scellé, refusée par le serveur pour une autre ; supprimée avec ses rattachements");
 
   // 15. limiteur : 5 échecs bloquent
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -4887,7 +5018,7 @@ Justification : cf. procédure interne.`,
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok("tout le site derrière un code : 401 sur documents et API sans session, pages renvoyées à la connexion, retour à la page demandée après le code");
+  await ok("tout le site derrière un code : 401 sur documents et API sans session, pages renvoyées à la connexion, retour à la page demandée après le code");
 
   // 14c. session liée à son code (question 16, choix b) : révoquer ou supprimer un code ferme ses sessions
   //      à la requête suivante ; réactiver ne rouvre pas les sessions d'avant
@@ -5000,7 +5131,7 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/admin/journal");
   await page.waitForSelector("code:has-text('reinitialisation-code')");
   await page.goto(BASE + "/admin");
-  ok("code perdu ou corrompu : réinitialisé par l'administration, même profil, ancien code refusé, ses sessions fermées, nouveau code valide ; journalisé");
+  await ok("code perdu ou corrompu : réinitialisé par l'administration, même profil, ancien code refusé, ses sessions fermées, nouveau code valide ; journalisé");
 
   // Le tutorat ne bascule pas un code d'administration (21/09/2026) : l'écran ne le lui
   // propose pas, et le serveur refuse la requête forgée. `peutGererRole` manquait à
@@ -5030,7 +5161,7 @@ Justification : cf. procédure interne.`,
   );
   await rebrancher(codeAdmin);
   await page.goto(BASE + "/admin");
-  ok("bascule d'un code : le rôle de la cible est revérifié côté serveur, la requête forgée est refusée");
+  await ok("bascule d'un code : le rôle de la cible est revérifié côté serveur, la requête forgée est refusée");
 
   // Révoquer le code de sa propre session demande de le retaper (question 42) : le
   // verrouillage est celui de la suppression, la barrière est la même.
@@ -5116,9 +5247,9 @@ Justification : cf. procédure interne.`,
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok("session liée à son code : révocation et suppression ferment la session à la requête suivante, réactivation sans effet sur celle d'avant");
-  ok("suppression d'un code : réservée à l'administration, confirmée par son propre code, refus journalisé ; le code de la session en cours ne se supprime pas, écran et serveur");
-  ok("révocation de son propre code : confirmée par le code, celle d'un autre reste d'un clic");
+  await ok("session liée à son code : révocation et suppression ferment la session à la requête suivante, réactivation sans effet sur celle d'avant");
+  await ok("suppression d'un code : réservée à l'administration, confirmée par son propre code, refus journalisé ; le code de la session en cours ne se supprime pas, écran et serveur");
+  await ok("révocation de son propre code : confirmée par le code, celle d'un autre reste d'un clic");
 
   // 14d. illustrations de domaine (19/09/2026) : proposées d'après le titre pour les modules déjà
   //      en place, modifiables, et le retrait explicite ne se fait pas rattraper par la proposition
@@ -5167,7 +5298,7 @@ Justification : cf. procédure interne.`,
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok("illustrations : banque proposée au dépôt, proposée d'après le titre, remplacée au choix, retrait définitif");
+  await ok("illustrations : banque proposée au dépôt, proposée d'après le titre, remplacée au choix, retrait définitif");
 
   // 14d bis. utilisateur test (23/09/2026, choix a) : l'administrateur parcourt le site en
   //          apprenant jusqu'au rapport émis, et la base n'en garde aucune trace — ni ligne,
@@ -5431,7 +5562,7 @@ Justification : cf. procédure interne.`,
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok(
+  await ok(
     `utilisateur test : profil choisi au départ (programme et niveau cible), lien au menu ; parcours apprenant jusqu'au rapport ${numeroTest} (filigrane), signalement retenu, ` +
       "rattachement du poste ignoré, administration fermée pendant le test, tutorat compris ; " +
       "interrupteur de la vue apprenant (volet sur poste, Accès rapide sur téléphone, sans hausser sa ligne) : chaque vue reprend sa page depuis le haut, " +
@@ -5564,7 +5695,7 @@ Justification : cf. procédure interne.`,
   await page3.waitForURL(/\/connexion\?erreur=inactivite&suite=%2Fadmin%2Fpilotage$/);
   await page3.waitForSelector("[role=alert]:has-text('quatre heures sans activité')");
   await ctx3.close();
-  ok(
+  await ok(
     "quatre heures sans activité : session et rattachement fermés, code retapé et retour à la page demandée, " +
       "activité liée à ses seuls jetons, refus motivé en API ; onglet laissé ouvert remis seul à la connexion, " +
       "entretenu ailleurs il reste",
@@ -5640,7 +5771,7 @@ Justification : cf. procédure interne.`,
   assert.equal(await page.locator("#t-apprenants").count(), 0, "ordre propre purgé avec la progression");
   await page.goto(BASE + "/admin/journal");
   await page.waitForSelector("code:text-is('ordonnancement:apprenant')");
-  ok("ordre propre à un apprenant : identifiant inconnu ou clos refusé, ordre fixé et relu ; rattaché, il passe avant le profil et le module suivant le suit ; détaché, le profil reprend ; purgé avec sa progression ; journalisé");
+  await ok("ordre propre à un apprenant : identifiant inconnu ou clos refusé, ordre fixé et relu ; rattaché, il passe avant le profil et le module suivant le suit ; détaché, le profil reprend ; purgé avec sa progression ; journalisé");
 
   // 14d quinquies. liens vers les modules (tâche 69, recommandation retenue le 23/09/2026) :
   //                un module nommé s'ouvre d'un clic ; un critère « À rédiger » reste du texte.
@@ -5665,7 +5796,7 @@ Justification : cf. procédure interne.`,
   await lienCritere.first().click();
   await page.waitForURL(/\/module\/comportement-zac$/);
   await page.waitForSelector("h1");
-  ok("liens vers les modules : signalements et Repères ouvrent le module ; un critère à rédiger reste du texte (rapports et pilotage : étape 10f)");
+  await ok("liens vers les modules : signalements et Repères ouvrent le module ; un critère à rédiger reste du texte (rapports et pilotage : étape 10f)");
 
   // 14d sexies. statistiques de réussite (question 78, choix a) : un module dédié, trois questions,
   //             cinq agents, sept essais. Trois agents échouent au premier essai, deux d'entre eux
@@ -5912,7 +6043,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForURL(/ok=action/);
   await page.locator("#actions li", { hasText: "Section 2 relue avec l'équipe" }).waitFor();
   assert.equal(await page.locator("#actions button:has-text('Supprimer cette action')").count(), 0, "tutorat : aucune suppression");
-  ok("statistiques de réussite : sept essais de cinq agents (émis et conservé comptés une fois, rapport seul compté) ; classement, fiche, banque, page du module, Pilotage et tableurs concordent ; premier essai 40 % (IC 12–77), final 80 % ; question très difficile, piège qui accroche, mauvaises réponses que personne ne choisit ; action consignée, comparée, supprimée par l'administration seule ; journalisé");
+  await ok("statistiques de réussite : sept essais de cinq agents (émis et conservé comptés une fois, rapport seul compté) ; classement, fiche, banque, page du module, Pilotage et tableurs concordent ; premier essai 40 % (IC 12–77), final 80 % ; question très difficile, piège qui accroche, mauvaises réponses que personne ne choisit ; action consignée, comparée, supprimée par l'administration seule ; journalisé");
 
   // 14d septies. la barre de la banque sur cinq autres listes (question 91, choix a, lot 3) : recherche, listes,
   //              « Plus de filtres », compte retenu, une puce par filtre, « Tout effacer » ; les filtres restent
@@ -5995,7 +6126,7 @@ Source : Procédure statistiques — section 5`;
   );
   await page.goto(BASE + "/admin/documents?nature=synthese");
   assert.ok((await premieresEtiquettes(page.locator("li.carte"))).every((e) => e === "Fiche de synthèse"), "documents : fiches seulement");
-  ok("filtres de la banque sur Codes d'accès, Rapports, Signalements, Modules et Documents : compte retenu, puces, « Tout effacer », filtres dans l'adresse (question 91, lot 3)");
+  await ok("filtres de la banque sur Codes d'accès, Rapports, Signalements, Modules et Documents : compte retenu, puces, « Tout effacer », filtres dans l'adresse (question 91, lot 3)");
 
   // 14d octies. la même barre sur les autres écrans (question 91, choix a, lot 3, second volet) : Personnel,
   //             Programmes à la carte, Mises en situation, Filières, Niveaux, programme complet des Repères,
@@ -6108,7 +6239,7 @@ Source : Procédure statistiques — section 5`;
   await page.locator("form.filtres .puce", { hasText: "Classement : le meilleur d'abord" }).waitFor();
   assert.match((await page.locator("form.filtres .filtres-plus > summary").innerText()).trim(), /^Plus de filtres et tri\s*1$/, "statistiques : le tri compté dans le repli");
   assert.match((await page.locator("form.filtres .filtres-compte").innerText()).trim(), /^\d+ modules? évalués?$/, "statistiques : un tri ne réduit pas la liste, le compte reste entier");
-  ok("filtres de la banque sur Personnel, Programmes, Mises en situation, Filières, Niveaux, Repères, Pilotage et Statistiques : compte retenu, somme des options, puces, « Tout effacer » (question 91, lot 3)");
+  await ok("filtres de la banque sur Personnel, Programmes, Mises en situation, Filières, Niveaux, Repères, Pilotage et Statistiques : compte retenu, somme des options, puces, « Tout effacer » (question 91, lot 3)");
 
   // 14d nonies. À compléter (02/10/2026) : les encadrés jaunes se renseignent depuis Réglages › À compléter.
   //    Renseigné, un élément remplace son encadré partout ; un rapport déjà émis garde la procédure de son
@@ -6203,7 +6334,7 @@ Source : Procédure statistiques — section 5`;
   assert.equal((await page.locator(".panneau-titre .sur-titre").textContent()).trim(), `0 sur ${nbComplements} renseigné`);
   await page.goto(BASE + "/admin/journal?action=" + encodeURIComponent("complement:efface"));
   await page.locator("td", { hasText: "procedure" }).first().waitFor();
-  ok("à compléter : la procédure, une mention RGPD, une donnée locale du texte et un document à rattacher renseignés depuis le site, visibles au pied, sur la page RGPD et sur le module ; un rapport émis avant garde la sienne ; effacés, les encadrés reviennent ; administration seule, journalisé");
+  await ok("à compléter : la procédure, une mention RGPD, une donnée locale du texte et un document à rattacher renseignés depuis le site, visibles au pied, sur la page RGPD et sur le module ; un rapport émis avant garde la sienne ; effacés, les encadrés reviennent ; administration seule, journalisé");
 
   // 14d decies. Une action faite sous un filtre revient à la liste filtrée (question 92, choix a) ; une
   //    création ramène à la liste entière. Toujours sous l'administration ; chaque geste est défait.
@@ -6302,7 +6433,7 @@ Source : Procédure statistiques — section 5`;
   await revientFiltree("/admin/modules", { q: "statistiques test", ok: "brouillon" });
   await carteModule.locator("button:has-text('Publier')").click();
   await revientFiltree("/admin/modules", { q: "statistiques test", ok: "publie" });
-  ok("après une action sous un filtre, retour à la liste filtrée : codes d'accès, signalements, personnel, rattachement, filières, niveaux, mises en situation, modules ; une création ramène à la liste entière (question 92)");
+  await ok("après une action sous un filtre, retour à la liste filtrée : codes d'accès, signalements, personnel, rattachement, filières, niveaux, mises en situation, modules ; une création ramène à la liste entière (question 92)");
 
   // Quitter depuis une page sans ancre, comme `rebrancher` : l'adresse « #actions »
   // fait défiler la page après son rendu, en douceur, et ce défilement pouvait
@@ -6444,7 +6575,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok("code de poste relié (question 99, choix a) : créé relié en un geste, code personnel choisi dès l'accueil puis seul demandé, autre identifiant refusé, code existant relié puis délié, code d'administration refusé");
+  await ok("code de poste relié (question 99, choix a) : créé relié en un geste, code personnel choisi dès l'accueil puis seul demandé, autre identifiant refusé, code existant relié puis délié, code d'administration refusé");
 
   // 14d duodecies. profil imposé au code de poste (05/10/2026, demande directe) : un code de poste ne
   //          compose plus son programme — ni filière ni niveau à choisir, ni au programme ni à
@@ -6680,7 +6811,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
+  await ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
 
   // 14d terdecies. parcours d'un agent (question 103, choix a, 05/10/2026) : composé sur sa fiche parmi les
   //          modules que son code de poste relié lui ouvre — cochés, rangés, le dernier fermé —, l'aperçu les
@@ -7015,7 +7146,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent identifié par son code voit ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
+  await ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent identifié par son code voit ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
 
   // 14d quaterdecies. tuteur en formation (06/10/2026, question 104, choix b) : un code de tutorat se relie à un
   //          identifiant depuis l'administration ; le tuteur garde sa session de tutorat et bascule « En formation »
@@ -7155,7 +7286,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  ok("tuteur en formation (question 104, choix b) : code de tutorat créé relié depuis l'administration, identifiant marqué « tutorat », composeur réservé au pharmacien ; bascule « En formation » : code personnel choisi dès l'accueil, lecture et rapport conservés sous l'identifiant, administration fermée, retour au tutorat par le bandeau ; un tuteur lit la fiche d'un tuteur sans composer ; ni visa ni arbitrage par un tuteur sur le rapport d'un tuteur, ni sur son propre rapport ; bascules au journal");
+  await ok("tuteur en formation (question 104, choix b) : code de tutorat créé relié depuis l'administration, identifiant marqué « tutorat », composeur réservé au pharmacien ; bascule « En formation » : code personnel choisi dès l'accueil, lecture et rapport conservés sous l'identifiant, administration fermée, retour au tutorat par le bandeau ; un tuteur lit la fiche d'un tuteur sans composer ; ni visa ni arbitrage par un tuteur sur le rapport d'un tuteur, ni sur son propre rapport ; bascules au journal");
 
   // 14e. en-têtes de sécurité (19/09/2026) : la pile technique n'est plus annoncée, et aucune
   //      autre origine ne peut enfermer le site dans une iframe (détournement de clic)
@@ -7189,7 +7320,7 @@ Source : Procédure statistiques — section 5`;
   assert.equal(await champCadre(), 0, "autre origine : le site refuse d'être encadré");
   await new Promise((r) => pirate.close(r));
   await page.goto(BASE + "/connexion");
-  ok("en-têtes : pile technique non annoncée, encadrement refusé à toute autre origine, même origine préservée");
+  await ok("en-têtes : pile technique non annoncée, encadrement refusé à toute autre origine, même origine préservée");
   // L'URL ne change pas d'un échec à l'autre : attendre la réponse de l'action,
   // pas une navigation, sinon les soumissions se chevauchent.
   const soumettreCode = async (code) => {
@@ -7211,10 +7342,10 @@ Source : Procédure statistiques — section 5`;
   await soumettreCode(codeAdmin);
   await page.waitForURL(/erreur=bloque/);
   await page.waitForSelector("[role=alert]:has-text('Trop de tentatives')");
-  ok("limiteur : adresse bloquée après cinq échecs");
+  await ok("limiteur : adresse bloquée après cinq échecs");
 
   assert.deepEqual([...tiers], [], `requêtes hors du site : ${[...tiers].join(", ")}`);
-  ok("aucune ressource tierce : polices servies par le site, aucune requête hors de son origine");
+  await ok("aucune ressource tierce : polices servies par le site, aucune requête hors de son origine");
 
   await browser.close();
   console.log("\nE2E terminé : " + etapes.length + " étapes réussies");

@@ -9219,6 +9219,27 @@ aucune dépendance n'est ajoutée.
 **Coût accepté.** Un parcours plus long et une liste d'exceptions à tenir.
 Ces contrôles ne s'activent qu'une fois les questions 116 et 126 réalisées.
 
+**Fait (08/12/2026).** `e2e/parcours.e2e.js` : à chaque étape réussie
+(`ok`), avant de la compter, chaque écran ouvert du parcours est contrôlé tel
+qu'il est (dépliés, corrigé, tiroir ouvert compris), à sa largeur. Son DOM,
+sans scripts, est rendu dans un contexte tactile à part (`hasTouch` :
+`pointer: coarse`, `hover: none`) — émuler le doigt sur la page du parcours
+y laissait `hover: none` collé pour la suite. Deux contrôles bloquants : toute
+commande hors du texte courant (liens, boutons, summary, listes, rôles
+bouton / interrupteur / onglet) mesure au moins 44 px de haut ; tout texte
+affiché mesure au moins 14 px. Exceptions tenues et motivées dans le test :
+graduations des schémas SVG, impression (non appliquée à l'écran mesuré ;
+le rapport A4 n'est pas un écran), liens dans une phrase (affichés en ligne
+dans un bloc qui porte d'autre texte). Rien de masqué, replié, hors page ou
+réservé aux lecteurs d'écran n'est mesuré. Aucune dépendance ajoutée.
+
+**Vérifié.** Le relevé fait avant la question 116 trouvait 128 commandes
+sous 44 px et aucun texte sous 14 px ; après elle, aucune faute sur les
+écrans contrôlés. Une page d'essai prouve que le contrôle voit un texte de
+12 px, un bouton de 30 px, un lien seul de 17 px et un texte SVG de 10 px,
+et ignore un lien dans une phrase, une graduation et un texte réservé aux
+lecteurs d'écran. `npm run verifier` : 548 tests verts.
+
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
 Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-
