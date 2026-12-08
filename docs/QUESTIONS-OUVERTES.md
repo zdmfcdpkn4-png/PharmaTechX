@@ -377,6 +377,24 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+139. **Garde-fous automatiques : cibles et taille minimale** — posée le
+    08/12/2026, trente-cinquième et dernière question de l'audit des quatre
+    chantiers, chantier design ; suit les questions 116 et 126.
+
+    Le balayage du 26/09 ne mesure ni les contrastes ni les cibles au-dessus
+    de 24 px. package.json ne contient ni axe-core ni outil de contraste,
+    seulement playwright : les contrastes restent mesurés à la main, sauf à
+    ajouter une dépendance ou à écrire le calcul.
+    - **a (recommandé)** : Ajouter au parcours de bout en bout un contrôle
+      bloquant des cibles de 44 px au doigt (question 116) et du plancher de
+      14 px (question 126) ; le contraste reste mesuré à la main. Contre :
+      des tests plus longs, et des exceptions à tenir (graduations SVG,
+      impression, liens dans une phrase).
+    - **b** : Documenter les règles seulement, sans contrôle automatique.
+      Contre : les régressions reviendront sans être vues.
+    - **c** : Ne rien faire. Contre : rien n'empêche les défauts corrigés de
+      revenir.
+
 138. **Verre dépoli et fond animé : les retirer ou leur donner un repli** —
     posée le 08/12/2026, trente-quatrième question de l'audit des quatre
     chantiers, chantier design.
@@ -399,6 +417,9 @@ telle. Ordre : ce qui change le déploiement en premier.
       remesurer.
     - **c** : Ne rien changer. Contre : le coût sur les postes anciens n'a
       jamais été mesuré.
+
+    Tranchée le même jour (choix c, réponse « C »). Verre dépoli et fond
+    animé gardés tels quels (question 89 maintenue).
 
 137. **Étiquettes d'information : des rôles, une seule définition** —
     posée le 08/12/2026, trente-troisième question de l'audit des quatre

@@ -9082,6 +9082,19 @@ capitales sont retirées. Les couleurs viennent des jetons, aucune en dur.
 bout en bout à reprendre ; la couleur exacte des pastilles du corrigé,
 vérifiée par le parcours, doit rester intacte.
 
+## Verre dépoli et fond animé gardés (08/12/2026, question 138, choix c)
+
+**Question.** Environ 19 surfaces floutées et quatre formes floutées animées
+en fond ; la passation de design demandait un repli opaque pour les postes
+anciens, jamais fait (point 5 de la question 90, non retenu le 02/10).
+
+**Décidé.** Rien ne change : le verre dépoli clair et le fond animé restent
+(question 89 maintenue). Le texte y tient l'AA (6,09:1, calculé).
+
+**Coût accepté.** Le coût sur les postes anciens n'a jamais été mesuré : à
+observer lors des vérifications sur les postes et l'iPad réels ; un défaut
+constaté rouvrirait la question.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
