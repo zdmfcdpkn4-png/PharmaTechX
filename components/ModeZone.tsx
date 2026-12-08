@@ -8,7 +8,9 @@ import { useEffect, useState } from "react";
  * Le contexte d'usage réel de la tablette n'est pas un bureau : c'est une
  * zone d'atmosphère contrôlée, double gantage, visière. Le site tient déjà un
  * plancher de 44 px partout ; ce mode le porte à 52 px et le corps de texte à
- * 18 px, sans pénaliser le poste de bureau le reste du temps.
+ * 18 px, sans pénaliser le poste de bureau le reste du temps. Les composants
+ * de l'évaluation, les pastilles et les légendes grandissent d'un cran : leur
+ * liste est tenue à un seul endroit d'`app/globals.css` (question 130).
  *
  * Le réglage est écrit dans `localStorage`, sous une clé qui ne désigne
  * personne : c'est un réglage de poste, pas une préférence d'utilisateur —
@@ -57,7 +59,8 @@ export function ModeZone() {
       onClick={basculer}
       title="Cibles agrandies et texte plus grand, pour le travail ganté en zone"
     >
-      Mode zone
+      {/* L'état se lit sur le bouton, pas seulement dans aria-pressed (question 130, choix b). */}
+      {actif ? "Mode zone : activé" : "Mode zone"}
     </button>
   );
 }

@@ -8990,6 +8990,24 @@ petit. Chaque nouveau composant de l'agent devra y être ajouté ; la
 réalisation ajoute une vérification au parcours de bout en bout sur les
 composants listés.
 
+**Fait (08/12/2026).** Sous `html[data-zone="1"]`, un seul bloc
+d'`app/globals.css` liste les composants agrandis : propositions de quiz
+(choix, propositions de QIM, séquences, rangs, texte à trous), pastilles
+(état d'un module, corrigé, questions de la barre), légendes (`.legende`,
+légendes du schéma, barème, avertissement, numéro de question) et les autres
+textes de l'évaluation (passation, énoncé, mise en situation, réglage du
+tirage, barre de passation, récapitulatif, en-tête du résultat, corrigé,
+justifications, signalement). Dans ces composants, les trois tailles de
+texte montent d'un cran (14 → 16, 16 → 18, 19 → 21 px) ; titres et mise en
+page inchangés, poste de bureau non touché tant que le mode est coupé. Le
+bouton affiche « Mode zone : activé » quand il l'est (`aria-pressed`
+gardé).
+
+**Vérifié.** `npm run verifier` : 548 tests verts. Le parcours de bout en
+bout contrôle le libellé du bouton dans les deux états, et la taille des
+composants listés présents sur la page d'un module et sur le réglage d'une
+évaluation (légendes, choix), un cran au-dessus en mode zone.
+
 ## Rapport de session à plusieurs critères : une synthèse commune (08/12/2026, question 131, choix c)
 
 **Question.** Le rapport de session que l'apprenant télécharge

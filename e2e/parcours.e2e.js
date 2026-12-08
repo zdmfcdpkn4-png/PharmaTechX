@@ -2529,8 +2529,33 @@ Justification : justification deux.`;
   );
 
   // mode zone : les cibles passent de 44 à 52 px, et le réglage tient au rechargement
+  // Question 130 (choix b) : les composants listés dans app/globals.css grandissent
+  // d'un cran (14 → 16, 16 → 18 px) ; le bouton dit quand le mode est activé.
+  const ZONE_LISTE = [".legende", ".pastille-etat", ".option", ".question-bareme", ".question-avertissement", ".etiquette--correct"];
+  const taillesZone = () =>
+    page.evaluate(
+      (sels) =>
+        Object.fromEntries(
+          sels.map((s) => {
+            const el = [...document.querySelectorAll(s)].find((e) => e.getClientRects().length > 0);
+            return [s, el ? parseFloat(getComputedStyle(el).fontSize) : null];
+          }),
+        ),
+      ZONE_LISTE,
+    );
+  const unCranDePlus = (avant, apres, ou) => {
+    const presents = ZONE_LISTE.filter((s) => avant[s] !== null);
+    for (const s of presents) assert.equal(apres[s], avant[s] + 2, `mode zone, ${ou} : ${s} passe de ${avant[s]} à ${avant[s] + 2} px (${apres[s]} px)`);
+    return presents;
+  };
+  const boutonZone = page.locator("button.bouton-zone");
+  assert.equal((await boutonZone.innerText()).trim(), "Mode zone", "mode zone coupé : le bouton ne se dit pas activé");
+  const tailleModule = await taillesZone();
   await page.click("button.bouton-zone");
   await page.waitForSelector("html[data-zone='1']");
+  assert.equal((await boutonZone.innerText()).trim(), "Mode zone : activé", "mode zone : le bouton dit qu'il est activé");
+  assert.equal(await boutonZone.getAttribute("aria-pressed"), "true");
+  assert.ok(unCranDePlus(tailleModule, await taillesZone(), "page du module").includes(".legende"), "mode zone : légendes agrandies");
   assert.equal(
     (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--cible"))).trim(),
     "52px",
@@ -2543,8 +2568,15 @@ Justification : justification deux.`;
   );
   await page.reload();
   await page.waitForSelector("html[data-zone='1']");
+  // réglage d'une évaluation, mode zone tenu au rechargement : propositions et légendes agrandies
+  await page.goto(BASE + "/module/comportement-zac/evaluation");
+  await page.waitForSelector("fieldset.choix-difficulte label.option");
+  const tailleEvalZone = await taillesZone();
   await page.click("button.bouton-zone");
   assert.equal(await page.locator("html[data-zone='1']").count(), 0, "le mode zone se coupe au même bouton");
+  assert.equal((await boutonZone.innerText()).trim(), "Mode zone");
+  const presentsEval = unCranDePlus(await taillesZone(), tailleEvalZone, "réglage de l'évaluation");
+  assert.ok(presentsEval.includes(".option") && presentsEval.includes(".legende"), "mode zone : propositions et légendes de l'évaluation agrandies");
 
   ok("accès rapide : compteurs égaux aux écrans, item à zéro affiché, filtre, tabulation enfermée, Échap rend le focus ; fil d'habilitation et mode zone");
 

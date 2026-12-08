@@ -3160,6 +3160,28 @@ a.fil-etape:hover { border-color: var(--marque); }
    ne désigne personne. */
 html[data-zone="1"] { --cible: 52px; --cible-large: 56px; }
 html[data-zone="1"] body { font-size: 18px; }
+/* Composants agrandis en mode zone (question 130, choix b) : la liste, tenue
+   ici seulement. Le corps à 18 px n'atteint pas ce qui est écrit en jetons
+   (rem, base 16 px) ; on hausse donc d'un cran les trois tailles de texte
+   dans ces composants et leur contenu : 14 → 16, 16 → 18, 19 → 21 px. Les
+   titres (h1, h2) et la mise en page ne changent pas. Un composant de
+   l'apprenant ajouté plus tard doit entrer dans cette liste ; le parcours de
+   bout en bout vérifie ceux qu'il traverse. */
+html[data-zone="1"] :is(
+  /* propositions de quiz */
+  .option, .proposition, .sequence, .champ--rang, .texte-a-trous,
+  /* pastilles : état d'un module, corrigé, questions de la barre */
+  .pastille-etat, .etiquette--correct, .etiquette--incorrect, .pastilles-questions,
+  /* légendes */
+  .legende, .schema-legendes, .question-bareme, .question-avertissement, .question-numero,
+  /* autres textes de l'évaluation */
+  .passation, .question-enonce, .vignette, .choix-difficulte, .barre-passation,
+  .recap, .resultat-entete, .correction, .propositions-corrigees, .justif-proposition, .signaler
+) {
+  --taille-14: 1rem;
+  --taille-16: 1.125rem;
+  --taille-19: 1.3125rem;
+}
 html[data-zone="1"] .rail a,
 html[data-zone="1"] .ar-item,
 html[data-zone="1"] .ar-groupe,
