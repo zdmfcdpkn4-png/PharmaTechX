@@ -377,6 +377,42 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+115. **Écran « Régler l'évaluation » : un bouton et trois pastilles** —
+    posée le 08/12/2026, onzième question de l'audit des quatre chantiers,
+    chantier agent ; applique la question 108 et tient compte de la
+    question 140 (entraînement permis par le tutorat).
+
+    L'écran compte environ 9 blocs de texte, 3 options de tirage et 2
+    options de mode, toutes décrites (components/Evaluation.tsx:1031-1212).
+    Le niveau cible est déjà imposé au poste ; les valeurs par défaut sont
+    déjà Habilitation et Évaluation. La règle écrite exige d'annoncer avant
+    de commencer le seuil et la règle éliminatoire
+    (docs/PASSATION-DESIGN.md:237). La bande de garde est annoncée
+    aujourd'hui, et la visite du poste promet cette annonce
+    (content/tutoriel.ts:76). La mention du schéma à découvrir jugé par le
+    tuteur (question 52) conditionne la note.
+    - **a (recommandé)** : Trois pastilles (nombre de questions, seuil en %,
+      nombre d'éliminatoires), une phrase de règles (« Une erreur à une
+      éliminatoire = non acquis ; sous N questions, non concluant ») et un
+      grand bouton « M'évaluer » (Habilitation, évaluation). Un second bouton
+      « M'entraîner » (Découverte, entraînement) n'apparaît que si le
+      tutorat a permis l'entraînement sur ce module (question 140). Le reste
+      (Complet, bande de garde, réservées, répartition) va dans un repli
+      « Détails ». Restent visibles : l'encart d'évaluation interrompue
+      (Reprendre / Abandonner), l'encart d'identité (« Ce n'est pas moi : me
+      détacher ») et le schéma à découvrir. Si la banque est insuffisante,
+      « M'évaluer » est grisé, avec sa raison en une ligne. Contre : il faut
+      valider qu'un repli vaut encore annonce, et corriger la phrase de la
+      visite sur la bande de garde ; le parcours de bout en bout clique
+      environ 25 fois sur « Commencer » ; « M'entraîner » fixé sur
+      Découverte retire l'entraînement sur le tirage Habilitation.
+    - **b** : Garder l'écran et replier seulement les blocs Tirage et Mode
+      sous « Options » ; les règles et le bouton « Commencer » restent
+      visibles. Contre : le texte des règles reste long, et l'entraînement
+      se cache derrière un repli.
+    - **c** : Ne rien changer. Contre : une dizaine de blocs reste entre
+      l'agent et sa première question.
+
 114. **Rapport imprimé : volume de l'annexe** — posée le 08/12/2026,
     dixième question de l'audit des quatre chantiers, chantier rapports.
 
@@ -400,6 +436,11 @@ telle. Ordre : ce qui change le déploiement en premier.
       auditeur ne voit plus pourquoi une réponse juste l'était.
     - **c** : Annexe inchangée. Contre : 7 à 10 pages pour 10 questions,
       contraire à la demande.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Annexe
+    complète mais compacte : justifications gardées, source par numéro
+    renvoyant à la liste finale, corps en 9,5 pt, métadonnées sur deux
+    colonnes.
 
 113. **Arrivée du pharmacien : ses visas et ses résultats d'abord** —
     posée le 08/12/2026, neuvième question de l'audit des quatre chantiers,

@@ -8543,6 +8543,23 @@ actuel.
 visite guidée (qui présente le Pilotage comme l'écran à ouvrir en premier)
 sont à reprendre.
 
+## Rapport imprimé : une annexe complète mais compacte (08/12/2026, question 114, choix a)
+
+**Question.** Le détail par question occupe 4 à 7 pages pour 10 questions :
+justifications par proposition (question 85), source répétée sous chaque
+question, blocs jamais coupés entre deux pages.
+
+**Décidé.** Tout est gardé, justifications comprises (question 85
+maintenue ; réservées toujours montrées, questions 18 et 71 ; « (attendue) »
+gardé, décision du 05/10/2026). Sous chaque question, la source devient un
+numéro qui renvoie à la liste finale des sources. Le corps de l'annexe passe
+de 11 à 9,5 pt. Les métadonnées des questions s'affichent sur deux colonnes.
+
+**Coût accepté.** Il reste environ 5 à 6 pages pour 10 questions. Le 9,5 pt
+se lit moins bien sur une photocopie classée en GED : à vérifier sur une
+impression réelle à la réalisation. La page 1 (question 111) garde sa taille
+de texte.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
