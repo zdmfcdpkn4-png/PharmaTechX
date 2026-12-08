@@ -8755,6 +8755,22 @@ ne fait rien de trompeur.
 **Coût accepté.** À contrôler au lecteur d'écran et sur iPad réel, où le
 comportement de « suivant » reste [à vérifier].
 
+**Fait (08/12/2026).** Dans `components/Evaluation.tsx`, les trois boutons
+Vrai / Faux / Je ne sais pas de chaque proposition de QIM forment un groupe
+`role="radiogroup"` nommé par le texte de la proposition
+(`aria-labelledby`). Dans `components/SchemaQuestion.tsx`, chaque champ du
+schéma à écrire annonce « suivant » et Entrée y passe au champ suivant ; le
+dernier annonce « terminé » (`enterKeyHint="done"`) et Entrée n'y fait
+rien : auparavant, Entrée soumettait le formulaire de l'évaluation et
+ouvrait le récapitulatif.
+
+**Vérifié.** `npm run verifier` : 548 tests verts. Le parcours de bout en
+bout vérifie, sur l'évaluation complète, les cinq groupes nommés de la QIM
+et leurs trois boutons, les indications « suivant » / « terminé », le
+passage au champ suivant et l'absence de récapitulatif sur le dernier
+champ. Le lecteur d'écran et l'iPad réels restent [à vérifier], comme la
+décision le prévoit.
+
 ## Pas d'agent non rattaché (08/12/2026, question 121, réponse libre)
 
 **Question.** Posée : où le geste de rattachement (identifiant d'agent et

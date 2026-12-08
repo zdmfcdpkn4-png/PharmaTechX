@@ -1148,6 +1148,34 @@ Justification : cf. procédure interne.`,
   const fieldsets = page.locator("fieldset.question");
   const n = await fieldsets.count();
   assert.equal(n, 10);
+  // Question 120 (choix a) : chaque proposition de la QIM est un groupe nommé par son texte,
+  // qui porte ses trois boutons ; sur le schéma à écrire, Entrée (« suivant ») passe au
+  // champ suivant, et sur le dernier n'envoie rien.
+  const fQim = fieldsets.filter({ has: page.locator(".proposition") });
+  for (const [texte] of QIM.propositions) {
+    const groupe = fQim.getByRole("radiogroup", { name: texte, exact: true });
+    assert.equal(await groupe.count(), 1, "QIM : un groupe nommé par la proposition « " + texte + " »");
+    assert.deepEqual(
+      await groupe.getByRole("radio").evaluateAll((rs) => rs.map((r) => r.labels[0].textContent.trim())),
+      ["Vrai", "Faux", "Je ne sais pas"],
+      "QIM : ses trois boutons dans le groupe",
+    );
+  }
+  const champsSchema = fieldsets.filter({ has: page.locator(".schema") }).locator(".schema-legendes input");
+  const nbChamps = await champsSchema.count();
+  assert.deepEqual(
+    await champsSchema.evaluateAll((cs) => cs.map((c) => c.getAttribute("enterkeyhint"))),
+    [...Array(nbChamps - 1).fill("next"), "done"],
+    "schéma : « suivant » sur chaque champ, « terminé » sur le dernier",
+  );
+  await champsSchema.nth(0).focus();
+  await page.keyboard.press("Enter");
+  assert.equal(await champsSchema.nth(1).evaluate((c) => c === document.activeElement), true, "schéma : Entrée passe au champ suivant");
+  await champsSchema.nth(nbChamps - 1).focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300); // le temps qu'un envoi, s'il partait, ouvre le récapitulatif
+  assert.equal(await champsSchema.nth(nbChamps - 1).evaluate((c) => c === document.activeElement), true, "schéma : le dernier champ garde le focus");
+  assert.equal(await page.locator(".recap").count(), 0, "schéma : Entrée sur le dernier champ n'ouvre pas le récapitulatif");
   const repondre = async (i) => {
     const f = fieldsets.nth(i);
     const enonce = (await f.locator(".question-enonce").innerText()).trim();

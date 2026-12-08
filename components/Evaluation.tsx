@@ -1381,8 +1381,10 @@ export function Evaluation({
               const m = marques?.qim?.[o.id];
               return (
                 <div key={o.id} className={`proposition${m ? ` proposition--${m.verdict}` : ""}`}>
-                  <span className="libelle">{o.texte}</span>
-                  <span className="jugement">
+                  <span className="libelle" id={`${q.id}-${o.id}-libelle`}>{o.texte}</span>
+                  {/* Un groupe par proposition, nommé par son texte (question 120, choix a) : un
+                      lecteur d'écran annonce « Vrai » pour cette proposition, pas cinq fois seul. */}
+                  <span className="jugement" role="radiogroup" aria-labelledby={`${q.id}-${o.id}-libelle`}>
                     <label>
                       <input
                         type="radio"

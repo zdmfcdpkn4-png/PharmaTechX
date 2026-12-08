@@ -168,6 +168,7 @@ export function SchemaQuestion({
           {ordre.map((i, k) => {
             const l = legendes[i];
             const id = `${question.id}-${l.id}`;
+            const dernier = k === ordre.length - 1;
             return (
               <li key={l.id}>
                 <label htmlFor={id}>
@@ -196,7 +197,18 @@ export function SchemaQuestion({
                     // qui réécriraient une abréviation (« TCP ») à l'insu de l'apprenant.
                     autoCorrect="off"
                     autoCapitalize="none"
-                    enterKeyHint="next"
+                    // Question 120 (choix a) : « suivant » mène au champ suivant du schéma ;
+                    // le dernier annonce « terminé » et n'envoie rien. Sans cela, Entrée
+                    // soumettait le formulaire de l'évaluation et ouvrait le récapitulatif.
+                    enterKeyHint={dernier ? "done" : "next"}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+                      e.preventDefault();
+                      if (dernier) return;
+                      const champs = e.currentTarget.closest("ol")?.querySelectorAll<HTMLInputElement>("input[type=text]");
+                      const tous = champs ? Array.from(champs) : [];
+                      tous[tous.indexOf(e.currentTarget) + 1]?.focus();
+                    }}
                     value={valeurs[l.id] ?? ""}
                     disabled={verrouille}
                     onChange={(e) => onChange?.(l.id, e.target.value)}
