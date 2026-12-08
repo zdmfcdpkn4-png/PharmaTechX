@@ -1036,8 +1036,10 @@ details.rail-sous > summary::after {
 }
 details.rail-sous[open] > summary::after { transform: rotate(45deg); }
 details.rail-sous > .rail-sous-liens { display: flex; flex-direction: column; }
-/* Dans le tiroir de tablette et de téléphone, la poignée garde la cible pleine. */
-@media (max-width: 62rem) {
+/* Dans le tiroir de tablette et de téléphone, la poignée garde la cible pleine.
+   61,9375rem et non 62rem : à 992 px pile, le volet permanent (min-width: 62rem)
+   et le tiroir ne s'appliquent plus ensemble (question 116). */
+@media (max-width: 61.9375rem) {
   details.rail-sous > summary { min-height: var(--cible); }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -3307,24 +3309,28 @@ html[data-zone="1"] .ar-raccourci { display: none; }
   .fil-habilitation .fil-lien { grid-area: lien; margin-left: 0; }
 }
 
-/* Écran tactile, quelle que soit la largeur. Sur iPad en paysage (1080 px),
-   le volet permanent s'affiche avec ses lignes de 32 px, réglées pour un
-   pointeur précis : 210 liens et 52 intitulés sous 44 px mesurés. La cible
-   pleine revient dès que le pointeur est un doigt. */
+/* Écran tactile, quelle que soit la largeur (question 116, choix a) : une
+   seule règle. Toute commande hors du texte courant — liens de navigation,
+   boutons, summary, puces, croix de fermeture — a `var(--cible)` (44 px, 52 en
+   mode zone) de hauteur minimale dès que le pointeur est un doigt. Les liens
+   dans une phrase n'y sont pas (WCAG 2.5.8) ; à la souris, les lignes
+   resserrées de 32 px restent (décision du 19/09/2026). `:root` donne à la
+   règle le poids d'une classe de plus : elle passe devant les hauteurs
+   resserrées des composants (volet, accès rapide, visite). Vérifié à chaque
+   étape du parcours de bout en bout (question 139). */
 @media (pointer: coarse) {
-  .rail a,
-  details.rail-groupe > summary,
-  details.rail-sous > summary { min-height: var(--cible); }
-  summary { min-height: var(--cible); }
-  /* L'onglet RGPD gardait sa hauteur de poste (34 px) par spécificité, et
-     « Revoir la présentation » la sienne (32 px). */
-  .rail a.rail-onglet,
-  .rail-bouton { min-height: var(--cible); }
-  /* Lignes à 44 px, le volet d'administration replié dépassait la hauteur
-     utile d'un iPad en paysage (692 px pour 679, mesuré le 22/09/2026) : la
-     présentation se revoit du Menu, comme sur iPad en portrait et sur
-     téléphone. */
-  .rail .rail-bouton { display: none; }
+  :root :is(
+    button, summary, select, [role="button"], [role="switch"], [role="tab"],
+    .bouton, .puce, .rail a, .rail-bouton, .nav-sections a, .bascule-vue a, .sommaire a,
+    .ar-item, .ar-groupe, .ar-repli, .interrupteur-vue-bouton,
+    .ar-fermer, .visite-fermer, .visite-passer
+  ) { min-height: var(--cible); }
+  /* Les croix de fermeture restent carrées. */
+  :root :is(.ar-fermer, .visite-fermer) { min-width: var(--cible); }
+  /* Lignes à 44 px, le volet d'administration replié peut dépasser la hauteur
+     utile d'un iPad en paysage (692 px pour 679, mesuré le 22/09/2026) : il
+     défile alors (`.rail`, overflow-y: auto) ; aucune entrée n'est masquée
+     (question 116, qui revient sur le retrait de « Revoir la présentation »). */
   /* Safari iOS agrandit la page au focus d'un champ écrit sous 16 px (champ de
      seuil des modules : 13,3 px mesurés). */
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
@@ -4163,8 +4169,9 @@ details.groupe-modules > summary::after { margin-left: 0.25rem; }
   .circuit-arret, .a-cote-lien { transition: transform var(--transition), border-color var(--transition); }
   .circuit-arret:hover, .a-cote-lien:hover { transform: translateY(-2px); }
 }
-/* Trois arrêts par rangée, puis un : le trait, qui ne relierait plus qu'un rang, s'efface. */
-@media (max-width: 62rem) {
+/* Trois arrêts par rangée, puis un : le trait, qui ne relierait plus qu'un rang, s'efface.
+   Même point de rupture que le volet (61,9375rem, question 116). */
+@media (max-width: 61.9375rem) {
   .circuit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .circuit::before { display: none; }
 }

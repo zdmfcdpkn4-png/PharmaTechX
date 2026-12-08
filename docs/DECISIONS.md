@@ -8663,6 +8663,22 @@ phrase sont exclus (WCAG 2.5.8). Le 32 px resserré reste à la souris
 (692 px pour 679 mesurés le 22/09) : à mesurer à la réalisation ; s'il
 déborde, il défile plutôt que de masquer d'autres entrées.
 
+**Fait (08/12/2026).** Une seule règle `@media (pointer: coarse)` dans
+`app/globals.css` donne `var(--cible)` en hauteur minimale aux boutons,
+summary, listes déroulantes, rôles bouton / interrupteur / onglet, puces,
+liens du volet, de l'accès rapide, du sommaire et des bascules de vue, et aux
+croix de fermeture du Menu et de la visite (gardées carrées : 44 × 44). Les
+liens dans une phrase n'y entrent pas ; à la souris, rien ne change. Elle
+remplace les règles éparses du volet. Les deux requêtes `max-width: 62rem`
+passent à `61.9375rem` : à 992 px, volet permanent et tiroir ne
+s'appliquent plus ensemble. « Revoir la présentation » n'est plus masqué au
+doigt : le volet, déjà borné à la hauteur de l'écran, défile.
+
+**Vérifié.** `npm run verifier` : 548 tests verts. Avant la règle, le relevé
+des garde-fous de la question 139 trouvait au doigt 128 commandes sous
+44 px sur les écrans du parcours (interrupteur « Vue apprenant », entrées,
+intitulés et croix du Menu, croix et « Passer » de la visite).
+
 ## Corrigé en pastilles (08/12/2026, question 117, choix a)
 
 **Question.** Le corrigé empile un en-tête dense, un encart d'explication,
