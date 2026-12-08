@@ -8668,6 +8668,24 @@ correction côté serveur et le rapport ne changent pas.
 **Coût accepté.** Une question juste n'est plus relue d'emblée ; le barème
 (bande, tirage) recule sous l'en-tête.
 
+## Une grille agents × modules en pastilles (08/12/2026, question 118, choix a)
+
+**Question.** L'avancement par module est calculé
+(`content/avancement-agent.ts`) mais affiché agent par agent, sur sa fiche ;
+le Répertoire de Personnel ne donne que le dernier rapport émis par critère.
+
+**Décidé.** Une vue « Grille » dans Personnel, à côté du Répertoire, qui
+reste en place avec son export CSV (finalité 2 du registre). Une ligne par
+agent actif, une colonne par module, avec un filtre obligatoire (filière ou
+bloc) pour borner la largeur. Dans chaque case, la pastille d'état avec son
+mot (question 106). La mention « avant arbitrage, ne vaut pas habilitation ».
+Un clic ouvre la fiche de l'agent. Réservée à l'administration (question
+105).
+
+**Coût accepté.** Peu lisible sur téléphone. Un agent non rattaché n'a pas de
+traces : la grille ne doit pas le montrer « pas commencé » s'il a des
+rapports émis ; la façon de le signaler est à fixer à la réalisation.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

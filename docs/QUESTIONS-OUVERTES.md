@@ -377,6 +377,34 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+119. **Rapport imprimé : textes explicatifs et mentions répétées** —
+    posée le 08/12/2026, quinzième question de l'audit des quatre chantiers,
+    chantier rapports ; suit la question 111 (pastilles en page 1).
+
+    Plusieurs textes se répètent ou expliquent : l'encadré « Ce rapport ne
+    vaut pas habilitation » (50 mots, lib/rapport.ts:365-367), la note sous
+    les visas (30 mots), la notice du détail (55 mots), l'objet de chaque
+    visa (environ 15 mots), la phrase de conservation dans le pied de chaque
+    page, le numéro écrit deux fois en tête. La question 7 n'impose que la
+    mention de statut et la procédure. L'attestation de l'apprenant est
+    enregistrée en base comme commentaire de son visa.
+    - **a (recommandé)** : Une phrase de statut en page 1 : « Preuve de
+      l'étape 2 seulement, ne vaut pas habilitation (chapitre IV de la
+      fiche) ». Objets des visas du tuteur et du pharmacien en 3 ou 4 mots ;
+      l'attestation de l'apprenant reste imprimée telle qu'elle est
+      enregistrée. La notice du détail est remplacée par la légende des
+      pastilles de la page 1. La phrase de conservation est imprimée une
+      fois, en annexe. Le numéro est écrit une seule fois. Contre : trois
+      tests de test/rapport.test.ts à adapter ; la légende doit expliquer
+      aussi « éliminatoire », « réservée » et « obligatoire », que seule la
+      notice expliquait.
+    - **b** : Déplacer les textes intégraux dans une rubrique « Notes » en
+      fin d'annexe ; la page 1 ne garde que des renvois. Contre : la page 1
+      ne dit plus en toutes lettres ce que la pièce ne prouve pas, alors que
+      c'est elle que lit l'auditeur.
+    - **c** : Tout garder. Contre : environ 250 mots d'explication par
+      rapport, dont une partie répétée sur chaque page.
+
 118. **Une grille agents × modules en pastilles** — posée le 08/12/2026,
     quatorzième question de l'audit des quatre chantiers, chantier
     administration ; s'appuie sur la question 106.
@@ -401,6 +429,11 @@ telle. Ordre : ce qui change le déploiement en premier.
       pas qui, et fait en partie double emploi avec Statistiques.
     - **c** : Garder le Répertoire en liste. Contre : la vue d'ensemble par
       agent reste à reconstituer fiche par fiche.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Vue
+    « Grille » dans Personnel à côté du Répertoire, filtre obligatoire,
+    pastilles avec leur mot, mention « avant arbitrage ». Le cas de l'agent
+    non rattaché est à traiter à la réalisation.
 
 117. **Corrigé en pastilles** — posée le 08/12/2026, treizième question de
     l'audit des quatre chantiers, chantier agent ; tient compte de la
