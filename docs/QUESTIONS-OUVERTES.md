@@ -377,6 +377,49 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+106. **Un vocabulaire commun de pastilles d'état** — posée le 08/12/2026,
+    deuxième question de l'audit des quatre chantiers (`docs/AUDIT-QUATRE-
+    CHANTIERS.md`), chantier design ; l'accueil de l'agent, la grille de
+    l'administration et les étiquettes en dépendent.
+
+    Le même module s'affiche avec 10 états chez l'agent
+    (content/tableau.ts:19-42), 7 sur la fiche de l'agent
+    (content/avancement-agent.ts:41-47) et 4 verdicts
+    (lib/decision.ts:129-134). Quatre familles CSS portent ces états
+    (app/globals.css:3401-3418, 452-484, 4196-4199, 3420-3421). « Non
+    concluant » est gris chez l'agent et sur le rapport
+    (lib/rapport.ts:105), mais ambre sur la fiche de l'agent
+    (app/admin/personnel/[id]/parcours.tsx:32). « Non concluant » et « Fermé
+    par le tutorat » ont le même rendu (app/globals.css:3413, 4163). En
+    dehors du corrigé, seuls le texte et la couleur disent l'état. Réduire
+    le texte laisserait donc la couleur seule. « Lecture seule » désigne un
+    texte sans questions, ouvert à la lecture (docs/DECISIONS.md:1997-1999).
+    « Fermé par le tutorat » vient de la question 103, choix a
+    (content/tableau.ts:67-71). Correspondance proposée, calée sur
+    avancementDe (content/tableau.ts:93-97) : À faire (à faire, pas
+    commencé, lecture seule) ; En cours (lecture en cours, lu, entraîné, non
+    concluant) ; En attente du tuteur (arbitrage en attente, indéterminé) ;
+    Acquis ; À revoir (non acquis) ; Fermé (pas encore ouvert, fermé par le
+    tutorat, avec « par le tutorat » écrit en clair). « À rédiger » reste
+    réservé au tuteur et à l'administration. L'accueil de l'agent, la grille
+    de l'administration et les étiquettes dépendent de ce choix.
+    - **a (recommandé)** : Un seul composant de pastille à 6 états, servi
+      aux trois rôles. Chaque pastille porte un glyphe SVG (grille de 24 de
+      components/Badge.tsx), un mot court et une couleur déjà présente dans
+      les jetons. Le détail s'écrit en texte court visible ou dans le nom
+      accessible, jamais dans une infobulle (elle ne s'ouvre pas au doigt).
+      lib/decision.ts ne change pas, puisqu'il alimente le rapport. Contre :
+      L'administration perd à l'œil une partie des nuances (arbitrage, non
+      concluant), et « À revoir » a déjà un autre sens chez elle (« À revoir
+      (statistiques) », docs/DECISIONS.md:4645-4646).
+    - **b** : Les mêmes glyphes et les mêmes couleurs partout, avec les mots
+      courts chez l'agent et les 7 libellés actuels côté tuteur et
+      administration. Contre : Deux lexiques pour un même module : un
+      pharmacien qui passe en vue apprenant lit d'autres mots.
+    - **c** : Garder les libellés et seulement aligner les couleurs, à
+      commencer par « non concluant ». Contre : Le texte ne diminue pas, et
+      retirer des mots ramène à la couleur seule.
+
 105. **Périmètre des chantiers de l'administration : administration seule,
     ou aussi tutorat ?** — posée le 08/12/2026, première des 35 questions de
     l'audit des quatre chantiers (`docs/AUDIT-QUATRE-CHANTIERS.md`), demandé
