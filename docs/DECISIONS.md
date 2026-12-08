@@ -8481,6 +8481,24 @@ caractères, bandeau d'essai, nom porté hors sceau) : une règle de repli est
 à définir à la réalisation. L'empreinte, portée par la forme canonique, ne
 change pas avec la mise en page.
 
+## Entraînement fermé par défaut, permis module par module par le tutorat (08/12/2026, question 140, choix a)
+
+**Question.** Demande de l'utilisateur : « Supprime les entraînements sauf si
+permis pour les modules par le tuteur. » Aujourd'hui tout agent peut
+s'entraîner sur tout module ouvert.
+
+**Décidé.** Le mode entraînement disparaît par défaut. Dans le parcours de
+l'agent (fiche Équipe › Personnel, `content/parcours-agent.ts`), une simple
+case à cocher « entraînement permis » à côté de chaque module, décochée par
+défaut, que le tutorat ou l'administration coche. L'agent ne voit le bouton
+d'entraînement que sur les modules cochés ; le serveur refuse un
+entraînement non permis. Un agent sans parcours, dont l'agent non identifié,
+n'a jamais l'entraînement.
+
+**Coût accepté.** Réglage agent par agent. Le parcours gagne une colonne en
+base ; aucune écriture en base de production sans « fais-le dans la base ».
+Le sort des traces existantes relève de la question 141.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

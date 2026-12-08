@@ -377,6 +377,25 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+141. **Entraînement : le sort des traces déjà enregistrées** — posée le
+    08/12/2026, suite de la question 140.
+
+    Les entraînements d'un agent rattaché sont conservés comme traces
+    (nature « entrainement », lib/schema.ts:283) ; docs/RGPD.md les range
+    pourtant parmi les données « jamais traitées » (contradiction relevée
+    à la question 110). La question 140 ferme l'entraînement par défaut.
+    - **a (recommandé)** : Garder les traces existantes et continuer
+      d'enregistrer les entraînements permis, comme aujourd'hui ; corriger
+      docs/RGPD.md avec le DPO. Contre : la contradiction RGPD reste ouverte
+      jusqu'à l'avis du DPO.
+    - **b** : Ne plus enregistrer aucun entraînement (corrigé à l'écran
+      seulement) ; les anciennes traces vont au bout de leur durée de
+      conservation. Contre : le tuteur qui permet l'entraînement n'en voit
+      plus rien.
+    - **c** : Supprimer les traces d'entraînement existantes. Contre :
+      irréversible ; écriture en base de production, qui exige « fais-le
+      dans la base ».
+
 140. **Entraînement : supprimé sauf permission du tuteur, réglée où ?** —
     posée le 08/12/2026, à la suite de la demande « Supprime les
     entraînements sauf si permis pour les modules par le tuteur ».
@@ -398,6 +417,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       (question 110) cache les entraînements hors modules permis. Contre :
       l'agent garde l'entraînement partout ; seule la vue de
       l'administration est simplifiée.
+
+    Tranchée le même jour (choix a, réponse « 140 a simple cas a coche »,
+    lue comme « a, une simple case à cocher »). Une case « entraînement
+    permis » par module du parcours, décochée par défaut.
 
 111. **Rapport imprimé : contenu de la page 1 (synthèse)** — posée le
     08/12/2026, septième question de l'audit des quatre chantiers, chantier
