@@ -8779,6 +8779,34 @@ corrigé et en pied de page.
 **Coût accepté.** Les étapes du parcours de bout en bout qui attendent la
 phrase sur l'évaluation sont à adapter.
 
+## Écrans de l'administration : notices supprimées (08/12/2026, question 123, choix b)
+
+**Question.** Environ 220 mots au-dessus du composeur de parcours, environ
+100 sous « Identifiants d'agents » (placés là par la question 91, lot 1),
+18 légendes sur la fiche d'un rapport dont un long paragraphe d'aide au visa,
+purges toujours visibles.
+
+**Décidé.** Les notices explicatives des écrans de l'administration
+(Personnel, fiche de l'agent, Rapports, fiche d'un rapport, Pilotage,
+tableau d'administration) sont supprimées, sans repli. Seuls restent les
+messages affichés au moment d'agir : confirmations, avertissements d'une
+purge, refus, erreurs.
+
+**Gardé, par lecture de la réponse (à corriger si besoin).** Ce que d'autres
+décisions exigent à l'écran et qui n'est pas une notice : la phrase
+« Aucune échéance n'est prononcée ici » sur l'ancienneté (question 49), la
+mention de la table de correspondance tenue hors du site (question 28), et
+les mentions toujours visibles de la question 108 (« document qualité »,
+phrase d'habilitation, explication du verdict). Les purges gardent leur
+avertissement, qui s'affiche au moment d'agir.
+
+**Revient sur.** Le placement des aides de la question 91 (lot 1), qui
+disparaissent.
+
+**Coût accepté.** Les règles retirées de l'écran devront être redites
+ailleurs : Repères et visite guidée, à reprendre à la réalisation. Les
+étapes du parcours de bout en bout qui lisent ces notices sont à adapter.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

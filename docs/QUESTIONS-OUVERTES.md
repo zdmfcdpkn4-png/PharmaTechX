@@ -377,6 +377,27 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+124. **Empreinte : quelle longueur imprimer ?** — posée le 08/12/2026,
+    vingtième question de l'audit des quatre chantiers, chantier rapports.
+
+    Le rapport imprime 16 caractères de l'empreinte dans le pied et 12 dans
+    chaque visa (lib/rapport.ts:180 et 531). Elle n'apparaît en entier que
+    sur l'écran d'administration. Le chemin de vérification retenu (question
+    48) : retrouver le rapport par son numéro, lire l'empreinte, la comparer
+    au JSON du paquet (questions 32 et 33), qui la porte déjà en entier. La
+    question 48 tient l'empreinte recopiée à la main pour une source
+    d'erreur.
+    - **a (recommandé)** : Empreinte complète (64 caractères, chasse fixe,
+      8 pt) une fois en page 1, sous les visas ; 12 caractères dans le pied
+      et dans les visas. Contre : une ligne de plus sur une page serrée, que
+      personne ne compare à l'œil : la vraie vérification reste le recalcul
+      à partir du JSON du paquet.
+    - **b** : Garder les longueurs actuelles. Contre : le pied (16) et les
+      visas (12) n'ont pas la même longueur, ce qui trouble la comparaison,
+      même si 64 bits suffisent contre une falsification.
+    - **c** : Empreinte complète en annexe seulement. Contre : la page 1 ne
+      se suffit plus pour un contrôle.
+
 123. **Écrans de l'administration : notices repliées, purges derrière un
     bouton** — posée le 08/12/2026, dix-neuvième question de l'audit des
     quatre chantiers, chantier administration ; applique la question 108.
@@ -405,6 +426,13 @@ telle. Ordre : ce qui change le déploiement en premier.
       être redites ailleurs (Repères, visite guidée).
     - **c** : Ne rien changer. Contre : les écrans du pharmacien restent
       longs à parcourir.
+
+    Tranchée le même jour (choix b, réponse « B »). Les notices des écrans
+    de l'administration sont supprimées ; seuls restent les messages
+    affichés au moment d'agir. Gardées, parce qu'exigées par d'autres
+    décisions : la phrase d'ancienneté (question 49), la correspondance
+    tenue hors du site (question 28) et les mentions toujours visibles de
+    la question 108.
 
 122. **« Ne vaut pas habilitation » à l'écran : où la garder ?** — posée le
     08/12/2026, dix-huitième question de l'audit des quatre chantiers,
