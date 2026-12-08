@@ -377,6 +377,32 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+117. **Corrigé en pastilles** — posée le 08/12/2026, treizième question de
+    l'audit des quatre chantiers, chantier agent ; tient compte de la
+    question 140.
+
+    Le corrigé affiche un en-tête dense (points, seuil, bande, tirage), un
+    encart d'explication, une légende de cible, toutes les questions
+    corrigées en entier, la fiche de synthèse, un encart « ne vaut pas
+    habilitation » et 3 à 5 boutons selon le cas
+    (components/Evaluation.tsx:1457-1527). Les pastilles correct/incorrect
+    existent déjà par proposition. « Rapport de session » est le chemin vers
+    la preuve de l'étape 2.
+    - **a (recommandé)** : En tête, le verdict et le score en grand. Puis une
+      rangée de pastilles, une par question (juste ou fausse, avec un texte
+      lu, cliquable vers son détail). Seules les questions ratées sont
+      dépliées. La fiche de synthèse reste visible (question 59). Boutons :
+      « Module suivant », « Rapport de session », « Mes modules », et
+      « Refaire les ratées » seulement si le tutorat a permis l'entraînement
+      sur ce module (question 140). L'explication d'un verdict indéterminé
+      ou non concluant et la phrase d'habilitation restent en clair. Contre :
+      une question juste n'est plus relue d'emblée, et le barème (bande,
+      tirage) recule sous l'en-tête.
+    - **b** : Garder le détail complet ; ramener l'en-tête au score et au
+      verdict, et garder 3 boutons. Contre : le corrigé reste long à faire
+      défiler sur tablette.
+    - **c** : Ne rien changer. Contre : le résultat se perd parmi les blocs.
+
 116. **Cibles tactiles : 44 px dès que le pointeur est un doigt** — posée le
     08/12/2026, douzième question de l'audit des quatre chantiers, chantier
     design.
@@ -401,6 +427,10 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Ne rien faire : le seuil AA de 24 px est atteint. Contre :
       contredit le jeton --cible (« 44 en tactile ») et l'usage avec des
       gants.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Une
+    seule règle pointer: coarse : 44 px pour toute commande hors du texte
+    courant ; 32 px gardé à la souris ; points de rupture alignés.
 
 115. **Écran « Régler l'évaluation » : un bouton et trois pastilles** —
     posée le 08/12/2026, onzième question de l'audit des quatre chantiers,

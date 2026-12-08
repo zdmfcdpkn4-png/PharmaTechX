@@ -8629,6 +8629,24 @@ visite guidée qui la promet (`content/tutoriel.ts:76`) est à corriger.
 L'entraînement ne se fait plus que sur le tirage Découverte. Le parcours de
 bout en bout, qui clique environ 25 fois sur « Commencer », est à adapter.
 
+## Cibles tactiles : 44 px dès que le pointeur est un doigt (08/12/2026, question 116, choix a)
+
+**Question.** Sur iPad en paysage, les items du tiroir (32 px), les croix de
+fermeture du tiroir et de la visite (32 px), les puces de filtre (36 px) et
+l'interrupteur de vue du volet (32 px) restent sous la cible tactile ; le
+balayage du 26/09 ne mesurait qu'au seuil AA de 24 px.
+
+**Décidé.** Une seule règle `@media (pointer: coarse)` donne `var(--cible)`
+(44 px) en hauteur minimale à toute commande hors du texte courant : liens de
+navigation, boutons, summary, puces, croix de fermeture. Les liens dans une
+phrase sont exclus (WCAG 2.5.8). Le 32 px resserré reste à la souris
+(décision du 19/09 maintenue). Les deux points de rupture qui se chevauchent
+à 992 px (62rem et 61,9375rem) sont alignés.
+
+**Coût accepté.** Le tiroir peut de nouveau déborder d'un iPad en paysage
+(692 px pour 679 mesurés le 22/09) : à mesurer à la réalisation ; s'il
+déborde, il défile plutôt que de masquer d'autres entrées.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
