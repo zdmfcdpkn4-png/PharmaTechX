@@ -8522,6 +8522,27 @@ notée qu'en atteignant la dernière section de la page du module, le compte
 baissera : à lire désormais comme « cours ouverts », non comme une condition
 du quiz. L'étape de bout en bout qui suit ce lien est à adapter.
 
+## Arrivée du pharmacien : ses visas et ses résultats d'abord (08/12/2026, question 113, choix a)
+
+**Question.** L'administration arrive sur « Le circuit » : six étapes
+tournées vers le contenu, sans aucun résultat de test.
+
+**Décidé.** Pour l'administration seulement (question 105), l'accueil
+montre dans l'ordre : « À viser », les rapports en attente de son visa,
+cliquables ; quatre chiffres sur 30 jours, lus sur les rapports avec le
+verdict retenu après arbitrage, comme le Pilotage ; un lien « Tous les
+tests » vers l'écran de la question 110. Le circuit passe dans un repli. La
+phrase « valider un module ne vaut pas habilitation » reste sur l'accueil ;
+seules les mentions de stockage et de conservation vont dans Réglages. En
+mode de conservation « aucune », pas de chiffres. Le tutorat garde l'accueil
+actuel.
+
+**Revient sur.** La question 91 (lot 2) pour l'administration.
+
+**Coût accepté.** Le test de l'accueil, le parcours de bout en bout et la
+visite guidée (qui présente le Pilotage comme l'écran à ouvrir en premier)
+sont à reprendre.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

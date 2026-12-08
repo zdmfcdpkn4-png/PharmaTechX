@@ -377,6 +377,30 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+114. **Rapport imprimé : volume de l'annexe** — posée le 08/12/2026,
+    dixième question de l'audit des quatre chantiers, chantier rapports.
+
+    Le détail représente environ 1 690 mots sur 3 230 et occupe 4 à 7 pages
+    pour 10 questions. Les justifications par proposition (question 85 :
+    « le rapport A4 l'imprime de même ») font passer l'échantillon de 7 à 10
+    pages (lib/rapport.ts:272-322). La source est répétée sous chaque
+    question (lib/rapport.ts:320), alors que les sources sont déjà
+    regroupées en fin de rapport (lib/rapport.ts:375). Un bloc de détail ne
+    se coupe jamais entre deux pages (lib/rapport.ts:495 et 507) : une
+    longue QIM laisse une fin de page vide.
+    - **a (recommandé)** : Annexe complète mais compacte : tout est gardé,
+      justifications comprises. La source renvoie par un numéro à la liste
+      finale. Le corps passe à 9,5 pt. Les métadonnées des questions
+      s'affichent sur deux colonnes. Contre : il reste environ 5 à 6 pages
+      pour 10 questions, et 9,5 pt (contre 11 pt aujourd'hui) se lit mal sur
+      une photocopie classée en GED.
+    - **b** : Détail complet seulement pour les questions fausses,
+      partielles ou exclues ; une ligne par question juste (numéro, format,
+      « exacte »). Contre : revient en partie sur la question 85 : un
+      auditeur ne voit plus pourquoi une réponse juste l'était.
+    - **c** : Annexe inchangée. Contre : 7 à 10 pages pour 10 questions,
+      contraire à la demande.
+
 113. **Arrivée du pharmacien : ses visas et ses résultats d'abord** —
     posée le 08/12/2026, neuvième question de l'audit des quatre chantiers,
     chantier administration ; s'appuie sur la question 105.
@@ -403,6 +427,11 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Ne rien changer, sauf déplacer la mention du stockage et de la
       conservation dans Réglages. Contre : le pharmacien ne voit toujours
       aucun résultat à l'arrivée.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »).
+    L'accueil de l'administration : « À viser », quatre chiffres sur 30
+    jours, lien « Tous les tests » ; le circuit replié ; la phrase
+    d'habilitation reste.
 
 112. **Toucher une pastille : où arrive-t-on ?** — posée le 08/12/2026,
     huitième question de l'audit des quatre chantiers, chantier agent.
