@@ -8904,6 +8904,25 @@ déjà repliés). Le programme n'est plus accessible directement avec les
 droits de gestion, seulement par la vue apprenant (mode test). Le parcours de
 bout en bout et la visite guidée (`content/tutoriel.ts`) sont à reprendre.
 
+## Menu du poste : ce qui sert au quiz (08/12/2026, question 129, choix a)
+
+**Question.** Pour le poste, le menu compte 9 à 11 entrées, surtout des
+écrans de lecture ; l'en-tête porte la barre « Rechercher un écran », Mode
+zone et Quitter.
+
+**Décidé.** Pour le seul profil poste : Repères en une seule entrée (la page
+/reperes) ; « Ma progression » et « Mes évaluations » fusionnées en « Mes
+résultats » (question 127) ; pas de barre de recherche. Restent : Vos données
+(à un geste de chaque écran, décision RGPD du 22/09), Mode zone et Quitter.
+Les entrées suivent les nouvelles adresses de l'accueil (question 109) et de
+« Mes résultats ».
+
+**Revient sur.** La question 93 (barre de recherche pour tous) pour le poste.
+
+**Coût accepté.** Moins de cibles pour la recherche, y compris par le bouton
+Menu sur téléphone. La vérification des entrées du menu dans le parcours de
+bout en bout est à adapter.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

@@ -377,6 +377,28 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+130. **Un mode zone qui agrandit vraiment** — posée le 08/12/2026, vingt-
+    sixième question de l'audit des quatre chantiers, chantier design.
+
+    Le mode zone passe body à 18 px (app/globals.css:3104), mais aucune
+    taille n'est posée sur html : les tailles en rem restent sur une base de
+    16 px (propositions de quiz à 16 px, légendes à 13 px). Le libellé du
+    bouton ne change pas quand le mode est activé (audit Z4 ouvert). La
+    décision A6 du 21/09 fixe le mode zone à « corps de texte de 16 à
+    18 px », réglé par poste, « sans pénaliser le poste de bureau ».
+    - **a (recommandé)** : En mode zone, poser la taille sur la racine (html
+      à 112,5 %) au lieu de body, pour que tout le texte en rem grossisse. Le
+      bouton affiche « Mode zone : activé ». Contre : élargit la décision
+      A6 ; les marges et largeurs en rem grossissent aussi : mise en page de
+      l'iPad en portrait, calcul du tiroir et mesures de bout en bout à
+      refaire.
+    - **b** : Une liste explicite de composants agrandis en mode zone
+      (propositions, pastilles, légendes), plus le libellé « activé ».
+      Contre : une liste à tenir à jour ; ce qu'elle oublie reste petit.
+    - **c** : Mode zone automatique sur tout écran tactile, sans bouton.
+      Contre : contredit la décision A6 ; ce n'est plus un réglage par poste,
+      et le téléphone y passe aussi.
+
 129. **Menu du poste : ce qui ne sert pas au quiz** — posée le 08/12/2026,
     vingt-cinquième question de l'audit des quatre chantiers, chantier
     agent ; suit les questions 109 et 127.
@@ -397,6 +419,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       barre de recherche et le menu restent presque aussi chargés.
     - **c** : Ne rien changer. Contre : le menu montre surtout des écrans de
       lecture, pas de quiz.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Repères
+    en une entrée, « Mes résultats », pas de barre de recherche pour le
+    poste ; Vos données, Mode zone et Quitter restent.
 
 128. **Menu d'administration allégé** — posée le 08/12/2026, vingt-
     quatrième question de l'audit des quatre chantiers, chantier
