@@ -69,7 +69,7 @@ export default async function Blocs({
 
       <section className="section">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Blocs</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Blocs</h2>
           <span className="compte">{blocs.filter((b) => b.actif).length}</span>
         </div>
         <p id="aide-filiere-bloc" className="legende">
@@ -171,7 +171,7 @@ export default async function Blocs({
         </ul>
 
         <form action={actionEnregistrerBloc} className="carte">
-          <h3 style={{ fontSize: "1rem", margin: 0 }}>Ajouter un bloc</h3>
+          <h3 style={{ fontSize: "var(--taille-16)", margin: 0 }}>Ajouter un bloc</h3>
           <div className="rangee">
             <label className="champ champ--rang">
               <span>Numéro</span>

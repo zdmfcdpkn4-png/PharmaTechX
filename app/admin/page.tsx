@@ -108,7 +108,7 @@ export default async function Admin({
           <strong>
             {p.reinitialise ? `Code réinitialisé pour « ${p.libelle} » : ` : `Code créé pour « ${p.libelle} » : `}
           </strong>
-          <code style={{ fontSize: "1.15rem" }}>{p.nouveau}</code>
+          <code style={{ fontSize: "var(--taille-19)" }}>{p.nouveau}</code>
           <br />
           Transmettez-le à l&apos;intéressé maintenant : il n&apos;est affiché qu&apos;une fois.
           {p.reinitialise ? " L'ancien code ne vaut plus, et les sessions ouvertes avec lui se ferment." : ""}

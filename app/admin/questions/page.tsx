@@ -662,7 +662,7 @@ export default async function Questions({
             <section key={mid} id={`liste-${mid}`} className="section">
               <div className="section-titre">
                 <CaseModule branche={`liste-${mid}`} titre={titreModule(mid)} nombre={liste.length} />
-                <h2 style={{ fontSize: "1.15rem" }}>{titreModule(mid)}</h2>
+                <h2 style={{ fontSize: "var(--taille-19)" }}>{titreModule(mid)}</h2>
                 <span className="compte">
                   <Link href={`/module/${mid}`}>voir le module</Link>
                 </span>
@@ -675,7 +675,7 @@ export default async function Questions({
                       <EtiquettesQuestion q={q} signalements={signales[q.id] ?? 0} ici={mid} stat={stats.get(q.id)} libellesNiveaux={libellesNiveaux} />
                       <TraceQuestion q={q} />
                     </div>
-                    <p className="question-enonce" style={{ fontSize: "1rem" }}>{q.enonce}</p>
+                    <p className="question-enonce" style={{ fontSize: "var(--taille-16)" }}>{q.enonce}</p>
                     <RattachementQuestion q={q} lectures={lectures} ici={mid} />
                     <StatistiqueQuestion q={q} stat={stats.get(q.id)} ici={mid} />
                     <ContenuQuestion q={q} />

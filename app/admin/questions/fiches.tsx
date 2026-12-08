@@ -36,7 +36,7 @@ export function SectionFiches({
   const date = (texte: string) => new Date(texte).toLocaleDateString("fr-FR");
   return (
     <section id="fiches" className="carte fiches-banque" aria-labelledby="t-fiches">
-      <h2 id="t-fiches" style={{ fontSize: "1.15rem", marginTop: 0 }}>
+      <h2 id="t-fiches" style={{ fontSize: "var(--taille-19)", marginTop: 0 }}>
         Fiches de synthèse{moduleId ? "" : " à vérifier"}
       </h2>
       <p className="legende">

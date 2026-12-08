@@ -235,7 +235,7 @@ export function ArbreBanque({
       <MemoirePlis arbre="couverture" />
       <details className="couverture" data-pli="couverture:*">
         <summary className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Couverture de la banque</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Couverture de la banque</h2>
           <span className="compte">
             <Compte c={total} modules={modules.length} />
           </span>

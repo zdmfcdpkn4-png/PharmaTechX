@@ -87,7 +87,7 @@ export default async function Rattachement({
 
       <section className="section" aria-labelledby="titre-parcours">
         <div className="section-titre">
-          <h2 id="titre-parcours" style={{ fontSize: "1.15rem" }}>Les deux parcours</h2>
+          <h2 id="titre-parcours" style={{ fontSize: "var(--taille-19)" }}>Les deux parcours</h2>
           <span className="compte">en lecture</span>
         </div>
         <ul className="liste-nue legende">
@@ -103,7 +103,7 @@ export default async function Rattachement({
 
       <section className="section" id="seuils">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Réglage des modules du code</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Réglage des modules du code</h2>
           <span className="compte">défaut du barème : {bareme.seuilDefaut} %</span>
         </div>
         <p className="legende">

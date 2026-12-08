@@ -39,7 +39,7 @@ export default async function Signature({ searchParams }: { searchParams: Promis
         </p>
       ) : (
         <section className="carte">
-          <h2 style={{ fontSize: "1.15rem" }}>Image de signature</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Image de signature</h2>
           {/* Venu de l'introduction (question 91), au-dessus du dépôt. */}
           <p className="legende">
             Rattachée à votre code d&apos;accès (« {session.libelle} ») et conservée en base.

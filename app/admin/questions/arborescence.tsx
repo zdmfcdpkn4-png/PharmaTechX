@@ -258,7 +258,7 @@ export function ArborescenceBanque({
   return (
     <section className="section arborescence" aria-labelledby="t-arborescence">
       <div className="section-titre">
-        <h2 id="t-arborescence" style={{ fontSize: "1.15rem" }}>
+        <h2 id="t-arborescence" style={{ fontSize: "var(--taille-19)" }}>
           Arborescence de la banque
         </h2>
         <span className="compte">

@@ -8863,6 +8863,22 @@ la question 116 (débord possible, alors il défile). Les étapes du parcours
 de bout en bout qui lisent des étiquettes par innerText sont à vérifier.
 Tous les écrans sont à revoir à l'œil.
 
+**Fait (08/12/2026).** Cinq jetons dans `app/globals.css` : `--taille-14`
+(plancher), `--taille-16`, `--taille-19`, `--taille-h2`, `--taille-h1`.
+Toutes les tailles d'écran du fichier y sont ramenées (178 déclarations :
+sous 15 px → 14, de 15 à 17 px → 16, de 18 à 20 px → 19, au-delà → h2 ou
+h1), ainsi que les tailles écrites dans les pages (titres de
+l'administration). La pastille d'état passe de 12 à 14 px. Hors échelle,
+comme décidé : les graduations des graphiques SVG (`.graduation`), la
+feuille d'impression et le rapport A4 ; restent aussi les 18 px du mode
+zone, les 16 px imposés aux champs sur iOS et l'introduction animée. Les
+deux petites vignettes de secours (aperçu du parcours, modules hors
+périmètre), où le code tenait en 8 et 9 px, n'écrivent plus rien : le
+code est déjà écrit à côté, à 14 px.
+
+**Vérifié.** `npm run verifier` : 544 tests verts. Le plancher est
+contrôlé dans le parcours de bout en bout par la question 139.
+
 ## La page programme devient « Mes résultats » pour le poste (08/12/2026, question 127, choix a)
 
 **Question.** Pour le poste, / empile bandeau d'accueil, choix Intégration

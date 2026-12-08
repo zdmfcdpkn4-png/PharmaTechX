@@ -114,7 +114,7 @@ export default async function Niveaux({
 
       <section className="section">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Niveaux</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Niveaux</h2>
           <span className="compte">{niveaux.length}</span>
         </div>
         {/* L'ordre se règle ici et vaut pour tous les écrans (tâche 66). */}
@@ -138,7 +138,7 @@ export default async function Niveaux({
           {/* Sous un filtre, un métier sans niveau retenu ne se montre pas. */}
           {metiers.filter((m) => !filtreActif || niveauxRetenus.some((n) => memeMetier(n.metier, m.id))).flatMap((m) => [
             <li key={`metier-${m.id}`}>
-              <h3 style={{ fontSize: "1rem", margin: ".75rem 0 0" }}>
+              <h3 style={{ fontSize: "var(--taille-16)", margin: ".75rem 0 0" }}>
                 {m.libelle}
                 {m.prefixe && <span className="legende"> — codes {m.prefixe}…</span>}
               </h3>

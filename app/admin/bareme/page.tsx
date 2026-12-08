@@ -60,7 +60,7 @@ function ReglagesFormat({
   );
   return (
     <>
-      <h3 style={{ fontSize: "1rem", marginBottom: ".25rem" }}>{LIBELLES_FORMAT[cle]}</h3>
+      <h3 style={{ fontSize: "var(--taille-16)", marginBottom: ".25rem" }}>{LIBELLES_FORMAT[cle]}</h3>
       {cle === "schema" && (
         <p className="legende" style={{ margin: "0 0 .5rem" }}>
           S&apos;applique aussi aux schémas à découvrir (question 52), cache par cache : un cache jugé juste
@@ -126,7 +126,7 @@ export default async function Bareme({ searchParams }: { searchParams: Promise<{
       {p.ok && MESSAGES[p.ok] && <p className="encart encart--ok">{MESSAGES[p.ok]}</p>}
 
       <section className="carte">
-        <h2 style={{ fontSize: "1.1rem" }}>Barème en vigueur</h2>
+        <h2 style={{ fontSize: "var(--taille-19)" }}>Barème en vigueur</h2>
         <ul>
           {resumeBareme(bareme, libellesDe(noms)).map((l) => (
             <li key={l}>{l}</li>
@@ -142,7 +142,7 @@ export default async function Bareme({ searchParams }: { searchParams: Promise<{
 
       <section className="carte">
         <form action={actionEnregistrerBareme}>
-          <h2 style={{ fontSize: "1.1rem" }}>Notation des trois formats</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Notation des trois formats</h2>
           <p className="legende">
             La même règle partout : les éléments d&apos;une question — propositions d&apos;un QCM ou
             d&apos;une QIM, légendes d&apos;un schéma — valent chacun une part, et la note se range
@@ -161,7 +161,7 @@ export default async function Bareme({ searchParams }: { searchParams: Promise<{
             />
           ))}
 
-          <h2 style={{ fontSize: "1.1rem" }}>Décision</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Décision</h2>
           <div className="rangee">
             <label className="champ">
               <span>Seuil de réussite par défaut, % (défaut {d.seuilDefaut})</span>
@@ -193,7 +193,7 @@ export default async function Bareme({ searchParams }: { searchParams: Promise<{
             </label>
           </div>
 
-          <h2 style={{ fontSize: "1.1rem" }}>Tirages</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Tirages</h2>
           <div className="rangee">
             <label className="champ">
               <span>Découverte, questions (défaut {d.tirages.decouverte})</span>

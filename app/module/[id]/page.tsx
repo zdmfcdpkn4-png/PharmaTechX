@@ -217,7 +217,7 @@ export default async function PageModule({
       )}
 
       <section className="encart" style={{ marginTop: "1.5rem" }}>
-        <h2 style={{ fontSize: "1.1rem", marginBottom: ".25rem" }}>
+        <h2 style={{ fontSize: "var(--taille-19)", marginBottom: ".25rem" }}>
           {nbQuestions > 0
             ? `L'évaluation de ce critère comporte ${nbQuestions} question${nbQuestions > 1 ? "s" : ""}`
             : "Ce critère n'a pas encore d'évaluation"}
@@ -308,7 +308,7 @@ export default async function PageModule({
           <VignetteTitre moduleId={mod.id} badge={badgeEffectif(mod.badge, mod.titre, mod.objectif)} />
           <div>
             <h1>{mod.titre}</h1>
-            <p style={{ fontSize: "1.0625rem", maxWidth: "58ch" }}>{mod.objectif}</p>
+            <p style={{ fontSize: "var(--taille-16)", maxWidth: "58ch" }}>{mod.objectif}</p>
           </div>
         </div>
         <ul className="meta-module" style={{ margin: 0 }}>

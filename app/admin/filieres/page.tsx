@@ -93,7 +93,7 @@ export default async function Filieres({
             if (filtreActif && siennes.length === 0) return [];
             return [
               <li key={`metier-${m.id}`}>
-                <h2 style={{ fontSize: "1.05rem", margin: ".75rem 0 0" }}>{m.libelle}</h2>
+                <h2 style={{ fontSize: "var(--taille-16)", margin: ".75rem 0 0" }}>{m.libelle}</h2>
                 {siennes.length === 0 && (
                   <p className="legende" style={{ margin: ".25rem 0 0" }}>
                     Aucune filière pour ce métier{estAdmin ? " : l'ajouter ci-dessous, avec ce métier" : ""}.

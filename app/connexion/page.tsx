@@ -37,7 +37,7 @@ export default async function Connexion({
       <section className="panneau-titre">
         <p className="sur-titre">Accès à l&apos;outil</p>
         <h1>Un code ouvre un profil, pas un compte</h1>
-        <p style={{ fontSize: "1.0625rem", maxWidth: "52ch" }}>
+        <p style={{ fontSize: "var(--taille-16)", maxWidth: "52ch" }}>
           Réservé au personnel de l&apos;unité.
         </p>
       </section>

@@ -423,7 +423,7 @@ function ApercuImport({
                 {choix[i] === (q.moduleId ?? "") ? q.detailModule : "module choisi dans l'aperçu"}
                 {qcmOuQim && ` · ${formats[i] === q.format ? origineDuFormat(q) : "format changé dans l'aperçu"}`}
               </p>
-              <p className="question-enonce" style={{ fontSize: "1rem" }}>{q.enonce}</p>
+              <p className="question-enonce" style={{ fontSize: "var(--taille-16)" }}>{q.enonce}</p>
               {q.format !== "SCH" && (
                 <div className="apercu-image">
                   {images[i] && (

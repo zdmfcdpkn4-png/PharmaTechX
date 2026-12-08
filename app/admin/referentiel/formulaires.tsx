@@ -145,7 +145,7 @@ export function SupprimerDepotFiliere({ id, retour, liste }: { id: string; retou
 export function FormulaireNouvelleFiliere({ plageBlocs, retour }: { plageBlocs: string; retour?: Retour }) {
   return (
     <form action={actionEnregistrerFiliere} className="carte">
-      <h3 style={{ fontSize: "1rem", margin: 0 }}>Ajouter une filière</h3>
+      <h3 style={{ fontSize: "var(--taille-16)", margin: 0 }}>Ajouter une filière</h3>
       <ChampRetour retour={retour} />
       <div className="rangee">
         <label className="champ">
@@ -215,7 +215,7 @@ export function FormulaireNouveauNiveau({
 }) {
   return (
     <form action={actionEnregistrerNiveau} className="carte">
-      <h3 style={{ fontSize: "1rem", margin: 0 }}>Ajouter un niveau{filiereFixe ? " à cette filière" : ""}</h3>
+      <h3 style={{ fontSize: "var(--taille-16)", margin: 0 }}>Ajouter un niveau{filiereFixe ? " à cette filière" : ""}</h3>
       <ChampRetour retour={retour} />
       <div className="rangee">
         <label className="champ">

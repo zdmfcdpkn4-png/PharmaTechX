@@ -76,7 +76,7 @@ export default async function NiveauxQuestions({
 
       <section id="noms" className="section">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Les trois niveaux</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Les trois niveaux</h2>
         </div>
         <p className="legende">
           Le nom s&apos;affiche dans la banque, l&apos;éditeur de question, l&apos;aperçu d&apos;un dépôt et
@@ -131,7 +131,7 @@ export default async function NiveauxQuestions({
 
       <section id="tirage" className="section">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Tirage selon le niveau cible</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Tirage selon le niveau cible</h2>
         </div>
         <p className="legende">
           Questions 62 et 63 (23/09/2026). Le niveau d&apos;habilitation visé par le profil fixe le niveau de question
@@ -169,7 +169,7 @@ export default async function NiveauxQuestions({
             const phrase = plafondEnPhrase(x, l);
             return (
               <div key={x}>
-                <h3 style={{ fontSize: "1rem", marginBottom: ".25rem" }}>
+                <h3 style={{ fontSize: "var(--taille-16)", marginBottom: ".25rem" }}>
                   {phrase[0].toUpperCase() + phrase.slice(1)} — Habilitation :{" "}
                   {admis.map((n) => `${nomDansPhrase(n, l)} ${nombres[n]}`).join(", ")}
                 </h3>

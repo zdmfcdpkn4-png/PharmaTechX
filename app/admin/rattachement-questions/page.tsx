@@ -47,14 +47,14 @@ export default async function RattachementQuestions() {
 
       <section className="section" aria-labelledby="titre-qui-voit">
         <div className="section-titre">
-          <h2 id="titre-qui-voit" style={{ fontSize: "1.15rem" }}>Qui voit quelle question</h2>
+          <h2 id="titre-qui-voit" style={{ fontSize: "var(--taille-19)" }}>Qui voit quelle question</h2>
         </div>
         <SchemaQuiVoit />
       </section>
 
       <section className="section" aria-labelledby="titre-rangements">
         <div className="section-titre">
-          <h2 id="titre-rangements" style={{ fontSize: "1.15rem" }}>
+          <h2 id="titre-rangements" style={{ fontSize: "var(--taille-19)" }}>
             Une question qui recoupe un critère : trois rangements
           </h2>
         </div>

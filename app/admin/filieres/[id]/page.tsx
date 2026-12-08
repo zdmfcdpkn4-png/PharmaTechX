@@ -289,7 +289,7 @@ export default async function PageFiliere({
 
       <section className="section" id="fiche">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Fiche</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Fiche</h2>
         </div>
         <p className="legende">
           Blocs de compétence : {f.blocs.length > 0 ? f.blocs.join(", ") : "aucun"}, pour mémoire
@@ -309,7 +309,7 @@ export default async function PageFiliere({
 
       <section className="section" id="niveaux">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Niveaux</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Niveaux</h2>
           <span className="compte">{niveauxAffiches.length}</span>
         </div>
         {niveauxAffiches.length === 0 ? (
@@ -360,7 +360,7 @@ export default async function PageFiliere({
       <section className="section" id="programme">
         <MemoirePlis arbre="filiere" />
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Programme</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Programme</h2>
           <span className="compte">
             {f.id === SOCLE ? troncCommun.length : dans.length} module{(f.id === SOCLE ? troncCommun.length : dans.length) > 1 ? "s" : ""}
           </span>
@@ -469,7 +469,7 @@ export default async function PageFiliere({
 
       <section className="section" id="citations">
         <div className="section-titre">
-          <h2 style={{ fontSize: "1.15rem" }}>Ce qui la cite</h2>
+          <h2 style={{ fontSize: "var(--taille-19)" }}>Ce qui la cite</h2>
         </div>
         <p className="legende">
           À lire avant de la désactiver ou de supprimer son dépôt. Désactivée, elle quitte les listes de rattachement sans

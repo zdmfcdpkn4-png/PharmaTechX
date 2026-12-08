@@ -164,7 +164,7 @@ export default async function Reperes({
       <section className="panneau-titre">
         <p className="sur-titre">Repères</p>
         <h1>Comment l&apos;habilitation se conduit, et comment elle s&apos;évalue</h1>
-        <p style={{ fontSize: "1.0625rem", maxWidth: "58ch" }}>
+        <p style={{ fontSize: "var(--taille-16)", maxWidth: "58ch" }}>
           Le dispositif, le barème, le programme, les niveaux et les questions fréquentes.{" "}
           <strong>Valider un module à l&apos;écran ne vaut pas habilitation</strong> : les étapes 3 à 6 se font au poste
           et devant le pharmacien.
@@ -217,7 +217,7 @@ export default async function Reperes({
         <div className="grille">
           {formats(bareme).map((f) => (
             <article key={f.titre} className="carte">
-              <h3 style={{ fontSize: "1rem" }}>{f.titre}</h3>
+              <h3 style={{ fontSize: "var(--taille-16)" }}>{f.titre}</h3>
               <p className="legende" style={{ marginBottom: 0 }}>
                 {f.regle}
               </p>
@@ -336,7 +336,7 @@ export default async function Reperes({
         {groupesNiveaux.map(({ metier, liste }) => (
           <div key={metier.id}>
             {groupesNiveaux.length > 1 && (
-              <h3 style={{ fontSize: "1rem", margin: "1rem 0 .5rem" }}>{metier.libelle}</h3>
+              <h3 style={{ fontSize: "var(--taille-16)", margin: "1rem 0 .5rem" }}>{metier.libelle}</h3>
             )}
             <ul className="liste-nue">
               {liste.map((n) => {

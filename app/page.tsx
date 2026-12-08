@@ -251,7 +251,7 @@ export default async function Accueil({
             : parcours.titre.toLowerCase()}
         </p>
         <h1>Se former, puis prouver ce qu&apos;on sait faire</h1>
-        <p style={{ fontSize: "1.0625rem", maxWidth: "58ch" }}>
+        <p style={{ fontSize: "var(--taille-16)", maxWidth: "58ch" }}>
           {programmeOuvert
             ? `Programme composé à la main pour un profil qui ne suit pas la fiche${programmeOuvert.destinataire ? ` : ${programmeOuvert.destinataire}` : ""}.`
             : parcours.description}
