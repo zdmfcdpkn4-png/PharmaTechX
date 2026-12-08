@@ -8647,6 +8647,27 @@ phrase sont exclus (WCAG 2.5.8). Le 32 px resserré reste à la souris
 (692 px pour 679 mesurés le 22/09) : à mesurer à la réalisation ; s'il
 déborde, il défile plutôt que de masquer d'autres entrées.
 
+## Corrigé en pastilles (08/12/2026, question 117, choix a)
+
+**Question.** Le corrigé empile un en-tête dense, un encart d'explication,
+une légende, toutes les questions corrigées en entier, la fiche de synthèse,
+l'encart « ne vaut pas habilitation » et 3 à 5 boutons : le résultat s'y
+perd.
+
+**Décidé.** En tête, le verdict et le score en grand. Puis une rangée de
+pastilles, une par question, juste ou fausse, avec un texte lu, cliquable
+vers son détail. Seules les questions ratées sont dépliées ; les justes se
+déplient au besoin (justifications par proposition gardées, question 85).
+La fiche de synthèse reste visible (question 59). Boutons : « Module
+suivant », « Rapport de session », « Mes modules », et « Refaire les
+ratées » seulement si le tutorat a permis l'entraînement sur ce module
+(question 140). L'explication d'un verdict indéterminé ou non concluant et
+la phrase « ne vaut pas habilitation » restent en clair (question 108). La
+correction côté serveur et le rapport ne changent pas.
+
+**Coût accepté.** Une question juste n'est plus relue d'emblée ; le barème
+(bande, tirage) recule sous l'en-tête.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

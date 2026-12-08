@@ -377,6 +377,31 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+118. **Une grille agents × modules en pastilles** — posée le 08/12/2026,
+    quatorzième question de l'audit des quatre chantiers, chantier
+    administration ; s'appuie sur la question 106.
+
+    L'avancement par module est déjà calculé (content/avancement-agent.ts),
+    mais affiché seulement agent par agent, sur sa fiche. Le Répertoire de
+    Personnel est une liste agent × critère, réduite au dernier rapport émis
+    (app/admin/personnel/page.tsx:189-256), avec son export CSV, citée par la
+    finalité 2 du registre (docs/RGPD.md:58). « Acquis » s'y lit avant
+    arbitrage. Les traces ne se posent qu'après le rattachement. Le nombre
+    réel de modules n'est pas connu (58 dans la base de test).
+    - **a (recommandé)** : Ajouter à Personnel une vue « Grille » à côté du
+      Répertoire, qui reste en place avec son export. Une ligne par agent
+      actif, une colonne par module, avec un filtre obligatoire (filière ou
+      bloc). Une pastille par état (question 106), avec son mot. La mention
+      « avant arbitrage, ne vaut pas habilitation ». Un clic ouvre la fiche
+      de l'agent. Contre : peu lisible sur téléphone, et un agent non
+      rattaché y paraît « pas commencé » même s'il a des rapports émis :
+      une fausse information sur un écran de suivi.
+    - **b** : Une grille par module seulement : combien d'agents sont
+      acquis, en cours ou pas commencés, sans identifiant. Contre : ne dit
+      pas qui, et fait en partie double emploi avec Statistiques.
+    - **c** : Garder le Répertoire en liste. Contre : la vue d'ensemble par
+      agent reste à reconstituer fiche par fiche.
+
 117. **Corrigé en pastilles** — posée le 08/12/2026, treizième question de
     l'audit des quatre chantiers, chantier agent ; tient compte de la
     question 140.
@@ -402,6 +427,11 @@ telle. Ordre : ce qui change le déploiement en premier.
       verdict, et garder 3 boutons. Contre : le corrigé reste long à faire
       défiler sur tablette.
     - **c** : Ne rien changer. Contre : le résultat se perd parmi les blocs.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Verdict
+    et score en grand, une pastille par question, seules les ratées
+    dépliées, fiche de synthèse visible ; « Refaire les ratées » seulement
+    si l'entraînement est permis.
 
 116. **Cibles tactiles : 44 px dès que le pointeur est un doigt** — posée le
     08/12/2026, douzième question de l'audit des quatre chantiers, chantier
