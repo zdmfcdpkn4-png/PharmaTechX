@@ -377,6 +377,33 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+113. **Arrivée du pharmacien : ses visas et ses résultats d'abord** —
+    posée le 08/12/2026, neuvième question de l'audit des quatre chantiers,
+    chantier administration ; s'appuie sur la question 105.
+
+    Le pharmacien arrive sur « Le circuit » (app/accueil/page.tsx:96-190) :
+    six étapes surtout tournées vers le contenu, sans aucun résultat de
+    test, avec seulement des nombres en attente. La légende de fin parle du
+    stockage et du mode de conservation, et porte la phrase « valider un
+    module ne vaut pas habilitation » (question 91). Cet accueil a été
+    tranché à la question 91 (lot 2) ; la visite guidée présente le Pilotage
+    comme « l'écran à ouvrir en premier » (content/tutoriel.ts:141-146).
+    - **a (recommandé)** : Pour l'administration seulement : « À viser » en
+      tête (les rapports en attente de son visa, cliquables). Puis quatre
+      chiffres sur 30 jours, lus sur les rapports avec le verdict retenu
+      après arbitrage, comme le Pilotage. Puis un lien « Tous les tests »
+      (question 110). Le circuit passe dans un repli. La phrase « ne vaut pas
+      habilitation » reste sur l'accueil ; seuls stockage et conservation
+      vont dans Réglages. En mode « aucune », pas de chiffres. Contre :
+      revient sur la question 91 (lot 2) ; le test de l'accueil, le parcours
+      de bout en bout et la visite guidée sont à reprendre.
+    - **b** : Garder le circuit et ajouter au-dessus une bande « À viser ·
+      5 derniers tests ». Contre : la page s'allonge (1,1 écran mesuré sur
+      poste) et reste tournée vers le contenu.
+    - **c** : Ne rien changer, sauf déplacer la mention du stockage et de la
+      conservation dans Réglages. Contre : le pharmacien ne voit toujours
+      aucun résultat à l'arrivée.
+
 112. **Toucher une pastille : où arrive-t-on ?** — posée le 08/12/2026,
     huitième question de l'audit des quatre chantiers, chantier agent.
 
@@ -399,6 +426,9 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : La pastille ouvre un petit volet à deux gros boutons : « Quiz »
       et « Cours ». Contre : un geste de plus que a, et un volet à créer et
       à rendre accessible.
+
+    Tranchée le même jour (choix a, réponse « 112 a »). La pastille ouvre
+    directement l'écran de lancement du quiz ; « Revoir le module » y reste.
 
 141. **Entraînement : le sort des traces déjà enregistrées** — posée le
     08/12/2026, suite de la question 140.

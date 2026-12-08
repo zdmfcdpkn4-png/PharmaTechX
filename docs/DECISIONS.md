@@ -8506,6 +8506,22 @@ de l'écran « Tests » (question 110). `docs/RGPD.md`, qui range les
 entraînements parmi les données « jamais traitées », est à corriger avec le
 DPO avant la mise en service. Aucune suppression en base.
 
+## Toucher une pastille ouvre le quiz (08/12/2026, question 112, choix a)
+
+**Question.** Une pastille ou une carte ouvre la page du module ; le bouton
+« Passer l'évaluation » est tout en bas, après le cours et les documents.
+Aucune règle n'exige la lecture avant le quiz.
+
+**Décidé.** Chez l'agent, toucher la pastille d'un module ouvre directement
+l'écran de lancement du quiz (`/module/<id>/evaluation`). Le bouton existant
+« Revoir le module » y reste et mène au cours.
+
+**Coût accepté.** L'agent n'a plus le cours sous les yeux. La lecture n'étant
+notée qu'en atteignant la dernière section de la page du module, le compte
+« modules lus » vu par le tutorat, l'administration et dans Ma progression
+baissera : à lire désormais comme « cours ouverts », non comme une condition
+du quiz. L'étape de bout en bout qui suit ce lien est à adapter.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
