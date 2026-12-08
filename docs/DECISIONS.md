@@ -8499,6 +8499,13 @@ n'a jamais l'entraînement.
 base ; aucune écriture en base de production sans « fais-le dans la base ».
 Le sort des traces existantes relève de la question 141.
 
+**Les traces existantes (question 141, choix a, même jour).** Elles restent.
+Les entraînements permis continuent d'être enregistrés pour l'agent rattaché,
+comme aujourd'hui, et restent visibles du tutorat et, sous le filtre Nature,
+de l'écran « Tests » (question 110). `docs/RGPD.md`, qui range les
+entraînements parmi les données « jamais traitées », est à corriger avec le
+DPO avant la mise en service. Aucune suppression en base.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

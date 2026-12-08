@@ -377,6 +377,29 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+112. **Toucher une pastille : où arrive-t-on ?** — posée le 08/12/2026,
+    huitième question de l'audit des quatre chantiers, chantier agent.
+
+    Aujourd'hui, une pastille ou une carte ouvre la page du module. Le
+    bouton « Passer l'évaluation » est tout en bas, après le cours et les
+    documents (app/module/[id]/page.tsx:249). Aucune règle n'exige la
+    lecture avant le quiz. L'écran de réglage a déjà un bouton secondaire
+    « Revoir le module » (components/Evaluation.tsx:1206-1208). La lecture
+    n'est notée que lorsque la dernière section de la page est atteinte
+    (components/LectureModule.tsx:66-80) ; ce compte s'affiche en « modules
+    lus » chez le tuteur et dans Ma progression.
+    - **a (recommandé)** : La pastille ouvre directement l'écran de
+      lancement du quiz (/module/<id>/evaluation) ; le bouton « Revoir le
+      module » y reste. Contre : l'agent n'a plus le cours sous les yeux, et
+      le compte « modules lus » vu par le tuteur et le pharmacien baisse,
+      la page du module n'étant plus traversée.
+    - **b** : La pastille ouvre toujours la page du module, mais « Passer
+      l'évaluation » monte en tête, au-dessus du cours. Contre : un écran de
+      plus reste sur le chemin du quiz.
+    - **c** : La pastille ouvre un petit volet à deux gros boutons : « Quiz »
+      et « Cours ». Contre : un geste de plus que a, et un volet à créer et
+      à rendre accessible.
+
 141. **Entraînement : le sort des traces déjà enregistrées** — posée le
     08/12/2026, suite de la question 140.
 
@@ -395,6 +418,11 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Supprimer les traces d'entraînement existantes. Contre :
       irréversible ; écriture en base de production, qui exige « fais-le
       dans la base ».
+
+    Tranchée le même jour (choix a ; réponse « 112 a », la 112 n'étant pas
+    posée, puis confirmée « À » pour la 141). Les traces existantes restent,
+    les entraînements permis continuent d'être enregistrés, docs/RGPD.md est
+    à corriger avec le DPO.
 
 140. **Entraînement : supprimé sauf permission du tuteur, réglée où ?** —
     posée le 08/12/2026, à la suite de la demande « Supprime les
