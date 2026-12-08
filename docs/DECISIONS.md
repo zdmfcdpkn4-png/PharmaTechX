@@ -8320,6 +8320,27 @@ corrections rendent la position du numéro indifférente au navigateur.
   affiché et la première carte commence 28 px sous lui (12 px sur téléphone) ;
   le numéro est dans la carte.
 
+## Chantiers de l'administration : une variante propre, le tutorat inchangé (08/12/2026, question 105, choix a)
+
+**Question.** L'accueil « Le circuit », le menu, le Pilotage, Personnel,
+Rapports et la file « À faire » sont communs au tutorat et à l'administration
+(question 91, lot 2). La demande du 08/12/2026 porte sur « les
+administrateurs (pharmacien) » : simplifier leur vue et leur donner une vue
+complète des tests réalisés. Le tutorat suit-il ? Choix a : non.
+
+**Décidé.** Ce que les questions suivantes de l'audit des quatre chantiers
+(`docs/AUDIT-QUATRE-CHANTIERS.md`) changent pour l'administration se fait en
+variante propre aux codes d'administration. Le tutorat garde ses écrans
+actuels. Partout où une donnée nouvelle apparaît — la vue de tous les tests
+en premier —, le refus au tutorat est fait par le serveur, pas par le seul
+masquage d'un lien.
+
+**Fait.** Rien dans le code : la décision cadre les questions de
+l'administration qui en dépendent (écran « Tests », arrivée du pharmacien,
+menu allégé, Pilotage, liste des rapports).
+
+**Coût accepté.** Deux variantes à maintenir et à vérifier de bout en bout.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

@@ -401,6 +401,11 @@ telle. Ordre : ce qui change le déploiement en premier.
     hérite d'une vue de tous les tests qui n'a pas été demandée pour lui.
     - **c** : Décider au cas par cas, question par question. Contre : Risque
     d'incohérences d'un écran à l'autre.
+    Tranchée le même jour (choix a, réponse « a »). Les chantiers de
+    l'administration produisent une variante propre aux codes
+    d'administration ; le tutorat garde ses écrans actuels, et le serveur lui
+    refuse les données nouvelles. Aucun code en soi : la décision cadre les
+    questions suivantes de l'administration. Détail dans `DECISIONS.md`.
 
 104. **Un code de tutorat peut-il être relié à un identifiant d'agent ?** —
     posée le 06/10/2026, après la question « Comment relier le tuteur à un
