@@ -9095,6 +9095,32 @@ anciens, jamais fait (point 5 de la question 90, non retenu le 02/10).
 observer lors des vérifications sur les postes et l'iPad réels ; un défaut
 constaté rouvrirait la question.
 
+## Garde-fous automatiques : cibles et taille minimale (08/12/2026, question 139, choix a)
+
+**Question.** Le balayage du 26/09 ne mesure ni les contrastes ni les cibles
+au-dessus de 24 px ; aucun outil de contraste n'est installé.
+
+**Décidé.** Le parcours de bout en bout reçoit deux contrôles bloquants, sur
+les écrans qu'il traverse déjà : au pointeur tactile, toute commande hors du
+texte courant mesure au moins 44 px de haut (question 116) ; tout texte
+affiché à l'écran mesure au moins 14 px (question 126). Exceptions tenues
+dans le test, chacune motivée : graduations des schémas SVG, impression,
+liens dans une phrase (WCAG 2.5.8). Le contraste reste mesuré à la main ;
+aucune dépendance n'est ajoutée.
+
+**Coût accepté.** Un parcours plus long et une liste d'exceptions à tenir.
+Ces contrôles ne s'activent qu'une fois les questions 116 et 126 réalisées.
+
+## Bilan de l'audit des quatre chantiers (08/12/2026)
+
+Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-
+CHANTIERS.md`) et les deux questions ajoutées sur l'entraînement (140, 141)
+sont tranchées le même jour. Réalisée : la question 106 (pastille d'état), et
+le correctif du débord du tableau « Identifiants d'agents ». Restent à
+réaliser toutes les autres ; plusieurs exigent une modification du schéma de
+la base (questions 136 et 140), à valider avant tout déploiement en
+production, et des avis extérieurs (DPO : questions 110 et 141).
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

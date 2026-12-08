@@ -395,6 +395,10 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Ne rien faire. Contre : rien n'empêche les défauts corrigés de
       revenir.
 
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »).
+    Contrôle bloquant des cibles de 44 px au doigt et du plancher de 14 px
+    dans le parcours de bout en bout ; contraste mesuré à la main.
+
 138. **Verre dépoli et fond animé : les retirer ou leur donner un repli** —
     posée le 08/12/2026, trente-quatrième question de l'audit des quatre
     chantiers, chantier design.
