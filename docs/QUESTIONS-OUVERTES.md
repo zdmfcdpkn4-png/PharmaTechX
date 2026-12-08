@@ -377,6 +377,30 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+133. **Liste des rapports : visas visibles, au-delà de 300** — posée le
+    08/12/2026, vingt-neuvième question de l'audit des quatre chantiers,
+    chantier administration ; s'appuie sur la question 105.
+
+    La liste des rapports lit les 300 plus récents (lib/rapports.ts:
+    196-218) ; la barre le dit et renvoie au registre CSV. Elle montre
+    score, verdict et statut (7 colonnes), mais ni qui a visé, ni quand :
+    ces éléments sont dans le registre CSV et sur la fiche du rapport. La
+    coupe à 300 se fait en base ; le verdict retenu et l'étape fine sont
+    filtrés ensuite par la page : au-delà de 300 rapports, ces filtres ne
+    voient pas les plus anciens. La colonne Statut dit déjà quel visa
+    manque. Le Journal pagine déjà au-delà de 300 lignes (question 90).
+    - **a (recommandé)** : Une colonne « Visas » (tuteur, pharmacien) dont
+      la date et le profil sont écrits dans la cellule ou lus par un lecteur
+      d'écran, pas seulement au survol. Plus une pagination, avec les
+      filtres verdict et étape passés en base. Contre : 8 colonnes, serrées
+      sur téléphone, et en partie redondantes avec Statut.
+    - **b** : Paginer, avec les filtres passés en base, sans nouvelle
+      colonne. Contre : pour savoir qui a visé et quand, il faut encore
+      ouvrir le rapport ou le CSV.
+    - **c** : Inchangé : le registre CSV suffit. Contre : la vue complète
+      reste hors de l'écran, et les filtres manquent les rapports au-delà de
+      300.
+
 132. **Pilotage resserré** — posée le 08/12/2026, vingt-huitième question
     de l'audit des quatre chantiers, chantier administration ; s'appuie sur
     la question 105.
@@ -405,6 +429,11 @@ telle. Ordre : ce qui change le déploiement en premier.
       les statistiques).
     - **c** : Inchangé. Contre : une page longue qui répète trois autres
       écrans.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Pilotage
+    de l'administration resserré ; « Questions les plus manquées » renvoie à
+    Statistiques ; lien chiffré vers Rapports ; « Ancienneté » vers
+    Personnel, sans échéance.
 
 131. **Rapport de session à plusieurs critères : ordre des pages** — posée
     le 08/12/2026, vingt-septième question de l'audit des quatre chantiers,

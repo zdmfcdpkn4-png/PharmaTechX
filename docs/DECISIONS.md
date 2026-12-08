@@ -8965,6 +8965,27 @@ une signature vaut pour tous les critères de la session ; un critère à
 reprendre ne peut pas être signé à part. Une synthèse à beaucoup de critères
 peut déborder la page : la règle de repli de la question 111 s'applique.
 
+## Pilotage resserré pour l'administration (08/12/2026, question 132, choix a)
+
+**Question.** Le Pilotage compte 8 chiffres-clés et 7 sections, dont trois
+répètent d'autres écrans : « Questions les plus manquées » (sur les rapports
+émis, quand Statistiques lit tous les essais), « En attente d'un acte »
+(recoupe Rapports et « À faire »), « Ancienneté des quiz » (liste agent ×
+module).
+
+**Décidé.** Pour l'administration (question 105) : gardés, les chiffres-clés
+(dont « En attente d'un acte »), les verdicts, l'évolution, la répartition
+des scores et le classement par critère. Retirée, « Questions les plus
+manquées », avec un renvoi vers Statistiques. La liste « En attente d'un
+acte » devient un lien chiffré vers Rapports filtré. « Ancienneté des quiz »
+passe dans Personnel, toujours lue sur les seuls rapports clos et sans
+échéance (question 49). Le Pilotage du tutorat (Suivi) ne change pas.
+
+**Coût accepté.** Les liens « Quiz de plus de 24 mois » (`content/acces-
+rapide.ts`), l'étape Suivre, la visite guidée et le parcours de bout en bout
+sont à rediriger. La liste déplacée garde la phrase « Aucune échéance n'est
+prononcée ici » (questions 49 et 123).
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
