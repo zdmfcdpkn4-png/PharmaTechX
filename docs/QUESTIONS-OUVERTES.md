@@ -377,6 +377,35 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+132. **Pilotage resserré** — posée le 08/12/2026, vingt-huitième question
+    de l'audit des quatre chantiers, chantier administration ; s'appuie sur
+    la question 105.
+
+    Le Pilotage compte 8 chiffres-clés et 7 sections (app/admin/pilotage/
+    page.tsx:206-428) ; il est partagé avec le tutorat (Suivi). « Questions
+    les plus manquées » lit les rapports émis, alors que Statistiques lit
+    tous les essais (question 78). « En attente d'un acte » recoupe Rapports
+    et « À faire ». « Ancienneté des quiz » est une liste agent × module, lue
+    sur les seuls rapports clos et sans échéance (question 49). La visite
+    guidée annonce les « questions les plus manquées » et les « rapports en
+    attente ».
+    - **a (recommandé)** : Garder les chiffres-clés (dont « En attente d'un
+      acte »), les verdicts, l'évolution, la répartition des scores et le
+      classement par critère. Retirer « Questions les plus manquées » et
+      renvoyer à Statistiques. Remplacer la liste « En attente d'un acte »
+      par un lien chiffré vers Rapports filtré. Déplacer « Ancienneté » vers
+      Personnel, toujours lue sur les seuls rapports clos et sans échéance.
+      Pour l'administration ; le Pilotage du tutorat reste tel quel
+      (question 105). Contre : liens « Quiz de plus de 24 mois », étape
+      Suivre, parcours de bout en bout et visite à rediriger ; la liste
+      déplacée ne doit pas se lire comme une échéance (question 49).
+    - **b** : Fusionner Pilotage et Statistiques en une page à deux onglets.
+      Contre : met sur une même page des listes avec AG-NNN et les
+      statistiques, ce qui contredit la question 78 (aucun identifiant sur
+      les statistiques).
+    - **c** : Inchangé. Contre : une page longue qui répète trois autres
+      écrans.
+
 131. **Rapport de session à plusieurs critères : ordre des pages** — posée
     le 08/12/2026, vingt-septième question de l'audit des quatre chantiers,
     chantier rapports ; suit la question 111.
@@ -396,6 +425,10 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Une page de synthèse commune listant tous les critères, puis
       les annexes. Contre : une seule zone de signatures pour plusieurs
       critères, alors que le rapport compte une pièce par critère.
+
+    Tranchée le même jour (choix c, réponse « C »). Rapport de session à
+    plusieurs critères : une page de synthèse commune listant tous les
+    critères, une seule zone de signatures, puis les annexes.
 
 130. **Un mode zone qui agrandit vraiment** — posée le 08/12/2026, vingt-
     sixième question de l'audit des quatre chantiers, chantier design.

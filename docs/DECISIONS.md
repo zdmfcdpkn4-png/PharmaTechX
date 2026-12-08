@@ -8942,6 +8942,29 @@ petit. Chaque nouveau composant de l'agent devra y être ajouté ; la
 réalisation ajoute une vérification au parcours de bout en bout sur les
 composants listés.
 
+## Rapport de session à plusieurs critères : une synthèse commune (08/12/2026, question 131, choix c)
+
+**Question.** Le rapport de session que l'apprenant télécharge
+(`components/TableauDeBord.tsx`, « Télécharger le rapport de session ») peut
+couvrir plusieurs critères ; avec une synthèse d'une page et une annexe
+(question 111), l'ordre des pages était à fixer.
+
+**Décidé.** Une seule page de synthèse commune, qui liste tous les critères
+de la session (pour chacun : verdict, score, seuil, rangée de pastilles),
+avec une seule zone de signatures ; puis les annexes, chacune titrée par son
+critère.
+
+**Portée, par lecture de la réponse (à corriger si besoin).** Cela vaut pour
+le rapport de session téléchargé par l'apprenant. Les rapports émis et
+scellés restent une pièce par critère, chacun avec sa page 1 et ses visas
+(questions 7 et 111) : la question ne les visait pas.
+
+**Coût accepté.** Une seule zone de signatures pour plusieurs critères :
+quand ce document sert de pièce signée à la main (conservation désactivée),
+une signature vaut pour tous les critères de la session ; un critère à
+reprendre ne peut pas être signé à part. Une synthèse à beaucoup de critères
+peut déborder la page : la règle de repli de la question 111 s'applique.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
