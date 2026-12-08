@@ -8841,6 +8841,28 @@ sous la charte des Hôpitaux de Vendée (question 41). La page 1 sortant de la
 structure `thead`/`tfoot`, il faut vérifier à l'impression réelle que le
 pied, porteur du statut, y est toujours imprimé.
 
+## Une échelle de cinq tailles et un plancher à 14 px (08/12/2026, question 126, choix a)
+
+**Question.** 33 tailles de texte à l'écran ; 86 déclarations sur 171 sous
+14 px (jusqu'à 8 px). Lecture debout, à distance, sur iPad avec des gants.
+Les jetons du CSS (point 6 de la question 90) n'avaient pas été retenus le
+02/10.
+
+**Décidé.** Cinq jetons de taille dans `app/globals.css` : 14, 16 et 19 px,
+et deux tailles de titre (h2, h1). Plancher de 14 px pour tout texte à
+l'écran ; ne sont pas concernées les graduations des schémas SVG et
+l'impression (rapport, questions 111 et 114). La pastille d'état (question
+106), à 12 px en attendant, passe à 14 px.
+
+**Revient sur.** Le refus du point 6 de la question 90 (02/10) et le constat
+laissé « non corrigé » le 22/09 pour les 11 px.
+
+**Coût accepté.** Les écrans denses de l'administration et le volet
+s'allongent : la hauteur du volet sur iPad en paysage est à remesurer avec
+la question 116 (débord possible, alors il défile). Les étapes du parcours
+de bout en bout qui lisent des étiquettes par innerText sont à vérifier.
+Tous les écrans sont à revoir à l'œil.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

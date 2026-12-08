@@ -377,6 +377,34 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+127. **La page programme (/) pour l'agent : que garder ?** — posée le
+    08/12/2026, vingt-troisième question de l'audit des quatre chantiers,
+    chantier agent ; suit la question 109 (accueil en pastilles).
+
+    Pour le poste, / empile : un bandeau d'accueil, le choix Intégration ou
+    Maintien, la carte « Mon programme », 4 tuiles, la barre de badges, une
+    recherche avec 2 filtres, les blocs repliés, les documents, la section
+    rapport et « Ma progression ». La page fait 3,5 écrans sur poste. Le
+    choix Intégration ou Maintien change le programme affiché quand le
+    tutorat n'a pas fixé de parcours (question 103). Les liens /#modules,
+    /#rapport et /#progression servent au menu, à la visite, au chemin et au
+    corrigé.
+    - **a (recommandé)** : Puisque l'accueil passe en pastilles (question
+      109) : pour le poste, / devient « Mes résultats » (rapport à
+      télécharger ou à émettre avec la mention « document qualité », Ma
+      progression, documents du profil). Le choix Intégration ou Maintien
+      reste tant que le tutorat n'a pas fixé de parcours. La mention
+      « parcours dégradé » reste visible pour un programme à la carte
+      (question 50). Les tuiles, la recherche et la carte « Mon programme »
+      sont retirées. Contre : la recherche par mot-clé disparaît pour le
+      poste ; tous les liens vers /#modules sont à réorienter ; le parcours
+      de bout en bout est à reprendre.
+    - **b** : Garder /, mais remplacer les blocs repliés par la même grille
+      de pastilles, et retirer les tuiles et la recherche. Contre : deux
+      pages montrent les mêmes pastilles.
+    - **c** : Ne rien changer. Contre : le poste garde une page de 3,5
+      écrans, surtout faite d'explications.
+
 126. **Une échelle de 5 tailles et un plancher à 14 px** — posée le
     08/12/2026, vingt-deuxième question de l'audit des quatre chantiers,
     chantier design.
@@ -400,6 +428,10 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Ne rien changer et documenter l'échelle actuelle. Contre : 33
       tailles restent à choisir au cas par cas, et la moitié du texte reste
       sous 14 px.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Cinq
+    jetons (14, 16, 19 px, h2, h1) ; plancher de 14 px à l'écran, hors
+    graduations SVG et impression.
 
 125. **Rapport imprimé : en-tête et pied répétés sur chaque page** — posée
     le 08/12/2026, vingt et unième question de l'audit des quatre chantiers,
