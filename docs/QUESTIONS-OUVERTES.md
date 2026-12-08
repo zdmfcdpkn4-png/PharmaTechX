@@ -377,6 +377,36 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+109. **Accueil de l'agent : ses modules en pastilles** — posée le
+    08/12/2026, cinquième question de l'audit des quatre chantiers, chantier
+    agent ; dépend de la question 106.
+
+    /accueil montre les 6 étapes de l'habilitation. Une seule action,
+    « Commencer : <module> », ouvre la page du module
+    (components/CheminAgent.tsx:95-111). Les modules sont sur une autre page
+    (/), rangés dans des blocs repliés (components/TableauDeBord.tsx:263-300).
+    La barre de badges existe déjà, mais en 40 px et sur /
+    (components/BarreBadges.tsx:79). Cette proposition revient sur la
+    question 91 (choix a, « le chemin ») pour le seul profil poste, et se
+    rapproche du choix b, écarté (« les tuiles »).
+    - **a (recommandé)** : L'accueil du poste devient une grille de
+      pastilles, une par module ouvert : vignette de 72 px, titre court,
+      pastille d'état (question 106), dans l'ordre du parcours. Le nom lu
+      porte le titre et l'état. Les modules sans question restent grisés et
+      sans lien. Le chemin se réduit à une ligne « Étapes 1 et 2 sur 6 »,
+      avec un lien vers le dispositif. Contre : revient sur la question 91
+      (choix a) pour le poste ; les étapes 3 à 6 ne se voient plus d'un coup
+      d'œil ; test/accueil.test.ts et e2e/parcours.e2e.js:2899-2906 sont à
+      réécrire.
+    - **b** : Garder le chemin, et mettre la grille de pastilles dans
+      l'étape 1 à la place de la jauge et du bouton « Commencer ». Contre :
+      la page s'allonge, et les modules restent sous l'en-tête et le texte
+      des étapes.
+    - **c** : Ne pas toucher à l'accueil : seulement agrandir la barre de
+      badges du programme et la placer en tête de /. Contre : l'agent reste
+      à deux écrans de ses modules, et la page / garde toutes ses
+      explications.
+
 108. **Notices : une ligne visible, le reste replié** — posée le 08/12/2026,
     quatrième question de l'audit des quatre chantiers, chantier design ;
     les questions sur l'écran de réglage de l'évaluation, sur « ne vaut pas
@@ -409,6 +439,13 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Pas de règle commune : chaque chantier réduit son texte à sa
       manière. Contre : Trois façons de cacher l'aide, sans cohérence d'un
       rôle à l'autre.
+
+    Tranchée le même jour (choix a, réponse « 108 à », lue comme « a »). Une
+    ligne d'aide visible au plus par bloc, le reste dans un composant « Aide »
+    commun replié (cible de 44 px). Restent toujours visibles : le bandeau du
+    mode test, l'information RGPD de la connexion, l'explication du verdict,
+    les mentions « document qualité » et la phrase d'habilitation là où la
+    question 91 l'a laissée, pied de page compris.
 
 107. **Le mot de l'état réussi : « Acquis » ou « Validé »** — posée le
     08/12/2026, troisième question de l'audit des quatre chantiers, chantier

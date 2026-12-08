@@ -8382,6 +8382,28 @@ déjà le statut d'une question de la banque.
 
 **Réalisation.** En cours au 08/12/2026.
 
+## Notices : une ligne visible, le reste replié (08/12/2026, question 108, choix a)
+
+**Question.** Environ 330 légendes grises et 149 encarts ; aucun composant
+d'aide repliable commun. Les chantiers agent et administration doivent
+réduire le texte : sans règle commune, chacun le cacherait à sa façon.
+
+**Décidé.** Une ligne d'aide visible au plus par bloc. Le reste passe dans un
+composant « Aide » unique, replié par défaut, dont la cible fait au moins
+44 px. Restent toujours visibles, jamais repliés : le bandeau « Mode test :
+rien n'est enregistré », l'information RGPD de la connexion, l'explication du
+verdict (`lib/decision.ts`), toute mention « document qualité », et la phrase
+« valider un module à l'écran ne vaut pas habilitation » là où la question 91
+l'a laissée, pied de page compris. La question 91 et la passation de design
+sont maintenues.
+
+**Coût accepté.** Une aide repliée est moins lue. Les étapes du parcours de
+bout en bout qui attendent un texte visible devront ouvrir le repli ou viser
+la ligne restée visible.
+
+**Réalisation.** Le composant et la règle d'abord ; leur application écran
+par écran suit les questions des chantiers agent et administration.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
