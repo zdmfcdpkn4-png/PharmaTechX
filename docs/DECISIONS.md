@@ -8807,6 +8807,23 @@ disparaissent.
 ailleurs : Repères et visite guidée, à reprendre à la réalisation. Les
 étapes du parcours de bout en bout qui lisent ces notices sont à adapter.
 
+## Empreinte : complète une fois en page 1, 12 caractères ailleurs (08/12/2026, question 124, choix a)
+
+**Question.** Le rapport imprime 16 caractères de l'empreinte dans le pied
+et 12 dans chaque visa ; elle n'est entière que sur l'écran
+d'administration et dans le JSON du paquet (questions 32 et 33).
+
+**Décidé.** L'empreinte complète (64 caractères hexadécimaux, chasse fixe,
+8 pt) est imprimée une fois en page 1, sous les visas. Le pied de page et les
+visas en portent les 12 premiers caractères, la même longueur partout. La
+vérification reste celle de la question 48 : retrouver le rapport par son
+numéro et comparer son empreinte au JSON du paquet, sans recopie à la main.
+
+**Coût accepté.** Une ligne de plus sur une page 1 serrée (question 111). Le
+jeu d'essai de `test/rapport.test.ts`, qui utilise une empreinte de 16
+caractères, est à adapter. 12 caractères hexadécimaux font 48 bits : assez
+pour repérer une pièce, la preuve d'intégrité étant le recalcul complet.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

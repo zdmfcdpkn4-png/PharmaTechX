@@ -377,6 +377,31 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+125. **Rapport imprimé : en-tête et pied répétés sur chaque page** — posée
+    le 08/12/2026, vingt et unième question de l'audit des quatre chantiers,
+    chantier rapports ; suit la question 124.
+
+    L'en-tête (28 mots) et le pied (51 mots) se répètent sur chaque page par
+    les balises thead et tfoot (lib/rapport.ts:517-533) : environ 790 mots
+    sur 10 pages. La référence ne peut pas passer à la ligne. Sans les
+    polices Aptos ni Inter, le bloc de titre se coupe sur une dizaine de
+    lignes ; la mesure du 19/09/2026 en donnait quatre [à vérifier sur les
+    postes]. Les tailles des logos sont fixées par la question 41.
+    - **a (recommandé)** : En-tête complet en page 1 seulement. En annexe,
+      une ligne : logos réduits en hauteur, « Annexe — RAP-… », date. Le pied
+      est ramené au statut court et au numéro ; la mention de statut
+      (Document qualité, Phase d'essai ou Mode test) reste sur chaque page
+      (question 7). La référence de l'en-tête peut passer à la ligne.
+      Contre : les logos de l'annexe sont plus petits qu'en page 1, variante
+      à vérifier sous la charte (question 41) ; la page 1 sort de la
+      structure thead et tfoot : il faut vérifier que le pied, porteur du
+      statut, y est toujours imprimé.
+    - **b** : Le même en-tête sur toutes les pages, mais sur 2 lignes au plus
+      (titre raccourci, référence sous le titre) ; pied raccourci. Contre :
+      il reste environ 40 mots répétés par page.
+    - **c** : Inchangé. Contre : un en-tête de plusieurs lignes et un pied de
+      4 lignes sur chaque page.
+
 124. **Empreinte : quelle longueur imprimer ?** — posée le 08/12/2026,
     vingtième question de l'audit des quatre chantiers, chantier rapports.
 
@@ -397,6 +422,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       même si 64 bits suffisent contre une falsification.
     - **c** : Empreinte complète en annexe seulement. Contre : la page 1 ne
       se suffit plus pour un contrôle.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »).
+    Empreinte complète une fois en page 1 sous les visas ; 12 caractères
+    dans le pied et dans les visas.
 
 123. **Écrans de l'administration : notices repliées, purges derrière un
     bouton** — posée le 08/12/2026, dix-neuvième question de l'audit des
