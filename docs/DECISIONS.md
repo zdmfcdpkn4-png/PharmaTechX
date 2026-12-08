@@ -8723,6 +8723,41 @@ ne fait rien de trompeur.
 **Coût accepté.** À contrôler au lecteur d'écran et sur iPad réel, où le
 comportement de « suivant » reste [à vérifier].
 
+## Pas d'agent non rattaché (08/12/2026, question 121, réponse libre)
+
+**Question.** Posée : où le geste de rattachement (identifiant d'agent et
+code personnel) reste-t-il visible quand l'accueil passe en pastilles et que
+les textes sont repliés ? Sans rattachement, évaluations, lectures et
+reprises ne sont pas conservées (`lib/progression.ts`).
+
+**Réponse.** « Pas de possibilité d'agent non rattaché. » Aucune des trois
+options proposées : le rattachement n'est plus un encart à placer, c'est une
+condition d'entrée.
+
+**Décidé.** Quand la conservation est active (`CONSERVATION_RAPPORTS=
+pseudonyme`), un apprenant (profil poste) ne peut ouvrir ni un module, ni un
+quiz, ni une lecture sans être rattaché : la session de poste le mène d'abord
+à l'écran de rattachement, et le serveur refuse une évaluation, une lecture
+ou un entraînement sans rattachement. Un code de poste relié à un
+identifiant (question 99) rattache d'office, comme aujourd'hui. L'encart
+d'identité du réglage (« Ce n'est pas moi : me détacher ») reste : se
+détacher ramène à l'écran de rattachement.
+
+**Hors du champ, par lecture de la réponse (à corriger si besoin).** En mode
+de conservation « aucune », il n'existe pas d'identifiant d'agent : rien ne
+change. Le mode test du tutorat et de l'administration (« rien n'est
+enregistré ») n'est pas concerné.
+
+**Effets sur les décisions du jour.** Question 118 : le cas de l'agent non
+rattaché disparaît pour les nouveaux tests ; les rapports émis avant, sans
+rattachement, restent à signaler dans la grille. Question 109 : l'accueil du
+poste ne porte plus d'encart de rattachement. Questions 140 et 141 : un
+entraînement permis est toujours enregistré sous l'identifiant.
+
+**Coût accepté.** Un agent qui a oublié son code personnel ne peut plus rien
+faire avant qu'un tuteur le réinitialise. Le parcours de bout en bout, qui
+passe aujourd'hui des évaluations sans rattachement, est à reprendre.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

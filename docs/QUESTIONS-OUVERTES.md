@@ -377,6 +377,30 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+122. **« Ne vaut pas habilitation » à l'écran : où la garder ?** — posée le
+    08/12/2026, dix-huitième question de l'audit des quatre chantiers,
+    chantier agent ; suit la question 108.
+
+    La phrase figure dans l'en-tête de l'accueil (app/accueil/page.tsx:
+    65-66), l'encart du module (app/module/[id]/page.tsx:231), l'en-tête de
+    l'évaluation (app/module/[id]/evaluation/page.tsx:119-120), l'encart du
+    corrigé (components/Evaluation.tsx:1508) et le haut du programme
+    (app/page.tsx:284). Le pied de chaque page dit « Un rapport ne vaut pas
+    habilitation » (app/layout.tsx:546). La barre de passation porte une
+    variante : « ce n'est pas un avancement d'habilitation »
+    (components/Evaluation.tsx:1678). C'est un texte réglementaire
+    (questions 7 et 47) ; la question 91 l'a maintenu sur le programme,
+    l'évaluation et les Repères ; la question 108 garde le pied de page.
+    - **a (recommandé)** : Retirer la variante de la barre de passation et
+      l'encart du module. Garder l'en-tête de l'évaluation, le corrigé,
+      l'accueil et le pied. Contre : l'accueil garde la phrase deux fois
+      (en-tête et pied) ; le parcours de bout en bout l'attend sur
+      l'accueil.
+    - **b** : Retirer aussi l'en-tête de l'évaluation. Contre : revient sur
+      la question 91, qui maintenait la phrase sur l'évaluation.
+    - **c** : Ne rien changer. Contre : la répétition use l'attention que la
+      phrase doit retenir.
+
 121. **Rattachement de la progression : où reste-t-il visible ?** — posée
     le 08/12/2026, dix-septième question de l'audit des quatre chantiers,
     chantier agent ; suit la question 109.
@@ -402,6 +426,11 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Laisser les questions sur l'accueil, le réglage et la visite
       en décider chacune. Contre : le geste peut disparaître d'un écran sans
       que personne l'ait voulu.
+
+    Tranchée le même jour, hors des options proposées (réponse « Pas de
+    possibilité d'agent non rattaché ») : le rattachement devient
+    obligatoire avant tout quiz ou lecture pour le profil poste, quand la
+    conservation est active. Les trois options sont sans objet.
 
 120. **Quiz accessibles : propositions de QIM groupées, touche « suivant »**
     — posée le 08/12/2026, seizième question de l'audit des quatre
