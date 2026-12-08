@@ -3295,6 +3295,14 @@ html[data-zone="1"] .ar-raccourci { display: none; }
    atteignait 1 553 px et faisait défiler toute la page de côté, sur poste
    1366 comme sur iPad. */
 table.tableau td { overflow-wrap: anywhere; }
+/* Personnel, « Identifiants d'agents » : neuf colonnes dans une carte. Les
+   en-têtes en capitales (IDENTIFIANT, PROGRESSION…), que la règle précédente
+   ne coupe pas, et le bouton « Rouvrir » fixent 722,88 px de largeur minimale,
+   pour 677 px de carte à 1 024 px et 645 px à 992 px : le tableau sortait de
+   46 à 78 px de sa carte et la page défilait de côté (1 px à 1 024, 33 px à
+   992 ; Chromium 158, 08/12/2026). La carte défile seule ; rien ne bouge quand
+   le tableau tient. */
+.carte:has(> table.tableau) { overflow-x: auto; }
 /* Programme à la carte : un fieldset prend par défaut la largeur minimale de
    son contenu et débordait de 6 à 24 px sur iPhone. */
 fieldset { min-width: 0; }
