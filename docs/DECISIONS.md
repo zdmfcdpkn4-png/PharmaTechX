@@ -8986,6 +8986,23 @@ rapide.ts`), l'étape Suivre, la visite guidée et le parcours de bout en bout
 sont à rediriger. La liste déplacée garde la phrase « Aucune échéance n'est
 prononcée ici » (questions 49 et 123).
 
+## Liste des rapports : pagination, filtres en base (08/12/2026, question 133, choix b)
+
+**Question.** La liste des rapports lit les 300 plus récents ; le verdict
+retenu et l'étape fine sont filtrés ensuite par la page, si bien qu'au-delà
+de 300 rapports ces filtres ne voient pas les plus anciens. Ni qui a visé ni
+quand n'apparaissent dans la liste.
+
+**Décidé.** La liste est paginée sur le modèle du Journal (question 90). Les
+filtres verdict retenu et étape passent dans la requête en base : ils
+portent sur tous les rapports, pas sur les 300 derniers. Pas de colonne
+« Visas » : la colonne Statut dit déjà quel visa manque ; qui a visé et
+quand restent sur la fiche du rapport et dans le registre CSV.
+
+**Coût accepté.** Pour savoir qui a visé et quand, il faut ouvrir le rapport
+ou le CSV. Le verdict retenu après arbitrage (`rapportRetenu`) doit être
+calculable en SQL : à vérifier à la réalisation.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

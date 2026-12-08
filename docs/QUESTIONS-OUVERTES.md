@@ -377,6 +377,33 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+134. **Avant le premier quiz : introduction de 15 s et visite guidée (tous
+    profils)** — posée le 08/12/2026, trentième question de l'audit des
+    quatre chantiers, chantier agent ; tient compte de la question 121.
+
+    L'introduction animée dure 15 s et se joue une fois par session de
+    navigateur ; un clic ne la ferme pas (question 82). Elle se joue avant
+    la connexion, selon le seul cookie fp_intro, sans rôle : une règle
+    « pour le poste seulement » est impossible, la décision vaut pour tous
+    les profils. La visite du poste compte 5 étapes et s'ouvre seule au
+    premier passage (content/tutoriel.ts:52-88). test/tutoriel.test.ts:37
+    exige plus d'étapes avec conservation que sans. La nouvelle visite ne
+    reparaît que si VERSION_TUTORIEL est incrémentée.
+    - **a (recommandé)** : L'introduction ne joue qu'une fois par appareil,
+      pour tous les profils (repère local au lieu du cookie de session). La
+      visite du poste passe à 2 cartes : « Touchez une pastille pour lancer
+      un quiz » et, avec conservation seulement, une carte sur
+      l'identifiant, désormais exigé avant tout quiz (question 121).
+      VERSION_TUTORIEL passe à 2. Contre : revient sur la décision du 27/09
+      (« ni une seule fois par poste ») et sur la question 82, pour tous les
+      profils.
+    - **b** : Garder l'introduction ; réduire la visite à 2 étapes
+      (pastilles, résultats). Contre : sur un poste partagé, chaque nouvelle
+      session de navigateur rejoue 15 s avant la connexion ; sans carte sur
+      l'identifiant, test/tutoriel.test.ts:37 casse.
+    - **c** : Ne rien changer. Contre : jusqu'à 15 s et 5 clics avant de
+      voir un module la première fois.
+
 133. **Liste des rapports : visas visibles, au-delà de 300** — posée le
     08/12/2026, vingt-neuvième question de l'audit des quatre chantiers,
     chantier administration ; s'appuie sur la question 105.
@@ -400,6 +427,9 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Inchangé : le registre CSV suffit. Contre : la vue complète
       reste hors de l'écran, et les filtres manquent les rapports au-delà de
       300.
+
+    Tranchée le même jour (choix b, réponse « B »). Pagination, avec les
+    filtres verdict et étape passés en base ; pas de colonne « Visas ».
 
 132. **Pilotage resserré** — posée le 08/12/2026, vingt-huitième question
     de l'audit des quatre chantiers, chantier administration ; s'appuie sur
