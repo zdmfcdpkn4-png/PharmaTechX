@@ -8449,6 +8449,22 @@ la ligne restée visible.
 **Réalisation.** Le composant et la règle d'abord ; leur application écran
 par écran suit les questions des chantiers agent et administration.
 
+**Fait (08/12/2026).** Le composant `components/Aide.tsx` : un `details`
+natif, replié par défaut, dont la ligne d'ouverture fait au moins 44 px
+(`.aide-repliee`, `app/globals.css`), à la souris comme au doigt, ouvrable au
+clavier et sans script. La règle est écrite avec lui et dans
+`content/aide.ts` : une ligne d'aide visible au plus par bloc, le reste dans
+l'aide repliée ; les cinq mentions qui ne se replient jamais y sont listées
+(bandeau « Mode test : rien n'est enregistré », information RGPD de la
+connexion, explication du verdict, « document qualité », « ne vaut pas
+habilitation », pied de page compris). Aucun écran n'est encore modifié :
+l'application aux écrans suit les chantiers agent et administration.
+
+**Vérifié.** `test/aide.test.ts` (4 tests) : chaque mention est reconnue, et
+aucun `<Aide>` des pages et composants n'en contient une ; le composant est
+replié par défaut et sa cible fait `var(--cible)`. `npm run verifier` : 548
+tests verts.
+
 ## Accueil de l'agent : ses modules en pastilles (08/12/2026, question 109, choix a)
 
 **Question.** L'accueil du poste montre les six étapes de l'habilitation et
