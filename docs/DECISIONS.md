@@ -8404,6 +8404,28 @@ la ligne restée visible.
 **Réalisation.** Le composant et la règle d'abord ; leur application écran
 par écran suit les questions des chantiers agent et administration.
 
+## Accueil de l'agent : ses modules en pastilles (08/12/2026, question 109, choix a)
+
+**Question.** L'accueil du poste montre les six étapes de l'habilitation et
+une seule action, « Commencer : <module> » ; les modules sont sur une autre
+page (/), dans des blocs repliés. L'agent est à deux écrans de ses quiz.
+
+**Décidé.** Pour le seul profil poste, l'accueil devient une grille de
+pastilles, une par module ouvert, dans l'ordre du parcours (question 103) :
+vignette de 72 px, titre court, pastille d'état (question 106). Le nom
+accessible porte le titre et l'état. Les modules sans question restent grisés
+et sans lien. Le chemin se réduit à une ligne « Étapes 1 et 2 sur 6 », avec
+un lien vers le dispositif. Le tutorat et l'administration ne changent pas.
+
+**Revient sur.** La question 91 (choix a, « le chemin »), pour le poste
+seulement ; on se rapproche du choix b alors écarté (« les tuiles »).
+
+**Coût accepté.** Les étapes 3 à 6 ne se voient plus d'un coup d'œil.
+`test/accueil.test.ts` et les étapes de bout en bout sur les six étapes de
+l'accueil sont à réécrire.
+
+**Réalisation.** Après celle de la question 106, dont elle dépend.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

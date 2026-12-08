@@ -377,6 +377,41 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+110. **Un écran « Tests » qui réunit tous les tests** — posée le
+    08/12/2026, sixième question de l'audit des quatre chantiers, chantier
+    administration ; s'appuie sur la question 105 (administration seule).
+
+    Aucun écran ne liste tous les tests. Rapports lit les 300 plus récents
+    (lib/rapports.ts:196-218). La fiche de l'agent montre ses traces, un
+    agent à la fois, sans filtre (app/admin/personnel/[id]/page.tsx:236-264),
+    et garde les 300 plus anciennes : au-delà, ce sont les plus récentes qui
+    manquent, sans signal (lib/progression.ts:191-196). La constante ESSAIS
+    (lib/statistiques-db.ts:18-38) réunit évaluations conservées et rapports
+    émis sans double compte, mais écarte entraînements et annulés et donne
+    le verdict brut des évaluations non émises : elle est à compléter. La
+    question 78 garde le suivi individuel sur Personnel. Un agent non
+    rattaché n'apparaît que par ses rapports émis. En mode « aucune »,
+    l'écran disparaît.
+    - **a (recommandé)** : Un onglet « Tests » dans Équipe › Personnel,
+      réservé à l'administration (refus côté serveur pour le tutorat). Une
+      ligne par test : date, AG-NNN, module, nature, score, verdict (« brut »
+      tant que le test n'est pas émis, « retenu » après arbitrage), étape.
+      Filtres : agent, module, période, verdict, étape ; les entraînements
+      seulement sous le filtre Nature. Chaque ligne ouvre le rapport ou la
+      fiche de l'agent. Contre : un écran nouveau (gros chantier) ; l'usage
+      de la liste de tous les agents est à confirmer avec le DPO (finalité 4,
+      docs/RGPD.md:58), qui range aussi les entraînements parmi les données
+      « jamais traitées », contradiction à corriger avec lui ; un « acquis »
+      brut à côté d'un « acquis » visé peut se lire comme une habilitation.
+    - **b** : Étendre la page Rapports : y ajouter les évaluations non
+      émises et les entraînements, marqués « non émis ». Contre : la page
+      des visas mélange pièces scellées et simples traces, s'alourdit et
+      atteint plus vite le plafond de 300.
+    - **c** : Ne rien créer : sur la fiche de l'agent, ajouter des filtres
+      (nature, module, période), un lien vers le rapport émis, et garder les
+      300 traces les plus récentes au lieu des plus anciennes. Contre : la
+      vue reste agent par agent, sans vue d'ensemble par module ou par date.
+
 109. **Accueil de l'agent : ses modules en pastilles** — posée le
     08/12/2026, cinquième question de l'audit des quatre chantiers, chantier
     agent ; dépend de la question 106.
@@ -406,6 +441,12 @@ telle. Ordre : ce qui change le déploiement en premier.
       badges du programme et la placer en tête de /. Contre : l'agent reste
       à deux écrans de ses modules, et la page / garde toutes ses
       explications.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »).
+    L'accueil du poste devient une grille de pastilles, une par module
+    ouvert, dans l'ordre du parcours ; le chemin se réduit à une ligne
+    « Étapes 1 et 2 sur 6 » avec un lien vers le dispositif. Revient sur la
+    question 91 (choix a) pour le seul profil poste.
 
 108. **Notices : une ligne visible, le reste replié** — posée le 08/12/2026,
     quatrième question de l'audit des quatre chantiers, chantier design ;
