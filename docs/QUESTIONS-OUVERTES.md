@@ -377,6 +377,31 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+105. **Périmètre des chantiers de l'administration : administration seule,
+    ou aussi tutorat ?** — posée le 08/12/2026, première des 35 questions de
+    l'audit des quatre chantiers (`docs/AUDIT-QUATRE-CHANTIERS.md`), demandé
+    le même jour : « simplifier la vue » des administrateurs, « une vue
+    complète sur les tests réalisés », vue de l'agent en pastilles, rapport
+    en synthèse d'une page et annexe, design et ergonomie, « tout valider
+    question pour question ».
+
+    L'accueil « Le circuit », le menu Administration, le Pilotage,
+    Personnel, Rapports et la file « À faire » sont communs à
+    l'administration et au tutorat (app/layout.tsx:221, variable «
+    gestionnaire » ; content/acces-rapide.ts:69-85, deux files identiques ;
+    test/accueil.test.ts:43-48, deux profils testés). Les questions
+    suivantes tranchent tantôt « administration seulement » (accueil, menu),
+    tantôt rien (tests réalisés, grille, Pilotage, liste des rapports).
+    Cette décision doit venir avant elles.
+    - **a (recommandé)** : Une variante propre à l'administration, avec un
+    refus côté serveur pour le tutorat partout où des données nouvelles
+    apparaissent. Le tutorat garde ses écrans actuels. Contre : Deux
+    variantes à maintenir et à tester de bout en bout.
+    - **b** : Le même écran pour les deux profils. Contre : Le tutorat
+    hérite d'une vue de tous les tests qui n'a pas été demandée pour lui.
+    - **c** : Décider au cas par cas, question par question. Contre : Risque
+    d'incohérences d'un écran à l'autre.
+
 104. **Un code de tutorat peut-il être relié à un identifiant d'agent ?** —
     posée le 06/10/2026, après la question « Comment relier le tuteur à un
     agent : actuellement PREPARATEUR-1 non relié, PREPARATEUR-0 bien relié »,
