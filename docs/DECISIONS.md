@@ -8453,6 +8453,34 @@ données « jamais traitées ».
 « acquis » brut voisine un « acquis » visé : le libellé « brut » et la
 phrase d'habilitation restent visibles (question 108).
 
+## Rapport imprimé : une page 1 de synthèse, le détail en annexe (08/12/2026, question 111, choix a)
+
+**Question.** La décision, l'identification, le tableau par question et les
+visas s'étalent sur trois pages ; les visas sont seuls en page 3 (7 à 10
+pages pour 10 questions, mesuré sur données fictives).
+
+**Décidé.** Page 1 : en-tête ; cadre de la décision (verdict, score, seuil,
+bande ; verdict brut et motif seulement en cas d'arbitrage ; une ligne pour
+les exclusions et retraits) ; identification sur deux lignes ; une rangée de
+pastilles numérotées, une par question, chacune avec un mot court et un
+symbole (« ✓ juste », « ½ partiel », « ✗ faux », « élim. », « exclue »
+barrée) et une légende ; les trois visas avec signature ; l'empreinte. Les
+lignes scellées des fiches remises, du niveau cible et du jugement des caches
+(questions 59, 62-63, 52) passent en tête d'annexe. Saut de page forcé, puis
+l'annexe : tableau de synthèse, détail, barème, sources. Le mot porte le
+sens, le symbole et la couleur le doublent (règle du 05/10/2026). Aucun
+contenu exigé par les questions 2, 4, 7, 19, 25 et 26 ne disparaît : il est
+déplacé.
+
+**Revient sur.** En partie, la décision du 05/10/2026 qui gardait le rapport
+entièrement en texte.
+
+**Coût accepté.** Les tests qui figent les phrases du rapport sont à
+réécrire. La page 1 peut déborder (motif d'arbitrage jusqu'à 1 000
+caractères, bandeau d'essai, nom porté hors sceau) : une règle de repli est
+à définir à la réalisation. L'empreinte, portée par la forme canonique, ne
+change pas avec la mise en page.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

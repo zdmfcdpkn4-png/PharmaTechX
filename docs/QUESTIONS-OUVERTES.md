@@ -377,6 +377,28 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+140. **Entraînement : supprimé sauf permission du tuteur, réglée où ?** —
+    posée le 08/12/2026, à la suite de la demande « Supprime les
+    entraînements sauf si permis pour les modules par le tuteur ».
+
+    Aujourd'hui, tout agent peut s'entraîner sur tout module ouvert ; rien
+    ne permet de réserver l'entraînement. Le tutorat dispose déjà, sur la
+    fiche de l'agent, d'un parcours où il coche, range et ferme les modules
+    un par un (content/parcours-agent.ts). Une seconde question suivra : le
+    sort des traces d'entraînement déjà enregistrées.
+    - **a (recommandé)** : Dans le parcours de chaque agent : l'entraînement
+      disparaît par défaut ; le tuteur ou l'administration coche
+      « entraînement permis » module par module, à côté du « fermé »
+      existant. Un agent sans parcours (dont l'agent non identifié) n'a
+      jamais l'entraînement. Contre : réglage agent par agent ; une colonne
+      de plus en base, qui exige « fais-le dans la base ».
+    - **b** : Un réglage par module pour tout l'établissement. Contre : un
+      tuteur décide pour les agents des autres ; un réglage nouveau en base.
+    - **c** : Ne rien changer pour l'agent ; seul l'écran « Tests »
+      (question 110) cache les entraînements hors modules permis. Contre :
+      l'agent garde l'entraînement partout ; seule la vue de
+      l'administration est simplifiée.
+
 111. **Rapport imprimé : contenu de la page 1 (synthèse)** — posée le
     08/12/2026, septième question de l'audit des quatre chantiers, chantier
     rapports.
@@ -416,6 +438,11 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Garder le tableau « Synthèse par question » en page 1 et
       resserrer le reste. Contre : la page déborde au-delà d'environ 10 à 12
       questions, donc toujours pour un tirage Complet.
+
+    Tranchée le même jour (choix a, réponse « 111 a »). Page 1 de synthèse :
+    décision, identification, rangée de pastilles par question (mot et
+    symbole), trois visas, empreinte ; saut de page forcé, puis l'annexe.
+    Une règle de repli est à prévoir si la page 1 déborde.
 
 110. **Un écran « Tests » qui réunit tous les tests** — posée le
     08/12/2026, sixième question de l'audit des quatre chantiers, chantier
