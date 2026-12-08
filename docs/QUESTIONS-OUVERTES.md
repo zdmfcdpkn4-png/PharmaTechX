@@ -377,6 +377,32 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+121. **Rattachement de la progression : où reste-t-il visible ?** — posée
+    le 08/12/2026, dix-septième question de l'audit des quatre chantiers,
+    chantier agent ; suit la question 109.
+
+    Sans rattachement (identifiant d'agent et code personnel), les
+    évaluations, les lectures et les reprises ne sont pas conservées, et
+    l'émission du rapport passe par un autre chemin (lib/progression.ts:
+    15-27). Ce geste passe par trois endroits : l'encart RattachementRelie
+    de l'accueil, l'encart d'identité du réglage (« Ce n'est pas moi : me
+    détacher ») et une étape de la visite. Aucune décision ne dit où il
+    reste visible quand l'accueil passe en pastilles (question 109) et que
+    les textes sont repliés (question 108). Le contenu exact de
+    RattachementRelie n'a pas été relu [à vérifier].
+    - **a (recommandé)** : Garder visibles, hors de tout repli : l'encart de
+      rattachement sur l'accueil, au-dessus des pastilles, tant que l'agent
+      n'est pas rattaché ; l'encart d'identité sur le réglage ; une carte de
+      rattachement dans la visite quand la conservation est active. Contre :
+      un bloc de texte reste au-dessus des pastilles pour un agent non
+      rattaché.
+    - **b** : Ne garder le rattachement que dans la visite et dans « Ma
+      progression ». Contre : un agent qui saute la visite peut passer ses
+      évaluations sans rattachement, et elles ne seront pas conservées.
+    - **c** : Laisser les questions sur l'accueil, le réglage et la visite
+      en décider chacune. Contre : le geste peut disparaître d'un écran sans
+      que personne l'ait voulu.
+
 120. **Quiz accessibles : propositions de QIM groupées, touche « suivant »**
     — posée le 08/12/2026, seizième question de l'audit des quatre
     chantiers, chantier design.
@@ -398,6 +424,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       « suivant » reste trompeuse sur le schéma à écrire.
     - **c** : Ne rien faire. Contre : un lecteur d'écran continue d'annoncer
       « Vrai » sans dire à quelle proposition il se rapporte.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Chaque
+    proposition de QIM groupée et nommée ; la touche « suivant » mène au
+    champ suivant du schéma.
 
 119. **Rapport imprimé : textes explicatifs et mentions répétées** —
     posée le 08/12/2026, quinzième question de l'audit des quatre chantiers,

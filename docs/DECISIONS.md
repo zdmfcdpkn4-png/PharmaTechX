@@ -8707,6 +8707,22 @@ la forme canonique et ne change pas.
 
 **Coût accepté.** Trois tests de `test/rapport.test.ts` à adapter.
 
+## Quiz accessibles : propositions de QIM groupées, touche « suivant » (08/12/2026, question 120, choix a)
+
+**Question.** Les boutons Vrai / Faux / Je ne sais pas d'une QIM ne sont pas
+groupés avec leur proposition : un lecteur d'écran annonce « Vrai » cinq
+fois sans dire pour laquelle (audit Z4). La touche « suivant » du clavier
+virtuel, déclarée sur le schéma à écrire, ne mène pas au champ suivant
+(audit Z3). L'audit du 24/09 les avait laissés sans décision.
+
+**Décidé.** Chaque proposition de QIM forme un groupe (`role="radiogroup"`)
+nommé par son texte, comme le schéma le fait déjà. Sur le schéma à écrire,
+la touche « suivant » fait passer au champ suivant ; sur le dernier, elle
+ne fait rien de trompeur.
+
+**Coût accepté.** À contrôler au lecteur d'écran et sur iPad réel, où le
+comportement de « suivant » reste [à vérifier].
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un
