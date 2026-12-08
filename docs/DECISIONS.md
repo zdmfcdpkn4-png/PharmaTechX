@@ -8605,6 +8605,30 @@ se lit moins bien sur une photocopie classée en GED : à vérifier sur une
 impression réelle à la réalisation. La page 1 (question 111) garde sa taille
 de texte.
 
+## Écran « Régler l'évaluation » : un bouton et trois pastilles (08/12/2026, question 115, choix a)
+
+**Question.** Une dizaine de blocs de texte, trois options de tirage et deux
+de mode, toutes décrites, entre l'agent et sa première question.
+
+**Décidé.** Trois pastilles : nombre de questions, seuil en %, nombre
+d'éliminatoires. Une phrase de règles : « Une erreur à une éliminatoire =
+non acquis ; sous N questions, non concluant ». Un grand bouton
+« M'évaluer » (tirage Habilitation, mode évaluation). Un second bouton
+« M'entraîner » (Découverte, entraînement) n'apparaît que si le tutorat a
+permis l'entraînement sur ce module (question 140). Le reste (Complet, bande
+de garde, réservées, répartition) va dans le repli « Détails » commun
+(question 108). Restent visibles : l'encart d'évaluation interrompue
+(Reprendre / Abandonner), l'encart d'identité (« Ce n'est pas moi : me
+détacher ») et le schéma à découvrir jugé par le tuteur (question 52). Si la
+banque est insuffisante, « M'évaluer » est grisé avec sa raison en une ligne.
+Le seuil et la règle éliminatoire restent annoncés en clair avant de
+commencer (docs/PASSATION-DESIGN.md:237).
+
+**Coût accepté.** La bande de garde passe dans le repli : la phrase de la
+visite guidée qui la promet (`content/tutoriel.ts:76`) est à corriger.
+L'entraînement ne se fait plus que sur le tirage Découverte. Le parcours de
+bout en bout, qui clique environ 25 fois sur « Commencer », est à adapter.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

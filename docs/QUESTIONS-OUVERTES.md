@@ -377,6 +377,31 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+116. **Cibles tactiles : 44 px dès que le pointeur est un doigt** — posée le
+    08/12/2026, douzième question de l'audit des quatre chantiers, chantier
+    design.
+
+    La règle pointer: coarse (app/globals.css:3272-3279) couvre le volet,
+    mais pas les items du tiroir : ils restent à 32 px au-dessus de 62rem,
+    iPad en paysage compris. Sont aussi sous 44 px : les croix de fermeture
+    du tiroir et de la visite (32 px), les puces de filtre (36 px) et
+    l'interrupteur de vue du volet (32 px). Le balayage du 26/09 mesurait au
+    seuil AA de 24 px. Deux points de rupture se chevauchent à 992 px (62rem
+    et 61,9375rem) : on les aligne au passage.
+    - **a (recommandé)** : Une seule règle pointer: coarse donne la cible de
+      44 px en hauteur minimale à toute commande hors du texte courant :
+      liens de navigation, boutons, summary, puces, croix de fermeture. Les
+      liens dans une phrase sont exclus, comme le prévoit WCAG 2.5.8. Le
+      32 px resserré reste à la souris. Les points de rupture sont alignés.
+      Contre : le tiroir peut de nouveau déborder d'un iPad en paysage
+      (692 px pour 679 mesurés le 22/09) ; « Revoir la présentation » a déjà
+      été masqué pour cette raison, et d'autres entrées pourraient suivre.
+    - **b** : Corriger seulement les cinq cas relevés. Contre : aucun
+      garde-fou ; le prochain composant reprendra le défaut.
+    - **c** : Ne rien faire : le seuil AA de 24 px est atteint. Contre :
+      contredit le jeton --cible (« 44 en tactile ») et l'usage avec des
+      gants.
+
 115. **Écran « Régler l'évaluation » : un bouton et trois pastilles** —
     posée le 08/12/2026, onzième question de l'audit des quatre chantiers,
     chantier agent ; applique la question 108 et tient compte de la
@@ -412,6 +437,11 @@ telle. Ordre : ce qui change le déploiement en premier.
       se cache derrière un repli.
     - **c** : Ne rien changer. Contre : une dizaine de blocs reste entre
       l'agent et sa première question.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Trois
+    pastilles, une phrase de règles, « M'évaluer » ; « M'entraîner »
+    seulement si le tutorat l'a permis sur le module ; le reste dans
+    « Détails ».
 
 114. **Rapport imprimé : volume de l'annexe** — posée le 08/12/2026,
     dixième question de l'audit des quatre chantiers, chantier rapports.
