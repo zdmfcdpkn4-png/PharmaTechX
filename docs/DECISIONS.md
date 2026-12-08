@@ -8824,6 +8824,23 @@ jeu d'essai de `test/rapport.test.ts`, qui utilise une empreinte de 16
 caractères, est à adapter. 12 caractères hexadécimaux font 48 bits : assez
 pour repérer une pièce, la preuve d'intégrité étant le recalcul complet.
 
+## Rapport imprimé : en-tête complet en page 1, une ligne en annexe (08/12/2026, question 125, choix a)
+
+**Question.** L'en-tête (28 mots) et le pied (51 mots) se répètent sur
+chaque page par `thead` et `tfoot` : environ 790 mots sur 10 pages.
+
+**Décidé.** En-tête complet (logos aux tailles de la question 41, titre,
+référence) en page 1 seulement ; la référence peut y passer à la ligne. En
+annexe, une ligne : logos réduits en hauteur, « Annexe — RAP-… », date. Le
+pied de chaque page est ramené au statut court et au numéro ; la mention de
+statut (Document qualité, Phase d'essai ou Mode test) reste sur chaque page
+(question 7). L'empreinte de 12 caractères suit la question 124.
+
+**Coût accepté.** Les logos réduits de l'annexe sont une variante à vérifier
+sous la charte des Hôpitaux de Vendée (question 41). La page 1 sortant de la
+structure `thead`/`tfoot`, il faut vérifier à l'impression réelle que le
+pied, porteur du statut, y est toujours imprimé.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

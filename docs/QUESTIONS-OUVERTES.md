@@ -377,6 +377,30 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+126. **Une échelle de 5 tailles et un plancher à 14 px** — posée le
+    08/12/2026, vingt-deuxième question de l'audit des quatre chantiers,
+    chantier design.
+
+    On compte 33 tailles de texte à l'écran ; 86 déclarations sur 171 sont
+    sous 14 px (13 px ×41, 11 px ×18, 12 px ×17, plus du 10, du 9 et du
+    8 px). Le 22/09, les 11 px ont été laissés tels quels, faute de règle.
+    Les jetons du CSS formaient le point 6 de la question 90, non retenu le
+    02/10. La lecture se fait debout, à distance, sur un iPad manipulé avec
+    des gants. Le volet replié mesure 544 px ; avec des lignes de 44 px
+    (question 116), il atteint 692 px pour 679 disponibles sur iPad en
+    paysage. La pastille d'état (question 106) est à 12 px en attendant
+    cette question.
+    - **a (recommandé)** : Cinq jetons de taille : 14, 16, 19 px, h2, h1.
+      Plancher de 14 px à l'écran, hors graduations SVG et impression.
+      Contre : les écrans denses de l'administration et le volet
+      s'allongent (hauteur à remesurer) ; le parcours de bout en bout lit
+      certaines étiquettes avec innerText et peut casser [à vérifier].
+    - **b** : Six jetons, avec un plancher de 12 px. Contre : reste sous le
+      confort visé pour une lecture debout, à distance ou avec des gants.
+    - **c** : Ne rien changer et documenter l'échelle actuelle. Contre : 33
+      tailles restent à choisir au cas par cas, et la moitié du texte reste
+      sous 14 px.
+
 125. **Rapport imprimé : en-tête et pied répétés sur chaque page** — posée
     le 08/12/2026, vingt et unième question de l'audit des quatre chantiers,
     chantier rapports ; suit la question 124.
@@ -401,6 +425,10 @@ telle. Ordre : ce qui change le déploiement en premier.
       il reste environ 40 mots répétés par page.
     - **c** : Inchangé. Contre : un en-tête de plusieurs lignes et un pied de
       4 lignes sur chaque page.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »).
+    En-tête complet en page 1 seulement, une ligne en annexe ; pied réduit
+    au statut et au numéro, le statut restant sur chaque page.
 
 124. **Empreinte : quelle longueur imprimer ?** — posée le 08/12/2026,
     vingtième question de l'audit des quatre chantiers, chantier rapports.
