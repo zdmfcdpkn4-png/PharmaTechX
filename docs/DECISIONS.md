@@ -8758,6 +8758,27 @@ entraînement permis est toujours enregistré sous l'identifiant.
 faire avant qu'un tuteur le réinitialise. Le parcours de bout en bout, qui
 passe aujourd'hui des évaluations sans rattachement, est à reprendre.
 
+## « Ne vaut pas habilitation » à l'écran : corrigé, accueil et pied de page (08/12/2026, question 122, choix b)
+
+**Question.** La phrase figure à sept endroits côté agent : en-tête de
+l'accueil, encart du module, en-tête de l'évaluation, corrigé, haut du
+programme, pied de chaque page, et une variante dans la barre de passation
+(« ce n'est pas un avancement d'habilitation »).
+
+**Décidé.** Retirés : la variante de la barre de passation, l'encart du
+module et l'en-tête de l'évaluation. Gardés : le corrigé, l'en-tête de
+l'accueil et le pied de chaque page (question 108). Le haut du programme et
+les Repères ne sont pas touchés par cette question. Le texte réglementaire
+(questions 7 et 47) reste donc lu à l'arrivée, au résultat et sur chaque
+page.
+
+**Revient sur.** La question 91, qui maintenait la phrase sur l'écran
+d'évaluation : l'agent ne la lit plus juste avant de commencer, mais au
+corrigé et en pied de page.
+
+**Coût accepté.** Les étapes du parcours de bout en bout qui attendent la
+phrase sur l'évaluation sont à adapter.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

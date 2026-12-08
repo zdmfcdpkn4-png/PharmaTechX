@@ -377,6 +377,35 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+123. **Écrans de l'administration : notices repliées, purges derrière un
+    bouton** — posée le 08/12/2026, dix-neuvième question de l'audit des
+    quatre chantiers, chantier administration ; applique la question 108.
+
+    Environ 220 mots au-dessus du composeur de parcours
+    (app/admin/personnel/[id]/page.tsx:187-202). Environ 100 mots sous
+    « Identifiants d'agents » (app/admin/personnel/page.tsx:89-98), placés
+    là par la question 91, lot 1. La purge des rapports et la purge de la
+    progression restent toujours visibles. La fiche d'un rapport compte 18
+    légendes, dont un long paragraphe d'aide au visa : aucun audit ne
+    l'avait couverte. Sur l'ancienneté, la phrase « Aucune échéance n'est
+    prononcée ici » est exigée par la question 49. Créer un code est un
+    geste hebdomadaire : son formulaire reste déplié.
+    - **a (recommandé)** : Une phrase visible par écran, le reste dans le
+      repli « Aide » commun (question 108). Restent visibles la phrase
+      d'ancienneté (question 49) et la correspondance tenue hors du site
+      (question 28). « Purge manuelle des rapports » et « Purger la
+      progression » s'ouvrent par un bouton au nom explicite, avec le focus
+      envoyé dans le formulaire et l'avertissement affiché une fois ouvert.
+      La fiche d'un rapport met verdict et visas en tête, détail et légendes
+      repliés. Contre : revient sur le placement de la question 91 (lot 1) ;
+      trois passages du parcours de bout en bout (confirmation et bouton de
+      purge) sont à reprendre.
+    - **b** : Supprimer les notices ; ne garder que les messages affichés au
+      moment d'agir. Contre : des règles disparaissent de l'écran et devront
+      être redites ailleurs (Repères, visite guidée).
+    - **c** : Ne rien changer. Contre : les écrans du pharmacien restent
+      longs à parcourir.
+
 122. **« Ne vaut pas habilitation » à l'écran : où la garder ?** — posée le
     08/12/2026, dix-huitième question de l'audit des quatre chantiers,
     chantier agent ; suit la question 108.
@@ -400,6 +429,11 @@ telle. Ordre : ce qui change le déploiement en premier.
       la question 91, qui maintenait la phrase sur l'évaluation.
     - **c** : Ne rien changer. Contre : la répétition use l'attention que la
       phrase doit retenir.
+
+    Tranchée le même jour (choix b, réponse « B »). Retirées : la variante de
+    la barre de passation, l'encart du module et l'en-tête de l'évaluation.
+    Gardées : le corrigé, l'accueil et le pied de page. Revient sur la
+    question 91 pour l'évaluation.
 
 121. **Rattachement de la progression : où reste-t-il visible ?** — posée
     le 08/12/2026, dix-septième question de l'audit des quatre chantiers,
