@@ -8863,6 +8863,28 @@ la question 116 (débord possible, alors il défile). Les étapes du parcours
 de bout en bout qui lisent des étiquettes par innerText sont à vérifier.
 Tous les écrans sont à revoir à l'œil.
 
+## La page programme devient « Mes résultats » pour le poste (08/12/2026, question 127, choix a)
+
+**Question.** Pour le poste, / empile bandeau d'accueil, choix Intégration
+ou Maintien, carte « Mon programme », 4 tuiles, barre de badges, recherche,
+blocs repliés, documents, section rapport et « Ma progression » : 3,5 écrans
+sur poste. Les modules passent sur l'accueil en pastilles (question 109).
+
+**Décidé.** Pour le seul profil poste, / devient « Mes résultats » : le
+rapport à télécharger ou à émettre, avec la mention « document qualité » ;
+Ma progression ; les documents du profil. Le choix Intégration ou Maintien
+reste tant que le tutorat n'a pas fixé de parcours (question 103). La
+mention « parcours dégradé » reste visible pour un programme à la carte
+(question 50). Les tuiles, la recherche et la carte « Mon programme » sont
+retirées. Le tutorat et l'administration gardent la page actuelle.
+
+**Revient sur.** La question 91 (lot 1, blocs repliés) pour le poste.
+
+**Coût accepté.** La recherche par mot-clé disparaît pour le poste. Les liens
+vers /#modules (menu, visite, chemin, corrigé) sont à réorienter vers
+l'accueil ; `lib/arrivee.ts` et `app/page.tsx` doivent rester d'accord. Le
+parcours de bout en bout est à reprendre.
+
 ## Non fait
 
 - Éditeur du texte des modules en base : écarté (question 10, choix a) ; un

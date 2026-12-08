@@ -377,6 +377,31 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+128. **Menu d'administration allégé** — posée le 08/12/2026, vingt-
+    quatrième question de l'audit des quatre chantiers, chantier
+    administration ; s'appuie sur la question 105.
+
+    L'administration compte 26 liens en 6 sous-menus (app/layout.tsx:
+    221-318). Le menu est un accordéon : seul le groupe de la page en cours
+    s'ouvre. Le groupe Formation (4 liens) montre le programme avec les
+    droits de gestion ; l'interrupteur « Vue apprenant » ouvre le mode test :
+    ce n'est pas un doublon. Deux doublons réels : « Signalées » et Suivi ›
+    Signalements ; « Écrire une question » et le bouton « Nouvelle question ».
+    - **a (recommandé)** : Pour l'administration : retirer le groupe
+      Formation. Questions passe de 6 à 4 liens (Banque, À vérifier, Déposer,
+      Mises en situation). Squelette et Réglages fusionnent en un sous-menu
+      « Paramétrage ». La recherche « Aller à » trouve toujours tout.
+      Contre : revient sur les questions 81, 89 et 91, pour un gain réel
+      modeste (un intitulé, 3 liens dans des sous-menus déjà repliés) ; le
+      programme n'est plus accessible directement avec les droits de
+      gestion, seulement en mode test ; parcours de bout en bout et visite
+      guidée à reprendre.
+    - **b** : Retirer seulement « Signalées » et « Écrire une question », les
+      deux doublons réels. Contre : revient sur la question 89 (« Signalées »
+      au menu) pour un gain minime.
+    - **c** : Menu inchangé. Contre : six sous-menus à ouvrir un par un, et
+      deux doublons.
+
 127. **La page programme (/) pour l'agent : que garder ?** — posée le
     08/12/2026, vingt-troisième question de l'audit des quatre chantiers,
     chantier agent ; suit la question 109 (accueil en pastilles).
@@ -404,6 +429,11 @@ telle. Ordre : ce qui change le déploiement en premier.
       pages montrent les mêmes pastilles.
     - **c** : Ne rien changer. Contre : le poste garde une page de 3,5
       écrans, surtout faite d'explications.
+
+    Tranchée le même jour (choix a, réponse « À », lue comme « a »). Pour le
+    poste, / devient « Mes résultats » : rapport, Ma progression, documents
+    du profil, choix Intégration ou Maintien sans parcours fixé, mention
+    « parcours dégradé » ; tuiles, recherche et « Mon programme » retirés.
 
 126. **Une échelle de 5 tailles et un plancher à 14 px** — posée le
     08/12/2026, vingt-deuxième question de l'audit des quatre chantiers,
