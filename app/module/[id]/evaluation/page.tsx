@@ -55,7 +55,8 @@ export default async function PageEvaluation({
   const banque = banquePublique(mod);
   const libre = accesLibre(session);
   const ferme = fermetureDeLaPage(duPoste, { libre, moduleId: mod.id, nbQuestions: banque.length });
-  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} />;
+  // Pour l'agent, ses modules sont sur l'accueil (questions 109 et 127).
+  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} retour={impose ? "/accueil" : "/#modules"} />;
   if (banque.length === 0) notFound();
   const idProgramme = duPoste ? duPoste.idProgramme : lireIdProgramme(sp.programme);
   // Le module suivant d'un apprenant saute ceux qui ne lui sont pas ouverts.
@@ -115,7 +116,7 @@ export default async function PageEvaluation({
     <article>
       <NoterConsultation module={mod.id} titre={mod.titre} />
       <p className="fil">
-        <Link href={requete ? `/${requete}` : "/"}>Programme</Link> ›{" "}
+        {impose ? <Link href="/accueil">Mes modules</Link> : <Link href={requete ? `/${requete}` : "/"}>Programme</Link>} ›{" "}
         <Link href={`/module/${mod.id}${requete}`}>{typeof mod.critereId === "string" && mod.critereId !== A_PRECISER ? mod.critereId : mod.titre}</Link> › Évaluation
       </p>
 

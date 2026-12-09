@@ -3,6 +3,7 @@ import { LIBELLES_COURTS_VERDICT, type Verdict } from "@/lib/decision";
 import { historique, statistiquesAgent, type LigneProgression, type Rattachement, type ResumeEntrainement } from "@/lib/progression";
 import { getTousModulesAvecDeposes } from "@/content/store";
 import { LienModule } from "./LienModule";
+import { Aide } from "./Aide";
 import { FormulaireIdentifiant, FormulairePremiere } from "./FormulaireRattachement";
 
 /**
@@ -49,6 +50,7 @@ export async function Progression({
   premiere,
   minutes,
   essai = false,
+  agent = false,
 }: {
   rattache: Rattachement | null;
   message?: string;
@@ -56,6 +58,8 @@ export async function Progression({
   minutes?: string;
   /** Mode test (23/09/2026) : ni rattachement ni trace, le formulaire n'est pas proposé. */
   essai?: boolean;
+  /** « Mes résultats » de l'agent (question 127) : l'aide du détachement repliée (question 108). */
+  agent?: boolean;
 }) {
   const texte = texteProgression(message, minutes);
   const classe = message === "ok" ? "encart encart--ok" : "encart encart--attention";
@@ -131,8 +135,17 @@ export async function Progression({
           )}
           <form action={actionDetacher} className="actions">
             <button type="submit" className="bouton bouton--compact bouton--secondaire">Se détacher</button>
-            <span className="legende">Sur un poste partagé, détachez-vous en partant : « Quitter » le fait aussi. Sinon, le rattachement tombe seul après quatre heures sans activité, douze heures au plus.</span>
+            {agent ? null : (
+              <span className="legende">Sur un poste partagé, détachez-vous en partant : « Quitter » le fait aussi. Sinon, le rattachement tombe seul après quatre heures sans activité, douze heures au plus.</span>
+            )}
           </form>
+          {/* « Mes résultats » de l'agent (questions 108 et 127) : une ligne d'aide visible, le reste replié. */}
+          {agent && (
+            <Aide titre="Se détacher en partant">
+              Sur un poste partagé, détachez-vous en partant : « Quitter » le fait aussi. Sinon, le rattachement tombe seul
+              après quatre heures sans activité, douze heures au plus.
+            </Aide>
+          )}
         </section>
       </section>
     );

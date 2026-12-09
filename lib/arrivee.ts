@@ -19,12 +19,14 @@ import { programmeDuPoste } from "./programme-poste";
 
 /**
  * Programme d'arrivée d'un poste, pour l'accueil (question 91, choix a) : le
- * même que celui sur lequel s'ouvre le programme (`app/page.tsx`) sans
- * paramètre d'adresse — le programme à la carte du code de poste, ou le socle
- * et la filière du code, au niveau du code, dans l'ordre de la fiche, du profil
- * (question 55) ou de l'apprenant rattaché (question 56). « Reprendre » et le
- * chemin de l'accueil désignent ainsi le même module. Une règle changée ici se
- * change aussi dans `app/page.tsx`, et réciproquement.
+ * parcours fixé à l'agent, sinon le programme à la carte du code de poste,
+ * sinon le socle et la filière du code, au niveau du code, dans l'ordre de la
+ * fiche, du profil (question 55) ou de l'apprenant rattaché (question 56).
+ * Pour l'agent, c'est la grille de ses modules en pastilles (question 109) :
+ * depuis la question 127, `/` lui montre « Mes résultats » et plus ses
+ * modules. Le programme de `/` (tutorat, administration, mode test) suit la
+ * même règle sans paramètre d'adresse, pour son « Reprendre » : une règle
+ * changée ici se change aussi dans `app/page.tsx`, et réciproquement.
  */
 export async function arriveeDuPoste(session: Session | null): Promise<{
   programme: EtapeReprise[];
@@ -108,8 +110,14 @@ export async function arriveeDuPoste(session: Session | null): Promise<{
         ])
       : [{}, {}];
   const ordre = cle ? ordreApplicable(ordresApprenant[cle], ordresProfil[cle]) : null;
+  const integration = ordre ? chronologie(profil, ordre.ordre) : profil;
+  // Accueil de l'agent (question 109) : une pastille par module qu'il peut ouvrir. Sans parcours fixé, son code lui
+  // ouvre les deux parcours de la fiche (question 101) : les modules du seul maintien suivent ceux de l'intégration,
+  // faute de quoi ils ne seraient plus nulle part depuis que / montre « Mes résultats » (question 127).
+  const dejaLa = new Set(integration.map((m) => m.id));
+  const maintienSeul = duPoste ? duPoste.modules.filter((m) => !dejaLa.has(m.id)) : [];
   return {
-    programme: (ordre ? chronologie(profil, ordre.ordre) : profil).map(etape),
+    programme: [...integration, ...maintienSeul].map(etape),
     evaluation,
     requete: ordre ? requeteProfil({ parcours, filiere, niveau }) : "",
     questionsRequises,

@@ -59,7 +59,8 @@ export default async function PageModule({
   const libre = accesLibre(session);
   const nbQuestions = mod.questions.length + mod.misesEnSituation.reduce((s, x) => s + x.questions.length, 0);
   const ferme = fermetureDeLaPage(duPoste, { libre, moduleId: mod.id, nbQuestions });
-  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} />;
+  // Pour l'agent, ses modules sont sur l'accueil (questions 109 et 127).
+  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} retour={impose ? "/accueil" : "/#modules"} />;
   const depose = mod.origine === "base";
 
   const critere = typeof mod.critereId === "string" ? getCritere(mod.critereId) : undefined;
@@ -258,8 +259,9 @@ export default async function PageModule({
               Module suivant
             </Link>
           )}
-          <Link href={`/${requete}`} className="bouton bouton--secondaire">
-            Retour au programme
+          {/* Pour l'agent, / est « Mes résultats » et ses modules sont sur l'accueil (question 127). */}
+          <Link href={impose ? "/accueil" : `/${requete}`} className="bouton bouton--secondaire">
+            {impose ? "Mes modules" : "Retour au programme"}
           </Link>
         </div>
       </section>
@@ -291,7 +293,7 @@ export default async function PageModule({
     <article>
       <NoterConsultation module={mod.id} titre={mod.titre} />
       <p className="fil">
-        <Link href={`/${requete}`}>Programme</Link> › {typeof mod.critereId === "string" && mod.critereId !== A_PRECISER ? mod.critereId : mod.titre}
+        {impose ? <Link href="/accueil">Mes modules</Link> : <Link href={`/${requete}`}>Programme</Link>} › {typeof mod.critereId === "string" && mod.critereId !== A_PRECISER ? mod.critereId : mod.titre}
       </p>
 
       <section className="panneau-titre">

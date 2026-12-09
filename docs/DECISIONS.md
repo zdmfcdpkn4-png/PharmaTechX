@@ -9096,6 +9096,33 @@ vers /#modules (menu, visite, chemin, corrigé) sont à réorienter vers
 l'accueil ; `lib/arrivee.ts` et `app/page.tsx` doivent rester d'accord. Le
 parcours de bout en bout est à reprendre.
 
+**Fait (09/12/2026).** Pour une session de poste hors mode test, `/` montre
+« Mes résultats » : en tête « Étapes 1 et 2 sur 6 », le programme suivi (le
+programme à la carte avec « parcours dégradé », le parcours fixé, ou le
+parcours de la fiche) et la phrase d'habilitation, laissée en place (« le
+haut du programme », question 122) ; le choix Intégration / Maintien tant
+qu'aucun parcours ni programme à la carte n'est fixé ; la carte du programme à
+la carte ; le rapport (mention « document qualité ») ; « Ma progression »
+(l'aide du détachement repliée, question 108) ; les documents du profil.
+`TableauDeBord` y prend la variante `vueResultats` : ni tuiles, ni barre de
+badges, ni recherche, ni carte « Mon programme », ni liste des modules. Liens
+réorientés vers l'accueil pour le poste : « Mes modules » du menu, « Revenir à
+mes modules » des Repères, « Voir mes modules » d'un module fermé, fil
+d'Ariane et « Mes modules » (au lieu de « Retour au programme ») de la page
+d'un module et de son quiz ; l'accueil mène à « Mes résultats ». Pour qu'aucun
+module ouvert ne disparaisse, l'accueil d'un agent sans parcours ni programme
+à la carte ajoute, après ceux de l'intégration, les modules du seul maintien
+(`lib/arrivee.ts`, commentaires d'accord avec `app/page.tsx` mis à jour).
+
+**Vérifié.** `npm run verifier` vert. Parcours de bout en bout : sous le profil
+imposé, « Mes résultats » (rapport puis « Ma progression », mention « document
+qualité », ni composition, ni modules, ni recherche, ni tuiles du programme,
+choix Intégration / Maintien présent, adresse forgée sans effet), filière et
+niveau lus sur l'accueil ; intérimaire (mention « parcours dégradé », rien à
+choisir, aucun module) ; parcours fixé (plus de choix, sur-titre du
+parcours). Les modules ouverts, relevés jusque-là sur `/`, le sont sur les
+pastilles de l'accueil.
+
 ## Menu d'administration allégé (08/12/2026, question 128, choix a)
 
 **Question.** 26 liens en 6 sous-menus pour l'administration ; deux doublons

@@ -171,7 +171,8 @@ export default async function Reperes({
           et devant le pharmacien.
         </p>
         <div className="actions" style={{ marginTop: 0 }}>
-          <Link href="/#modules" className="bouton">
+          {/* Pour l'agent, ses modules sont sur l'accueil (question 127). */}
+          <Link href={sansLiens ? "/accueil" : "/#modules"} className="bouton">
             Revenir à mes modules
           </Link>
         </div>

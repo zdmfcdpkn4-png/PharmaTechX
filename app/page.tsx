@@ -190,8 +190,8 @@ export default async function Accueil({
   // la filière du code de poste, au niveau du code — dans l'ordre de la fiche,
   // ou dans celui du profil s'il en a un (question 55).
   // Un module sans niveau coché est proposé à tous les niveaux (question 86, choix a).
-  // L'accueil de l'agent (question 91) refait ce calcul sans paramètre d'adresse,
-  // dans `lib/arrivee.ts` : une règle changée ici se change aussi là-bas.
+  // L'accueil refait ce calcul sans paramètre d'adresse, dans `lib/arrivee.ts` — pour l'agent, la grille de ses
+  // modules (question 109), qui ne sont plus ici (question 127) : une règle changée ici se change aussi là-bas.
   const auNiveau = (liste: ModuleResume[]) =>
     niveauInitial ? liste.filter((m) => proposeAuNiveau(m, niveauInitial)) : liste;
   const etape = (m: ModuleResume): EtapeReprise => ({
@@ -238,6 +238,128 @@ export default async function Accueil({
     : null;
   // Renseignée dans Réglages › À compléter, sinon posée dans Render : le rapport téléchargé la porte.
   const procedure = await procedureEnVigueur();
+
+  // Choix du parcours et avis d'un programme retiré : communs au programme et à « Mes résultats » (question 127).
+  const choixEtAvis = (
+    <>
+      {/* Profil imposé (05/10/2026) : un poste ne voit pas les programmes à la carte des autres codes, et le
+          sien, quand son code en porte un, ne se quitte pas pour un parcours de la fiche. Un parcours fixé par
+          le tutorat (question 103) couvre les deux parcours de la fiche : rien à choisir non plus. */}
+      {impose && (programmeOuvert || parcoursAgent) ? null : (
+      <nav className="nav-sections" aria-label="Choix du parcours">
+        <Link
+          href="/?parcours=integration"
+          className={`bouton bouton--compact ${!programmeOuvert && parcoursId === "integration" ? "" : "bouton--discret"}`}
+        >
+          Intégration
+        </Link>
+        <Link
+          href="/?parcours=maintien"
+          className={`bouton bouton--compact ${!programmeOuvert && parcoursId === "maintien" ? "" : "bouton--discret"}`}
+        >
+          Maintien d&apos;habilitation
+        </Link>
+        {(impose ? [] : programmesValides).map((x) => (
+          <Link
+            key={x.id}
+            href={`/?programme=${x.id}`}
+            className={`bouton bouton--compact ${programmeOuvert?.id === x.id ? "" : "bouton--discret"}`}
+            aria-label={`${x.nom}, programme à la carte, ${MENTION_DEGRADE}`}
+          >
+            {x.nom} <span className="etiquette etiquette--important">dégradé</span>
+          </Link>
+        ))}
+      </nav>
+      )}
+      {programmeIndisponible && (
+        <p className="encart encart--attention" role="status">
+          {idDemande
+            ? "Ce programme à la carte n'est pas validé, ou a été retiré : le parcours de la fiche est affiché."
+            : "Le programme à la carte de ce code de poste n'est plus validé : le parcours de la fiche est affiché. Signalez-le à votre tuteur."}
+        </p>
+      )}
+    </>
+  );
+  const progression = conservation === "pseudonyme" && baseConfiguree() && (
+    <Progression
+      rattache={ratt}
+      message={params.progression}
+      premiere={params.premiere}
+      minutes={params.minutes}
+      essai={Boolean(session?.essai)}
+      agent={Boolean(impose)}
+    />
+  );
+  const tableau = (extra: { vueResultats?: boolean; apres?: React.ReactNode } = {}) => (
+    <TableauDeBord
+      troncCommun={troncCommunServi}
+      parPoste={parPosteServi}
+      postes={filieres
+        .filter((f) => f.id !== "socle")
+        .map((f) => ({
+          id: f.id,
+          libelle: f.libelle,
+          niveauxRequis: f.niveaux,
+        }))}
+      niveaux={niveaux.map((n) => ({
+        code: n.code,
+        libelle: n.libelle,
+        filiere: n.filiere,
+      }))}
+      blocs={blocsServis.map((b) => ({
+        numero: String(b.numero),
+        titre: b.titre,
+      }))}
+      parcoursTitre={programmeOuvert ? `Programme à la carte « ${programmeOuvert.nom} »` : parcours.titre}
+      aLaCarte={aLaCarte}
+      conservation={conservation}
+      procedure={procedure}
+      miseEnService={miseEnService()}
+      documents={documents}
+      filiereInitiale={filiereInitiale}
+      niveauInitial={niveauInitial}
+      parcours={parcoursId}
+      ordresProfil={ordresProfil}
+      ordresApprenant={ordresApprenant}
+      identifiantRattache={ratt?.identifiant ?? null}
+      documentsReserves={documentsReserves}
+      essai={Boolean(session?.essai)}
+      profilImpose={Boolean(impose)}
+      questionsRequises={questionsRequises}
+      parcoursAgent={parcoursAgent}
+      {...extra}
+    />
+  );
+
+  // « Mes résultats » (question 127, choix a, 08/12/2026) : pour l'agent, / montre le rapport à télécharger ou à
+  // émettre, « Ma progression » et les documents de son profil ; ses modules sont sur l'accueil (question 109). Le
+  // choix Intégration ou Maintien reste tant que le tutorat n'a pas fixé de parcours ; la mention « parcours
+  // dégradé » reste pour un programme à la carte. Le tutorat, l'administration et le mode test gardent la page.
+  if (impose) {
+    return (
+      <>
+        <section className="panneau-titre">
+          <p className="sur-titre">
+            Étapes 1 et 2 sur 6 —{" "}
+            {programmeOuvert
+              ? `programme à la carte « ${programmeOuvert.nom} » · ${MENTION_DEGRADE}`
+              : parcoursAgent
+                ? "votre parcours, fixé par le tutorat"
+                : parcours.titre.toLowerCase()}
+          </p>
+          <h1>Mes résultats</h1>
+          <p className="avertissement-hero">
+            <strong>Valider un module à l&apos;écran ne vaut pas habilitation</strong> :{" "}
+            <Link href="/reperes#dispositif">les étapes 3 à 6</Link> se font au poste et devant le pharmacien.
+          </p>
+        </section>
+        {choixEtAvis}
+        <section id="resultats" className="section">
+          {tableau({ vueResultats: true, apres: progression })}
+        </section>
+      </>
+    );
+  }
 
   return (
     <>
@@ -288,95 +410,16 @@ export default async function Accueil({
         </p>
       </section>
 
-      {/* Profil imposé (05/10/2026) : un poste ne voit pas les programmes à la carte des autres codes, et le
-          sien, quand son code en porte un, ne se quitte pas pour un parcours de la fiche. Un parcours fixé par
-          le tutorat (question 103) couvre les deux parcours de la fiche : rien à choisir non plus. */}
-      {impose && (programmeOuvert || parcoursAgent) ? null : (
-      <nav className="nav-sections" aria-label="Choix du parcours">
-        <Link
-          href="/?parcours=integration"
-          className={`bouton bouton--compact ${!programmeOuvert && parcoursId === "integration" ? "" : "bouton--discret"}`}
-        >
-          Intégration
-        </Link>
-        <Link
-          href="/?parcours=maintien"
-          className={`bouton bouton--compact ${!programmeOuvert && parcoursId === "maintien" ? "" : "bouton--discret"}`}
-        >
-          Maintien d&apos;habilitation
-        </Link>
-        {(impose ? [] : programmesValides).map((x) => (
-          <Link
-            key={x.id}
-            href={`/?programme=${x.id}`}
-            className={`bouton bouton--compact ${programmeOuvert?.id === x.id ? "" : "bouton--discret"}`}
-            aria-label={`${x.nom}, programme à la carte, ${MENTION_DEGRADE}`}
-          >
-            {x.nom} <span className="etiquette etiquette--important">dégradé</span>
-          </Link>
-        ))}
-      </nav>
-      )}
-      {programmeIndisponible && (
-        <p className="encart encart--attention" role="status">
-          {idDemande
-            ? "Ce programme à la carte n'est pas validé, ou a été retiré : le parcours de la fiche est affiché."
-            : "Le programme à la carte de ce code de poste n'est plus validé : le parcours de la fiche est affiché. Signalez-le à votre tuteur."}
-        </p>
-      )}
+      {choixEtAvis}
 
       {/* ──────────────────────────────────────────────────── mes modules */}
       <section id="modules" className="section">
         <h2>Mes modules</h2>
         <p className="section-intro">{programmeOuvert ? `Programme à la carte — ${MENTION_DEGRADE}.` : `${parcours.destinataire}.`}</p>
-        <TableauDeBord
-          troncCommun={troncCommunServi}
-          parPoste={parPosteServi}
-          postes={filieres
-            .filter((f) => f.id !== "socle")
-            .map((f) => ({
-              id: f.id,
-              libelle: f.libelle,
-              niveauxRequis: f.niveaux,
-            }))}
-          niveaux={niveaux.map((n) => ({
-            code: n.code,
-            libelle: n.libelle,
-            filiere: n.filiere,
-          }))}
-          blocs={blocsServis.map((b) => ({
-            numero: String(b.numero),
-            titre: b.titre,
-          }))}
-          parcoursTitre={programmeOuvert ? `Programme à la carte « ${programmeOuvert.nom} »` : parcours.titre}
-          aLaCarte={aLaCarte}
-          conservation={conservation}
-          procedure={procedure}
-          miseEnService={miseEnService()}
-          documents={documents}
-          filiereInitiale={filiereInitiale}
-          niveauInitial={niveauInitial}
-          parcours={parcoursId}
-          ordresProfil={ordresProfil}
-          ordresApprenant={ordresApprenant}
-          identifiantRattache={ratt?.identifiant ?? null}
-          documentsReserves={documentsReserves}
-          essai={Boolean(session?.essai)}
-          profilImpose={Boolean(impose)}
-          questionsRequises={questionsRequises}
-          parcoursAgent={parcoursAgent}
-        />
+        {tableau()}
       </section>
 
-      {conservation === "pseudonyme" && baseConfiguree() && (
-        <Progression
-          rattache={ratt}
-          message={params.progression}
-          premiere={params.premiere}
-          minutes={params.minutes}
-          essai={Boolean(session?.essai)}
-        />
-      )}
+      {progression}
 
     </>
   );

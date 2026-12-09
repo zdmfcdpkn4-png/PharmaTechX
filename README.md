@@ -247,7 +247,14 @@ grille de ses modules en pastilles, dans l'ordre de son parcours : vignette,
 titre court, pastille d'état ; toucher une pastille ouvre le quiz du
 module (question 112), où « Revoir le module » mène au cours ; un module sans
 question ou fermé par le tutorat y reste grisé, sans lien ; les six étapes se réduisent à une ligne
-« Étapes 1 et 2 sur 6 » qui mène au dispositif. Un code de poste ouvre sur le programme de son
+« Étapes 1 et 2 sur 6 » qui mène au dispositif. Pour lui, `/` devient
+« Mes résultats » (question 127) : le rapport à télécharger ou à émettre
+(mention « document qualité »), « Ma progression » et les documents de son
+profil ; la mention « parcours dégradé » d'un programme à la carte et le choix
+Intégration ou Maintien (tant qu'aucun parcours n'est fixé) restent ; tuiles,
+recherche, carte « Mon programme » et liste des modules disparaissent. Sans
+parcours fixé, l'accueil réunit les modules de l'intégration puis ceux du
+seul maintien. Un code de poste ouvre sur le programme de son
 code — filière et niveau, ou programme à la carte, fixés par le tuteur ou
 l'administrateur — sans pouvoir le changer, et n'ouvre que les modules de ce
 programme : page, documents et évaluation (05/10/2026, question 101). Un

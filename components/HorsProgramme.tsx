@@ -11,7 +11,16 @@ import type { MotifFermeture } from "@/lib/profil-impose";
  *  - hors du parcours que le tutorat a fixé à l'agent, ou tenu fermé par lui
  *    (question 103, choix a, 05/10/2026).
  */
-export function HorsProgramme({ titre, motif = "hors-programme" }: { titre: string; motif?: MotifFermeture }) {
+export function HorsProgramme({
+  titre,
+  motif = "hors-programme",
+  retour = "/#modules",
+}: {
+  titre: string;
+  motif?: MotifFermeture;
+  /** Où sont les modules : l'accueil pour l'agent (questions 109 et 127), le programme sinon. */
+  retour?: string;
+}) {
   return (
     <article>
       <section className="panneau-titre">
@@ -52,7 +61,7 @@ export function HorsProgramme({ titre, motif = "hors-programme" }: { titre: stri
           </>
         )}
         <div className="actions" style={{ marginTop: 0 }}>
-          <Link href="/#modules" className="bouton">
+          <Link href={retour} className="bouton">
             Voir mes modules
           </Link>
         </div>

@@ -133,7 +133,8 @@ export default async function RootLayout({
       id: "formation",
       titre: "Formation",
       liens: [
-        { href: "/#modules", libelle: "Mes modules" },
+        // Pour l'agent, ses modules sont sur l'accueil (questions 109 et 127).
+        { href: impose ? "/accueil" : "/#modules", libelle: "Mes modules" },
         ...(impose ? [] : [{ href: "/#composer", libelle: "Composer le programme" }]),
         ...(progressionVisible
           ? [{ href: "/#progression", libelle: "Ma progression", indice: ratt?.identifiant }]

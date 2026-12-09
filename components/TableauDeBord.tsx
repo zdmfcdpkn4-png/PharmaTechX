@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSessionFormation, type ResultatSession } from "./SessionFormation";
 import { LienModule } from "./LienModule";
 import { useProfilAffiche } from "./InterrupteurVue";
@@ -348,6 +348,8 @@ export function TableauDeBord({
   profilImpose = false,
   questionsRequises = false,
   parcoursAgent = null,
+  vueResultats = false,
+  apres = null,
 }: {
   troncCommun: ModuleResume[];
   parPoste: Record<string, ModuleResume[]>;
@@ -407,6 +409,13 @@ export function TableauDeBord({
    * avant le programme à la carte et les ordres de profil.
    */
   parcoursAgent?: ParcoursAffiche | null;
+  /**
+   * « Mes résultats » de l'agent (question 127, choix a) : le rapport à télécharger ou à émettre, puis `apres`
+   * (« Ma progression »), puis les documents du profil ; ni tuiles, ni recherche, ni carte « Mon programme », ni
+   * liste des modules. La carte d'un programme à la carte reste, avec sa mention « parcours dégradé ».
+   */
+  vueResultats?: boolean;
+  apres?: ReactNode;
 }) {
   const [posteId, setPosteId] = useState<string>(filiereInitiale);
   const [niveauCode, setNiveauCode] = useState<string>(niveauInitial);
@@ -596,6 +605,53 @@ export function TableauDeBord({
     }
   };
 
+
+  const blocDocuments = (
+    <>
+      {documentsReserves > 0 && documents.length === 0 && (
+        <>
+          <div className="section-titre">
+            <h2>Documents du profil</h2>
+            <span className="compte">{documentsReserves} document{documentsReserves > 1 ? "s" : ""}</span>
+          </div>
+          <p className="encart">
+            Les documents déposés sont réservés aux sessions ouvertes par un code :{" "}
+            <Link href="/connexion">connectez-vous</Link> avec votre code de poste pour les lire.
+          </p>
+        </>
+      )}
+
+      {documents.length > 0 && (
+        <>
+          <div className="section-titre">
+            <h2>Documents du profil</h2>
+            <span className="compte">
+              {documentsVisibles.length} document{documentsVisibles.length > 1 ? "s" : ""}
+            </span>
+          </div>
+          {documentsVisibles.length > 0 ? (
+            <ul className="liste-nue documents-profil">
+              {documentsVisibles.map((d) => (
+                <li key={d.id} className="carte">
+                  <span className="etiquette etiquette--neutre">{libelleNature(d.nature)}</span>{" "}
+                  <a href={d.url} target="_blank" rel="noreferrer">
+                    {d.titre}
+                  </a>
+                  {d.filieres.length > 0 || d.niveaux.length > 0 ? (
+                    <span className="legende"> — {[...d.filieres, ...d.niveaux].join(", ")}</span>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="encart">Aucun document général pour cette filière et ce niveau.</p>
+          )}
+        </>
+      )}
+
+    </>
+  );
+
   return (
     <>
       {aLaCarte ? (
@@ -617,7 +673,7 @@ export function TableauDeBord({
             dossier d&apos;habilitation.
           </p>
         </section>
-      ) : profilImpose ? (
+      ) : vueResultats ? null : profilImpose ? (
       // Profil imposé (05/10/2026) : la composition du code, montrée, jamais choisie ici.
       <section className="carte" id="composer" aria-labelledby="t-profil">
         <h2 id="t-profil">Mon programme</h2>
@@ -669,6 +725,10 @@ export function TableauDeBord({
       </section>
       )}
 
+      {/* « Mes résultats » de l'agent (question 127) : ni tuiles, ni barre de badges, ni recherche, ni liste des
+          modules — ses modules sont sur l'accueil, en pastilles (question 109). */}
+      {!vueResultats && (
+      <>
       {/* Parcours fixé par le tutorat (question 103, choix a) : dit à l'agent ce qu'il voit et pourquoi. */}
       {parcoursAgent && (
         <p className="encart" role="status">
@@ -920,46 +980,10 @@ export function TableauDeBord({
       </>
       )}
 
-      {documentsReserves > 0 && documents.length === 0 && (
-        <>
-          <div className="section-titre">
-            <h2>Documents du profil</h2>
-            <span className="compte">{documentsReserves} document{documentsReserves > 1 ? "s" : ""}</span>
-          </div>
-          <p className="encart">
-            Les documents déposés sont réservés aux sessions ouvertes par un code :{" "}
-            <Link href="/connexion">connectez-vous</Link> avec votre code de poste pour les lire.
-          </p>
-        </>
+      </>
       )}
 
-      {documents.length > 0 && (
-        <>
-          <div className="section-titre">
-            <h2>Documents du profil</h2>
-            <span className="compte">
-              {documentsVisibles.length} document{documentsVisibles.length > 1 ? "s" : ""}
-            </span>
-          </div>
-          {documentsVisibles.length > 0 ? (
-            <ul className="liste-nue documents-profil">
-              {documentsVisibles.map((d) => (
-                <li key={d.id} className="carte">
-                  <span className="etiquette etiquette--neutre">{libelleNature(d.nature)}</span>{" "}
-                  <a href={d.url} target="_blank" rel="noreferrer">
-                    {d.titre}
-                  </a>
-                  {d.filieres.length > 0 || d.niveaux.length > 0 ? (
-                    <span className="legende"> — {[...d.filieres, ...d.niveaux].join(", ")}</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="encart">Aucun document général pour cette filière et ce niveau.</p>
-          )}
-        </>
-      )}
+      {!vueResultats && blocDocuments}
 
       <div className="section-titre" id="rapport">
         <h2>{identifiantRattache ? "Mes évaluations" : "Rapport de session"}</h2>
@@ -1116,6 +1140,14 @@ export function TableauDeBord({
           )}
         </div>
       </section>
+
+      {/* « Mes résultats » (question 127) : le rapport, puis « Ma progression », puis les documents du profil. */}
+      {vueResultats && (
+        <>
+          {apres}
+          {blocDocuments}
+        </>
+      )}
     </>
   );
 }

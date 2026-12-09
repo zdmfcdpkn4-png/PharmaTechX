@@ -3224,14 +3224,18 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector(".panneau-titre h1");
   await page.goto(BASE + "/accueil");
   await ok("accueil de l'agent en pastilles (question 109) : un module par pastille, dans l'ordre du programme, vignette de 72 px, titre et état dans le nom accessible ; le chemin en une ligne vers le dispositif ; la pastille ouvre le quiz, « Revoir le module » le cours (question 112)");
-  // « Mon programme » mène au programme du code (question 101) : le programme à la carte, sans rien à choisir.
-  await page.click(".accueil-liens a:has-text('Mon programme')");
+  // « Mes résultats » (question 127) : le programme à la carte y garde sa mention « parcours dégradé » (question 50) ;
+  // ni choix Intégration / Maintien, ni modules (ils sont sur l'accueil).
+  await page.click(".accueil-liens a:has-text('Mes résultats')");
   await page.waitForURL((u) => new URL(u).pathname === "/");
+  await page.waitForSelector("h1:text-is('Mes résultats')");
   await page.waitForSelector("h2:has-text('Programme à la carte « Intérimaire test »')");
   assert.match(
     await page.locator(".panneau-titre .sur-titre").first().innerText(),
     /programme à la carte « Intérimaire test » · parcours dégradé/i,
   );
+  assert.equal(await page.locator(".nav-sections").count(), 0, "programme à la carte : rien à choisir");
+  assert.equal(await page.locator("#modules, .carte--module").count(), 0, "« Mes résultats » : aucun module");
   // modifié, le programme repasse en brouillon et quitte les postes
   await rebrancher(codeTuteur);
   await page.goto(BASE + "/admin/programmes/" + idProgramme);
@@ -6801,20 +6805,34 @@ Source : Procédure statistiques — section 5`;
     data: { nature: "entrainement", moduleId: "critere-b1-02", justes: 1, total: 1, points: 1, tirage: "e2e" },
   });
   assert.equal(traceSansParcours.status(), 403, "sans parcours : fin d'entraînement refusée");
-  // Le programme : la composition du code, montrée, rien à choisir ; le menu ne propose plus de composer.
-  const profilMontre = async () => (await pi.locator("#composer").innerText()).replace(/\s+/g, " ");
-  await pi.goto(BASE + "/");
-  await pi.waitForSelector("#composer h2:has-text('Mon programme')");
-  assert.equal(await pi.locator("#composer select").count(), 0, "poste : ni filière ni niveau à choisir");
-  assert.match(await profilMontre(), /Filière : Parcours Chimiothérapie · niveau visé : N1a/, "poste : filière et niveau du code");
+  // Le programme : la composition du code, montrée sur l'accueil, rien à choisir ; le menu ne propose plus de composer.
+  await pi.goto(BASE + "/accueil");
+  assert.equal((await pi.locator(".accueil-titre .sur-titre").innerText()).trim(), "Parcours Chimiothérapie · N1a", "poste : filière et niveau du code");
   assert.equal(await pi.locator("a[href='/#composer']").count(), 0, "poste : plus d'entrée « Composer le programme »");
+  // « Mes résultats » (question 127) : / montre le rapport, « Ma progression » et les documents du profil ; ni tuiles,
+  // ni recherche, ni carte « Mon programme », ni modules — ils sont sur l'accueil.
+  await pi.goto(BASE + "/");
+  await pi.waitForSelector("h1:text-is('Mes résultats')");
+  await pi.waitForSelector("#rapport");
+  await pi.waitForSelector("#progression h2:has-text('Ma progression')");
+  await pi.waitForSelector("#rapport + section.carte .legende:has-text('document qualité')");
+  assert.ok(
+    (await pi.locator("#rapport").evaluate((r) => r.compareDocumentPosition(document.querySelector("#progression")))) & Node.DOCUMENT_POSITION_FOLLOWING,
+    "le rapport, puis « Ma progression »",
+  );
+  for (const absent of ["#composer", "#modules", ".recherche-modules", ".barre-badges", "#resultats > .tuiles", "input[type=search]"]) {
+    assert.equal(await pi.locator(absent).count(), 0, "« Mes résultats » sans " + absent);
+  }
   assert.equal(await pi.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0, "poste : le programme d'un autre code n'est pas proposé");
+  // Sans parcours fixé ni programme à la carte, le choix Intégration ou Maintien reste (question 103).
+  await pi.locator(".nav-sections a:text-is('Maintien d\'habilitation')").waitFor();
+  await capture("mes-resultats", pi.locator("main, .cadre").first());
   // L'adresse ne change rien : ni un autre niveau, ni le programme à la carte d'un autre code.
   await pi.goto(BASE + "/?parcours=integration&filiere=chimiotherapie&niveau=N2");
-  await pi.waitForSelector("#composer h2:has-text('Mon programme')");
-  assert.match(await profilMontre(), /niveau visé : N1a/, "poste : le niveau de l'adresse est ignoré");
+  await pi.waitForSelector("h1:text-is('Mes résultats')");
+  assert.equal(await pi.locator("#composer select, select[name=niveauCible]").count(), 0, "poste : ni filière ni niveau à choisir");
   await pi.goto(BASE + "/?programme=" + idProgramme);
-  await pi.waitForSelector("#composer h2:has-text('Mon programme')");
+  await pi.waitForSelector("h1:text-is('Mes résultats')");
   assert.equal(await pi.locator("text=Intérimaire test").count(), 0, "poste : le programme de l'adresse est ignoré");
   // L'évaluation : le niveau cible du code, montré sans choix, même sous une adresse forgée…
   // Écran « Régler l'évaluation » de l'agent (question 115) : trois pastilles, une phrase de règles, « M'évaluer » ;
@@ -6903,14 +6921,12 @@ Source : Procédure statistiques — section 5`;
   assert.equal(await pi.getAttribute("input[name=identifiant][readonly]", "value"), agentImpose, "rattaché : l'identifiant du code, verrouillé");
   await pi.locator(".ligne-rapport button:has-text('Émettre et enregistrer')").last().click();
   await pi.waitForSelector("text=émis sous le n° RAP-");
-  // Question 101 (choix b) : hors de son programme, ni page, ni évaluation, ni correction, ni document.
+  // Question 101 (choix b) : hors de son programme, ni page, ni évaluation, ni correction, ni document. Ses modules
+  // ouverts sont les pastilles de l'accueil (questions 109 et 127), intégration et maintien réunis.
   const programmePoste = new Set();
-  for (const parcours of ["integration", "maintien"]) {
-    await pi.goto(BASE + "/?parcours=" + parcours);
-    await pi.waitForSelector("#composer h2:has-text('Mon programme')");
-    for (const h of await pi.locator("#modules a.carte-lien").evaluateAll((l) => l.map((a) => a.getAttribute("href")))) {
-      programmePoste.add(/\/module\/([^?#]+)/.exec(h)[1]);
-    }
+  await pi.goto(BASE + "/accueil");
+  for (const h of await pi.locator(".grille-pastilles a.pastille-module-corps").evaluateAll((l) => l.map((a) => a.getAttribute("href")))) {
+    programmePoste.add(/\/module\/([^/?#]+)/.exec(h)[1]);
   }
   assert.ok(programmePoste.has("comportement-zac") && !programmePoste.has(idModule), "programme N1a : le socle, pas le module N1c");
   await pi.goto(BASE + "/module/" + idModule);
@@ -6936,25 +6952,15 @@ Source : Procédure statistiques — section 5`;
   const trace = (moduleId) => pi.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId } });
   assert.equal((await trace(idModule)).status(), 403, "poste : aucune trace sur un module fermé");
   assert.deepEqual(await (await trace("comportement-zac")).json(), { ok: true }, "poste : trace de lecture dans son programme");
-  // Module sans question (05/10/2026) : à son programme, visible dans « Mes modules », grisé et sans lien ; page,
-  // évaluation, document et trace fermés, avec leur motif.
-  await pi.goto(BASE + "/?parcours=integration");
-  await pi.waitForSelector("#composer h2:has-text('Mon programme')");
-  const carteSansQuestion = pi.locator("#modules article.carte--module:has(h3:has-text('Module sans question test'))");
-  assert.equal(await carteSansQuestion.count(), 1, "poste : le module sans question reste visible");
-  // Sa carte est dans un grand module replié par défaut : on le déplie pour voir la pastille comme l'agent la voit.
-  const groupeSansQuestion = pi.locator("#modules details.groupe-modules:has(h3:has-text('Module sans question test'))");
-  if ((await groupeSansQuestion.count()) === 1 && !(await groupeSansQuestion.evaluate((d) => d.open))) {
-    await groupeSansQuestion.locator("> summary").click();
-    await carteSansQuestion.waitFor();
+  // Module sans question (05/10/2026) : à son programme, visible sur l'accueil, grisé et sans lien (vérifié plus haut) ;
+  // page, évaluation, document et trace fermés, avec leur motif.
+  assert.equal(await pi.locator(`.grille-pastilles > li[data-module='${idSansQuestion}']`).count(), 1, "poste : le module sans question reste visible");
+  for (const largeur of [320, 390]) {
+    await pi.goto(BASE + "/accueil");
+    await pi.setViewportSize({ width: largeur, height: 780 });
+    await detailEntier(pi.locator(`.grille-pastilles > li[data-module='${idSansQuestion}']`), ".pastille-module", `accueil, ${largeur} px`);
   }
-  const pastilleSansQuestion = await lirePastille(carteSansQuestion);
-  assert.deepEqual(
-    [pastilleSansQuestion.etat, pastilleSansQuestion.mot, pastilleSansQuestion.detail],
-    ["ferme", "Fermé", "pas encore ouvert"],
-    "poste : le module sans question, « Fermé », pas encore ouvert",
-  );
-  assert.equal(await pi.locator("#modules a.carte-lien:has(h3:has-text('Module sans question test'))").count(), 0, "poste : sa carte ne s'ouvre pas");
+  await pi.setViewportSize({ width: 1280, height: 720 });
   assert.ok(!programmePoste.has(idSansQuestion), "poste : le module sans question n'est pas parmi ses modules ouverts");
   await pi.goto(BASE + "/module/" + idSansQuestion);
   await pi.waitForSelector("h1:has-text(\"Ce module n'est pas encore ouvert\")");
@@ -7120,31 +7126,29 @@ Source : Procédure statistiques — section 5`;
   await pp.fill("#rattachement input[name=code]", "2468");
   await pp.click("#rattachement button:has-text('Rattacher ma progression')");
   await pp.waitForURL(/\/accueil\?progression=ok/);
-  await pp.goto(BASE + "/");
-  await pp.waitForSelector("#modules h2:has-text('Mon parcours')");
-  await pp.waitForSelector("[role=status]:has-text('Votre tuteur a composé votre parcours')");
-  const cartesParcours = pp.locator("#modules .grille article.carte--module");
-  assert.equal(await cartesParcours.count(), choisis.length, "parcours : ses seuls modules");
-  const titresParcours = await cartesParcours.locator("h3").allInnerTexts();
-  const liensParcours = await pp.locator("#modules .grille a.carte-lien").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
-  assert.deepEqual(liensParcours.map((h) => /\/module\/([^?#]+)/.exec(h)[1]), choisis.slice(0, -1), "cartes ouvertes dans l'ordre du parcours, le module fermé sans lien");
-  const carteVerrou = cartesParcours.filter({ has: pp.locator(`.etiquette:text-is("n° ${choisis.length}")`) });
+  // Accueil en pastilles (questions 109 et 112) : les seuls modules du parcours, dans son ordre ; chacun ouvre son quiz,
+  // le module fermé grisé, sans lien, « Fermé — par le tutorat » écrit en clair.
+  await pp.goto(BASE + "/accueil");
+  const pastillesParcours = pp.locator(".grille-pastilles > li");
+  assert.deepEqual(await pastillesParcours.evaluateAll((l) => l.map((x) => x.dataset.module)), choisis, "parcours : ses seuls modules, dans son ordre");
+  const titresParcours = await pastillesParcours.locator(".pastille-module-titre").allInnerTexts();
+  const liensParcours = await pp.locator(".grille-pastilles a.pastille-module-corps").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
+  assert.deepEqual(liensParcours, choisis.slice(0, -1).map((id) => `/module/${id}/evaluation`), "pastilles ouvertes dans l'ordre du parcours, le module fermé sans lien");
+  const carteVerrou = pp.locator(`.grille-pastilles > li[data-module='${verrou}']`);
   const pastilleVerrou = await lirePastille(carteVerrou);
   assert.deepEqual([pastilleVerrou.etat, pastilleVerrou.mot, pastilleVerrou.detail], ["ferme", "Fermé", "par le tutorat"], "« par le tutorat » écrit en clair");
-  // La barre de badges dit l'état avec les mêmes mots que la carte (question 106) : un seul vocabulaire sur l'écran.
-  const nomsBadges = await pp.locator(".barre-badges li .visually-hidden").allInnerTexts();
-  assert.equal(
-    nomsBadges.filter((n) => n.endsWith(`${titresParcours[choisis.length - 1]} : Fermé — par le tutorat`)).length,
-    1,
-    "barre de badges : le module fermé, « Fermé — par le tutorat », comme sa carte",
-  );
-  // Sur téléphone, le détail passe à la ligne, entier, et la pastille reste dans sa carte.
+  // Sur téléphone, le détail passe à la ligne, entier, la pastille reste dans sa case, la page ne déborde pas.
   const vueParcours = pp.viewportSize();
   for (const largeur of [320, 390]) {
     await pp.setViewportSize({ width: largeur, height: 780 });
-    await detailEntier(carteVerrou, "article.carte--module", `poste, ${largeur} px`);
+    await detailEntier(carteVerrou, ".pastille-module", `accueil, ${largeur} px`);
+    assert.equal(await pp.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `accueil, ${largeur} px : aucun débord`);
   }
   await pp.setViewportSize(vueParcours);
+  // « Mes résultats » (question 127) : le parcours fixé, plus de choix Intégration / Maintien.
+  await pp.goto(BASE + "/");
+  await pp.waitForSelector("h1:text-is('Mes résultats')");
+  assert.match(await pp.locator(".panneau-titre .sur-titre").first().innerText(), /votre parcours, fixé par le tutorat/);
   assert.equal(await pp.locator(".nav-sections").count(), 0, "parcours : plus de choix Intégration / Maintien");
   // Le module fermé : page, évaluation et correction refusées, avec le motif.
   await pp.goto(BASE + "/module/" + verrou);
@@ -7169,24 +7173,7 @@ Source : Procédure statistiques — section 5`;
   } else {
     assert.ok(positionParcours.includes("dernier de la liste"), "le module fermé n'est jamais le suivant : " + positionParcours);
   }
-  // Accueil en pastilles (question 109) : les modules du parcours, dans son ordre ; le module fermé grisé, sans lien,
-  // « Fermé — par le tutorat ».
-  await pp.goto(BASE + "/accueil");
-  assert.deepEqual(
-    await pp.locator(".grille-pastilles > li").evaluateAll((l) => l.map((x) => x.dataset.module)),
-    choisis,
-    "accueil : les pastilles du parcours, dans son ordre",
-  );
-  const pastilleVerrouAccueil = pp.locator(`.grille-pastilles > li[data-module='${verrou}']`);
-  assert.equal(await pastilleVerrouAccueil.locator("a").count(), 0, "accueil : le module fermé sans lien");
-  const etatVerrouAccueil = await lirePastille(pastilleVerrouAccueil);
-  assert.deepEqual([etatVerrouAccueil.mot, etatVerrouAccueil.detail], ["Fermé", "par le tutorat"], "accueil : « Fermé — par le tutorat »");
-  for (const largeur of [320, 390]) {
-    await pp.setViewportSize({ width: largeur, height: 780 });
-    await detailEntier(pastilleVerrouAccueil, ".pastille-module", `accueil, ${largeur} px`);
-    assert.equal(await pp.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `accueil, ${largeur} px : aucun débord`);
-  }
-  await pp.setViewportSize(vueParcours);
+
   // Rattaché : les traces ne se posent que sur les modules ouverts du parcours.
   const traceParcours = (moduleId) => pp.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId } });
   const traceVerrou = await traceParcours(verrou);
@@ -7305,9 +7292,8 @@ Source : Procédure statistiques — section 5`;
   await page.waitForSelector(`[role=status]:has-text("Parcours enregistré : ${choisis.length} modules.")`);
   await pp.goto(BASE + "/module/" + verrou);
   assert.doesNotMatch(await pp.locator(".panneau-titre h1").first().innerText(), /^Ce module/, "module rouvert");
-  await pp.goto(BASE + "/");
-  await pp.waitForSelector("#modules h2:has-text('Mon parcours')");
-  assert.equal(await pp.locator("#modules .grille a.carte-lien").count(), choisis.length, "rouvert : toutes les cartes du parcours s'ouvrent");
+  await pp.goto(BASE + "/accueil");
+  assert.equal(await pp.locator(".grille-pastilles a.pastille-module-corps").count(), choisis.length, "rouvert : toutes les pastilles du parcours s'ouvrent");
   // Hors périmètre (06/10/2026) : le module N1c, hors du programme N1a du code, s'ajoute au parcours depuis la
   // fiche, en tête ; l'agent le voit, l'ouvre, s'y évalue et reçoit son document ; retiré du parcours, il lui est
   // de nouveau refusé, hors programme.
@@ -7336,11 +7322,10 @@ Source : Procédure statistiques — section 5`;
   await page.waitForSelector(`[role=status]:has-text("Parcours enregistré : ${choisis.length + 1} modules, dont 1 hors périmètre.")`);
   await page.waitForSelector("text=dont 1 hors périmètre. Avancement");
   assert.equal((await idsParcours())[0], idModule, "parcours relu : le module hors périmètre en tête de la liste");
-  await pp.goto(BASE + "/");
-  await pp.waitForSelector("#modules h2:has-text('Mon parcours')");
-  const liensHors = await pp.locator("#modules .grille a.carte-lien").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
-  assert.equal(liensHors.length, choisis.length + 1, "hors périmètre : une carte de plus, ouverte");
-  assert.equal(/\/module\/([^?#]+)/.exec(liensHors[0])[1], idModule, "hors périmètre : la première carte du parcours");
+  await pp.goto(BASE + "/accueil");
+  const liensHors = await pp.locator(".grille-pastilles a.pastille-module-corps").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
+  assert.equal(liensHors.length, choisis.length + 1, "hors périmètre : une pastille de plus, ouverte");
+  assert.equal(liensHors[0], `/module/${idModule}/evaluation`, "hors périmètre : la première pastille du parcours");
   await pp.goto(BASE + "/module/" + idModule);
   assert.doesNotMatch(await pp.locator(".panneau-titre h1").first().innerText(), /^Ce module/, "hors périmètre : la page du module s'ouvre");
   assert.ok(
@@ -7372,10 +7357,11 @@ Source : Procédure statistiques — section 5`;
   await page.click("button:has-text('Retirer le parcours')");
   await page.waitForURL(/ok=parcours-retire/);
   await page.waitForSelector("text=Pas de parcours fixé");
+  await pp.goto(BASE + "/accueil");
+  const programmeRevenu = await pp.locator(".grille-pastilles > li").evaluateAll((l) => l.map((x) => x.dataset.module));
+  assert.ok(programmeRevenu.length > choisis.length && programmeRevenu.includes(horsParcours), "retiré : tout le programme du code revient sur l'accueil");
   await pp.goto(BASE + "/");
-  await pp.waitForSelector("#composer h2:has-text('Mon programme')");
-  await pp.waitForSelector("h2:has-text('Socle transversal')");
-  assert.equal(await pp.locator("#modules h2:has-text('Mon parcours')").count(), 0, "retiré : plus de parcours");
+  await pp.locator(".nav-sections a:text-is('Intégration')").waitFor();
   await ctxParcours.close();
   // Fixé de nouveau — tout le programme, coché par défaut —, le parcours part avec la purge de la progression.
   await page.waitForLoadState("networkidle");
@@ -7395,7 +7381,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent, rattaché par son code personnel, voit ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; entraînement fermé par défaut, permis par la case de la fiche puis refermé, la trace conservée (questions 140 et 141) ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
+  await ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent, rattaché par son code personnel, voit sur son accueil ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; entraînement fermé par défaut, permis par la case de la fiche puis refermé, la trace conservée (questions 140 et 141) ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
 
   // 14d quaterdecies. tuteur en formation (06/10/2026, question 104, choix b) : un code de tutorat se relie à un
   //          identifiant depuis l'administration ; le tuteur garde sa session de tutorat et bascule « En formation »

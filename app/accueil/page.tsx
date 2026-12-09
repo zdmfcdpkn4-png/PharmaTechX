@@ -91,7 +91,7 @@ async function AccueilPoste({
           )}
         </section>
         <p className="accueil-liens">
-          <Link href="/">Mon programme</Link>
+          <Link href="/">Mes résultats</Link>
           <Link href="/donnees-personnelles">Vos données</Link>
         </p>
       </>
