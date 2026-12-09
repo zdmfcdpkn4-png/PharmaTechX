@@ -6805,8 +6805,28 @@ Source : Procédure statistiques — section 5`;
     data: { nature: "entrainement", moduleId: "critere-b1-02", justes: 1, total: 1, points: 1, tirage: "e2e" },
   });
   assert.equal(traceSansParcours.status(), 403, "sans parcours : fin d'entraînement refusée");
-  // Le programme : la composition du code, montrée sur l'accueil, rien à choisir ; le menu ne propose plus de composer.
+  // Menu du poste (question 129) : l'accueil, « Mes résultats », les Repères en une entrée et « Vos données » ; pas de
+  // barre de recherche ; Mode zone et Quitter restent.
   await pi.goto(BASE + "/accueil");
+  assert.deepEqual(
+    await pi.locator("#volet-principal a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))),
+    ["/accueil", "/", "/reperes", "/donnees-personnelles"],
+    "menu du poste : quatre entrées",
+  );
+  await pi.locator(`#volet-principal a[href='/']:has-text('Mes résultats'):has-text('${agentImpose}')`).waitFor();
+  assert.equal(await pi.locator(".recherche-entete").count(), 0, "menu du poste : pas de barre de recherche");
+  assert.equal(await pi.locator(".entete-actions .bouton-zone").count(), 1, "Mode zone reste");
+  assert.equal(await pi.locator(".entete-actions button[aria-label$='quitter']").count(), 1, "Quitter reste");
+  await pi.click("button.bouton-menu");
+  await pi.waitForSelector(".acces-rapide--ouvert");
+  assert.deepEqual(
+    [...new Set(await pi.locator(".acces-rapide a[href]").evaluateAll((l) => l.map((a) => a.getAttribute("href"))))].filter((h) => !h.startsWith("/module/")),
+    ["/accueil", "/", "/reperes", "/donnees-personnelles"],
+    "accès rapide du poste : les mêmes entrées",
+  );
+  await pi.keyboard.press("Escape");
+  await pi.waitForSelector(".acces-rapide", { state: "hidden" });
+  // Le programme : la composition du code, montrée sur l'accueil, rien à choisir ; le menu ne propose plus de composer.
   assert.equal((await pi.locator(".accueil-titre .sur-titre").innerText()).trim(), "Parcours Chimiothérapie · N1a", "poste : filière et niveau du code");
   assert.equal(await pi.locator("a[href='/#composer']").count(), 0, "poste : plus d'entrée « Composer le programme »");
   // « Mes résultats » (question 127) : / montre le rapport, « Ma progression » et les documents du profil ; ni tuiles,
@@ -6995,7 +7015,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sans rattachement (question 121), quiz, évaluation, entraînement, trace et document refusés, « me détacher » ramène au rattachement ; réglage de l'agent en trois pastilles, une phrase de règles et « M'évaluer », le reste dans « Détails » (question 115) ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
+  await ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sans rattachement (question 121), quiz, évaluation, entraînement, trace et document refusés, « me détacher » ramène au rattachement ; menu du poste en quatre entrées, sans barre de recherche (question 129) ; réglage de l'agent en trois pastilles, une phrase de règles et « M'évaluer », le reste dans « Détails » (question 115) ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
 
   // 14d terdecies. parcours d'un agent (question 103, choix a, 05/10/2026) : composé sur sa fiche parmi les
   //          modules que son code de poste relié lui ouvre — cochés, rangés, le dernier fermé —, l'aperçu les

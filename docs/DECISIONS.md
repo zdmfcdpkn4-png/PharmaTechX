@@ -9161,6 +9161,19 @@ Les entrées suivent les nouvelles adresses de l'accueil (question 109) et de
 Menu sur téléphone. La vérification des entrées du menu dans le parcours de
 bout en bout est à adapter.
 
+**Fait (09/12/2026).** Dans `app/layout.tsx`, pour une session de poste hors
+mode test, le volet et l'accès rapide ont quatre entrées directes : Accueil
+(« Mon habilitation », /accueil, ses modules en pastilles), « Mes résultats »
+(/, rapport et progression, avec l'identifiant rattaché), Repères (/reperes)
+et l'onglet RGPD (« Vos données et vos droits »). La barre « Rechercher un
+écran » de l'en-tête n'est pas rendue ; Mode zone et Quitter restent. Le
+tutorat, l'administration et le mode test gardent leur menu.
+
+**Vérifié.** `npm run verifier` vert. Parcours de bout en bout, sous le profil
+imposé : liens du volet (les quatre, dans l'ordre), identifiant porté par
+« Mes résultats », mêmes entrées dans l'accès rapide, pas de barre de
+recherche, Mode zone et Quitter présents.
+
 ## Mode zone : une liste de composants agrandis (08/12/2026, question 130, choix b)
 
 **Question.** Le mode zone passe body à 18 px, mais les tailles en rem

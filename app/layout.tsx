@@ -121,7 +121,22 @@ export default async function RootLayout({
   const progressionVisible = conservation && baseConfiguree();
   // Profil imposé (05/10/2026, `lib/profil-impose.ts`) : un code de poste ne compose pas son programme.
   const impose = profilImpose(session, baseConfiguree());
-  const groupes: GroupeRail[] = [
+  // Menu du poste (question 129, choix a, 08/12/2026) : ce qui sert au quiz. L'accueil (ses modules en pastilles,
+  // question 109), « Mes résultats » (/, qui réunit « Ma progression » et « Mes évaluations », question 127),
+  // les Repères en une entrée, et « Vos données », à un geste de chaque écran (décision RGPD du 22/09/2026). Pas de
+  // barre de recherche ; Mode zone et Quitter restent. Le tutorat, l'administration et le mode test gardent le leur.
+  const groupesPoste: GroupeRail[] = [
+    { id: "accueil", titre: "Accueil", tete: true, liens: [{ href: "/accueil", libelle: "Mon habilitation" }] },
+    {
+      id: "formation",
+      titre: "Mes résultats",
+      tete: true,
+      liens: [{ href: "/", libelle: conservation ? "Rapport et progression" : "Rapport de session", indice: ratt?.identifiant }],
+    },
+    { id: "reperes", titre: "Repères", tete: true, liens: [{ href: "/reperes", libelle: "Dispositif, barème, questions" }] },
+    { id: "rgpd", titre: "RGPD", onglet: true, liens: [{ href: "/donnees-personnelles", libelle: "Vos données et vos droits" }] },
+  ];
+  const groupes: GroupeRail[] = impose ? groupesPoste : [
     // Accueil en tête du menu (question 91, choix a) : le chemin de l'agent, le circuit de la gestion.
     {
       id: "accueil",
@@ -133,8 +148,7 @@ export default async function RootLayout({
       id: "formation",
       titre: "Formation",
       liens: [
-        // Pour l'agent, ses modules sont sur l'accueil (questions 109 et 127).
-        { href: impose ? "/accueil" : "/#modules", libelle: "Mes modules" },
+        { href: "/#modules", libelle: "Mes modules" },
         ...(impose ? [] : [{ href: "/#composer", libelle: "Composer le programme" }]),
         ...(progressionVisible
           ? [{ href: "/#progression", libelle: "Ma progression", indice: ratt?.identifiant }]
@@ -441,7 +455,8 @@ export default async function RootLayout({
 
               {/* La recherche de l'accès rapide, mise en vue (question 93, choix b) : après la
                   connexion seulement — avant, le panneau ne mène à aucun écran. */}
-              {avantConnexion ? null : <BarreRecherche />}
+              {/* Pas de barre de recherche pour le poste (question 129, choix a). */}
+              {avantConnexion || impose ? null : <BarreRecherche />}
 
               {/* Second logo d'unité, à l'opposé du premier (19/09/2026) : le
                   mandala et le logo HdV tiennent la gauche, le monogramme P

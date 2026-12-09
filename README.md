@@ -254,7 +254,9 @@ profil ; la mention « parcours dégradé » d'un programme à la carte et le ch
 Intégration ou Maintien (tant qu'aucun parcours n'est fixé) restent ; tuiles,
 recherche, carte « Mon programme » et liste des modules disparaissent. Sans
 parcours fixé, l'accueil réunit les modules de l'intégration puis ceux du
-seul maintien. Un code de poste ouvre sur le programme de son
+seul maintien. Son menu (question 129) tient en quatre entrées : Accueil,
+« Mes résultats », Repères et « Vos données », sans barre de recherche ; Mode
+zone et Quitter restent. Un code de poste ouvre sur le programme de son
 code — filière et niveau, ou programme à la carte, fixés par le tuteur ou
 l'administrateur — sans pouvoir le changer, et n'ouvre que les modules de ce
 programme : page, documents et évaluation (05/10/2026, question 101). Un
