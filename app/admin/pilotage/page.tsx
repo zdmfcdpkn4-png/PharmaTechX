@@ -9,7 +9,7 @@ import { getTousModulesAvecDeposes } from "@/content/store";
 import { criteres, maintien } from "@/content/habilitation";
 import { listeBlocs } from "@/content/blocs-db";
 import { compterSignalementsOuverts, totauxQuestions } from "@/content/banque-db";
-import { LIBELLES_ATTENTE, PERIODES, attenteDe, classerCriteres, libelleAnciennete, moisContinus, part, questionsDifficiles, quizAnciens, tranchesScores } from "@/lib/pilotage";
+import { LIBELLES_ATTENTE, PERIODES, attenteDe, classerCriteres, libelleAnciennete, libelleLienAttente, moisContinus, part, perimetreHorsRapports, questionsDifficiles, quizAnciens, tranchesScores } from "@/lib/pilotage";
 import {
   anciennetesQuiz,
   bilanParCritere,
@@ -55,7 +55,8 @@ export const dynamic = "force-dynamic";
  * a) : chiffres-clés, verdicts, évolution, répartition des scores et
  * classement par critère gardés ; « Questions les plus manquées » renvoie aux
  * Statistiques ; la liste « En attente d'un acte » devient des liens chiffrés
- * vers Rapports filtré ; l'ancienneté des quiz passe dans Personnel. Le
+ * vers Rapports filtré (sans chiffre sous un filtre filière, niveau ou bloc,
+ * question 146) ; l'ancienneté des quiz passe dans Personnel. Le
  * tutorat garde son Pilotage, sauf les notices, retirées pour les deux rôles
  * (questions 123 et 143).
  */
@@ -103,7 +104,9 @@ export default async function Pilotage({
   const admin = session?.role === "admin";
   // Liens chiffrés de l'administration (question 132) : chacun mène à Rapports sous l'étape, et sous le module et
   // le début de la période s'ils sont choisis — filière, niveau et bloc n'y ont pas de filtre — ; son nombre est
-  // celui que cette liste montre.
+  // celui que cette liste montre. Sous un filtre filière, niveau ou bloc, que Rapports n'a pas, le lien perd son
+  // nombre et garde sa cible (question 146, choix a) : la requête des comptes n'est alors pas lue.
+  const sansNombre = perimetreHorsRapports({ filiere, niveau, bloc });
   const duRapports = filtre.depuis
     ? new Date(filtre.depuis).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })
     : undefined;
@@ -117,7 +120,7 @@ export default async function Pilotage({
         rapportsEnAttente(filtre),
         effectifAgents(),
         admin ? Promise.resolve([]) : anciennetesQuiz(filtre),
-        admin ? comptesParEtape({ moduleId: moduleId || undefined, du: duRapports }) : Promise.resolve(null),
+        admin && !sansNombre ? comptesParEtape({ moduleId: moduleId || undefined, du: duRapports }) : Promise.resolve(null),
       ])
     : [null, [], [], [], [], [], { actifs: 0, total: 0 }, [], null];
   // Question 49, choix b : l'ancienneté du dernier quiz validé, jamais une échéance.
@@ -326,16 +329,14 @@ export default async function Pilotage({
                 </div>
                 <ul className="liens-attente">
                   {ETAPES_EN_ATTENTE.map((e) => {
-                    const n = parEtape?.[e] ?? 0;
-                    const libelle = ETAPES_RAPPORT.find((x) => x.valeur === e)?.libelle.toLowerCase() ?? e;
+                    const n = sansNombre ? null : (parEtape?.[e] ?? 0);
+                    const libelle = ETAPES_RAPPORT.find((x) => x.valeur === e)?.libelle ?? e;
                     const params: [string, string][] = [["etape", e]];
                     if (moduleId) params.push(["module", moduleId]);
                     if (duRapports) params.push(["du", duRapports]);
                     return (
                       <li key={e}>
-                        <Link href={adresseFiltree("/admin/rapports", params)}>
-                          {n} {libelle}
-                        </Link>
+                        <Link href={adresseFiltree("/admin/rapports", params)}>{libelleLienAttente(libelle, n)}</Link>
                       </li>
                     );
                   })}

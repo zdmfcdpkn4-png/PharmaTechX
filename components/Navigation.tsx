@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { PictoMenu, type ThemeMenu } from "./PictoMenu";
 import { BoutonRevoirTutoriel } from "./Tutoriel";
-import { groupePorteLaPage, relevePage, type IdGroupe } from "@/lib/rail";
+import { groupePorteLaPage, relevePage, sousTitreOnglet, type IdGroupe } from "@/lib/rail";
 
 export interface LienRail {
   href: string;
@@ -134,6 +134,8 @@ export function Navigation({
   const onglet = (g: GroupeRail) => {
     const l = g.liens?.[0];
     if (!l) return null;
+    // Pas de sous-titre qui répète l'intitulé : l'accueil de l'administration se dit « Accueil » (question 149).
+    const detail = sousTitreOnglet(g.titre, l.libelle);
     return (
       <Link
         key={g.id}
@@ -145,11 +147,13 @@ export function Navigation({
           <PictoMenu theme={g.id} taille={15} />
           {g.titre}
         </span>
-        <span className="rail-onglet-detail">
-          {l.libelle}
-          {/* L'identifiant rattaché, sur « Mes résultats » du poste (question 129). */}
-          {l.indice ? <> · <span className="indice">{l.indice}</span></> : null}
-        </span>
+        {detail || l.indice ? (
+          <span className="rail-onglet-detail">
+            {detail}
+            {/* L'identifiant rattaché, sur « Mes résultats » du poste (question 129). */}
+            {l.indice ? <>{detail ? " · " : ""}<span className="indice">{l.indice}</span></> : null}
+          </span>
+        ) : null}
       </Link>
     );
   };

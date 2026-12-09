@@ -270,7 +270,8 @@ async function AccueilAdministration({ total, conservation, arrets }: { total: n
         <p className="sur-titre">
           {LIBELLES_ROLE.admin} · {total === 0 ? "rien en attente" : `${total} en attente`}
         </p>
-        <h1>Visas et résultats</h1>
+        {/* Question 149 (choix b) : « Accueil », comme pour les autres rôles ; le contenu ne change pas. */}
+        <h1>Accueil</h1>
         <p>
           <strong>Valider un module à l&apos;écran ne vaut pas habilitation.</strong>
         </p>

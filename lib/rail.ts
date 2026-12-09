@@ -39,3 +39,13 @@ export function relevePage(
   if (racines.includes(c)) return false;
   return chemin.startsWith(`${c}/`);
 }
+
+/**
+ * Sous-titre d'un onglet du volet et de son entrée dans « Aller à » (accueil,
+ * RGPD) : le libellé de son lien, sauf quand il répète l'intitulé du groupe —
+ * l'accueil de l'administration, « Accueil » (question 149, choix b) —, où
+ * il n'y en a pas.
+ */
+export function sousTitreOnglet(titre: string, libelle: string): string | null {
+  return libelle === titre ? null : libelle;
+}

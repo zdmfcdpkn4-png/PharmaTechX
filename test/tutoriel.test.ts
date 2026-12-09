@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TUTORIEL, VERSION_TUTORIEL, cleTutoriel, etapesTutoriel, type ProfilTutoriel } from "../content/tutoriel";
+import { readFileSync } from "node:fs";
+import { TUTORIEL, VERSIONS_TUTORIEL, cleTutoriel, etapesTutoriel, type ProfilTutoriel } from "../content/tutoriel";
 
 const PROFILS: ProfilTutoriel[] = ["poste", "tuteur", "admin"];
 
@@ -77,9 +78,23 @@ test("le tutorat ne voit pas les écrans réservés à l'administration", () => 
 });
 
 test("la clé de mémorisation porte le profil et la version, jamais une personne", () => {
-  assert.equal(cleTutoriel("poste"), `fp-tutoriel-poste-v${VERSION_TUTORIEL}`);
+  for (const p of PROFILS) assert.equal(cleTutoriel(p), `fp-tutoriel-${p}-v${VERSIONS_TUTORIEL[p]}`);
   const cles = PROFILS.map(cleTutoriel);
   assert.equal(new Set(cles).size, 3, "deux profils partagent une clé");
+});
+
+test("question 154 (choix b) : la visite du poste passe en version 2, celles du tutorat et de l'administration restent en 1", () => {
+  // La visite corrigée au lot 2 revient une fois à chaque agent : sa clé change, l'ancienne ne la masque plus.
+  assert.equal(cleTutoriel("poste"), "fp-tutoriel-poste-v2");
+  assert.notEqual(cleTutoriel("poste"), "fp-tutoriel-poste-v1");
+  // Les deux autres ne reparaissent pas : leur clé est celle d'avant (la question 149 n'a pas touché leur texte).
+  assert.equal(cleTutoriel("tuteur"), "fp-tutoriel-tuteur-v1");
+  assert.equal(cleTutoriel("admin"), "fp-tutoriel-admin-v1");
+  assert.doesNotMatch(TUTORIEL.admin.map((e) => `${e.titre} ${e.texte} ${e.lien ?? ""}`).join(" "), /Visas et résultats/);
+  // La clé est lue et posée par le seul composant de la visite, au premier passage et à la fermeture.
+  const composant = readFileSync("components/Tutoriel.tsx", "utf8");
+  assert.match(composant, /if \(!localStorage\.getItem\(cleTutoriel\(profil\)\)\) \{/);
+  assert.match(composant, /localStorage\.setItem\(cleTutoriel\(profil\), new Date\(\)\.toISOString\(\)\);/);
 });
 
 test("les textes sont renseignés et tiennent en quelques lignes", () => {

@@ -338,7 +338,11 @@ export default async function Rapport({
             <input type="hidden" name="id" value={r.id} />
             <input type="hidden" name="qualite" value="pharmacien" />
             <label className="champ"><span>Commentaire (facultatif)</span><input type="text" name="commentaire" maxLength={500} /></label>
-            <div className="actions"><button type="submit" className="bouton">Apposer le visa pharmacien et clore</button></div>
+            {/* Question 148 (choix a) : la portée du geste, dite au bouton du visa, en une ligne. */}
+            <div className="actions">
+              <button type="submit" className="bouton">Apposer le visa pharmacien et clore</button>
+              <span className="legende">Il ne prononce pas l&apos;habilitation.</span>
+            </div>
           </form>
         </section>
       )}

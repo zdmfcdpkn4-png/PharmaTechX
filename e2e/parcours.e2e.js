@@ -638,6 +638,12 @@ Justification : cf. procédure interne.`,
   await page.reload();
   await page.waitForTimeout(400);
   assert.equal(await page.locator(".visite").count(), 0, "la visite revient après avoir été vue");
+  // Question 154 : seule la visite du poste change de version ; celle de l'administration garde sa clé v1.
+  assert.deepEqual(
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("fp-tutoriel-")).sort()),
+    ["fp-tutoriel-admin-v1"],
+    "visite de l'administration : clé de version 1, inchangée",
+  );
   // Sélecteur porté sur le volet : depuis le paquet A, le bouton existe en
   // deux endroits — le volet permanent et l'accès rapide, qui le porte sous
   // 62 rem où le volet est masqué.
@@ -1548,7 +1554,13 @@ Justification : cf. procédure interne.`,
   // circuit replié. Question 132 : le Pilotage de l'administration compte les rapports en attente, et chaque nombre
   // mène à Rapports filtré, qui montre ce qu'il compte (question 133 : l'étape filtrée en base).
   await page.goto(BASE + "/accueil");
-  await page.waitForSelector("h1:has-text('Visas et résultats')");
+  // Question 149 (choix b) : l'accueil du pharmacien s'appelle « Accueil », titre et menu, sans sous-titre répété.
+  await page.waitForSelector("h1:text-is('Accueil')");
+  assert.equal(await page.locator("h1:has-text('Visas et résultats')").count(), 0, "accueil : l'ancien titre a disparu");
+  const ongletAccueil = page.locator("#volet-principal > a.rail-onglet[href='/accueil']");
+  // textContent : l'intitulé est mis en capitales par la feuille de style.
+  assert.equal((await ongletAccueil.textContent()).replace(/\s+/g, " ").trim(), "Accueil", "menu : « Accueil », seul");
+  assert.equal(await ongletAccueil.locator(".rail-onglet-detail").count(), 0, "menu : pas de sous-titre");
   const aViserAccueil = page.locator("section[aria-labelledby='t-a-viser']");
   assert.equal((await aViserAccueil.locator(".section-titre .compte").innerText()).trim(), "1 rapport", "accueil : un rapport à viser");
   assert.equal(await aViserAccueil.locator(`a[href='${new URL(urlRapport).pathname}']`).innerText(), numero, "accueil : le rapport à viser, cliquable");
@@ -1562,6 +1574,31 @@ Justification : cf. procédure interne.`,
   assert.equal(await page.locator("table.tableau tbody tr").count(), 1, "rapports filtrés : lui seul");
   await page.goto(urlRapport);
   await ok("arrivée du pharmacien (question 113) : « À viser » en tête, le rapport visé par le tuteur cliquable, circuit replié ; Pilotage : lien chiffré vers Rapports filtré (questions 132 et 133)");
+  // Question 146 (choix a) : sous un filtre filière, niveau ou bloc, que Rapports n'a pas, les trois liens gardent
+  // leur cible et perdent leur chiffre — dans leur texte comme dans leur nom accessible.
+  for (const q of ["filiere=chimiotherapie", "niveau=N2", "bloc=1"]) {
+    await page.goto(BASE + "/admin/pilotage?" + q);
+    const liens = page.locator(".liens-attente a");
+    assert.deepEqual(
+      (await liens.allInnerTexts()).map((t) => t.trim()),
+      ["À arbitrer", "À viser par le tuteur", "À viser par le pharmacien"],
+      `pilotage (${q}) : liens sans chiffre`,
+    );
+    for (const nom of ["À arbitrer", "À viser par le tuteur", "À viser par le pharmacien"]) {
+      assert.equal(await page.locator(".liens-attente").getByRole("link", { name: nom, exact: true }).count(), 1, `pilotage (${q}) : nom accessible « ${nom} »`);
+    }
+    assert.equal(await page.locator(".liens-attente a").filter({ hasText: /\d/ }).count(), 0, `pilotage (${q}) : aucun nombre`);
+  }
+  const lienSansChiffre = page.locator(".liens-attente a", { hasText: "À viser par le pharmacien" });
+  assert.equal(new URL(await lienSansChiffre.getAttribute("href"), BASE).searchParams.get("etape"), "a_viser_pharmacien");
+  await lienSansChiffre.click();
+  await page.waitForURL((u) => new URL(u).pathname === "/admin/rapports" && new URL(u).searchParams.get("etape") === "a_viser_pharmacien");
+  assert.equal(await page.locator("table.tableau tbody tr", { hasText: numero }).count(), 1, "sans chiffre : même cible, le rapport y est");
+  // Sans ce filtre, rien ne change : le chiffre revient.
+  await page.goto(BASE + "/admin/pilotage?periode=30");
+  assert.equal((await page.locator(".liens-attente a", { hasText: "à viser par le pharmacien" }).innerText()).trim(), "1 à viser par le pharmacien", "sans filtre filière, niveau ni bloc : le chiffre");
+  await page.goto(urlRapport);
+  await ok("question 146 : sous un filtre filière, niveau ou bloc, les trois liens « En attente d'un acte » sans chiffre, même cible ; sans eux, chiffrés");
   // question 19 (choix b) : une question du tirage retirée après le visa du tuteur est signalée au pharmacien,
   // avec le score indicatif, sans bloquer son visa
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b1-02&statut=valide");
@@ -1572,6 +1609,11 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("text=À titre indicatif");
   await page.waitForSelector("h3:has-text('Visa du pharmacien')");
   await page.waitForSelector("text=Votre signature déposée sera incrustée");
+  // Question 148 (choix a) : la portée du visa, en une ligne, au bouton.
+  const actionsVisaPharmacien = page.locator(".actions", { has: page.locator("button:has-text('Apposer le visa pharmacien')") });
+  assert.equal((await actionsVisaPharmacien.locator(".legende").innerText()).trim(), "Il ne prononce pas l'habilitation.", "visa du pharmacien : la phrase au bouton");
+  assert.equal(await page.locator("text=Il ne prononce pas l'habilitation.").count(), 1, "une seule fois");
+  await capture("q148-visa-pharmacien", page.locator("section.carte", { has: page.locator("h3:has-text('Visa du pharmacien')") }));
   await page.click("button:has-text('Apposer le visa pharmacien')");
   await page.waitForSelector("text=Clos — visé par le pharmacien responsable");
   await page.waitForSelector("img[alt='Signature — Administrateur initial']");
@@ -3275,6 +3317,24 @@ Justification : cf. procédure interne.`,
   for (const t of textesVisite) assert.doesNotMatch(t, /Le sommaire liste|Rattachez votre progression|Découverte sert à lire/, "visite : plus de texte devenu faux");
   await page.keyboard.press("Escape");
   await visitePoste.waitFor({ state: "detached", timeout: 3000 });
+  // Question 154 (choix b) : la visite du poste est en version 2. Un agent qui n'avait vu que la version 1 la
+  // revoit une fois ; tutorat et administration gardent leur clé de version 1.
+  const clesVisite = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("fp-tutoriel-")).sort());
+  assert.deepEqual(await clesVisite(), ["fp-tutoriel-admin-v1", "fp-tutoriel-poste-v2", "fp-tutoriel-tuteur-v1"], "visite du poste vue : clé de version 2");
+  await page.evaluate(() => {
+    localStorage.removeItem("fp-tutoriel-poste-v2");
+    localStorage.setItem("fp-tutoriel-poste-v1", new Date().toISOString());
+  });
+  await page.reload();
+  await visitePoste.waitFor({ timeout: 8000 });
+  assert.match(await visitePoste.innerText(), /étape 1 sur 5/i, "vue en version 1 seulement : la visite corrigée revient");
+  await page.keyboard.press("Escape");
+  await visitePoste.waitFor({ state: "detached", timeout: 3000 });
+  await page.reload();
+  await page.waitForTimeout(400);
+  assert.equal(await visitePoste.count(), 0, "revue une fois, elle ne revient plus");
+  await page.evaluate(() => localStorage.removeItem("fp-tutoriel-poste-v1"));
+  await ok("question 154 : visite du poste en version 2, revue une fois par qui n'avait vu que la version 1 ; tutorat et administration en version 1");
   await page.waitForSelector("h1:has-text('Qui êtes-vous ?')");
   for (const chemin of ["/accueil", "/", "/module/comportement-zac", "/module/comportement-zac/evaluation"]) {
     await page.goto(BASE + chemin);
@@ -4433,6 +4493,12 @@ Justification : cf. procédure interne.`,
   await fObligatoire.locator("label.option input").first().check();
   await validerEvaluation();
   await page.waitForSelector(".resultat-entete");
+  // Question 152 : la gestion garde la phrase de lib/decision.ts ; seule la vue de l'agent la reformule.
+  assert.equal((await page.locator(".resultat-entete h2").innerText()).trim(), "Critère non acquis", "gestion : un échec");
+  assert.equal(await page.locator(".resultat-entete--agent").count(), 0, "gestion : pas la vue de l'agent");
+  const explicationGestion = (await page.locator(".resultat-entete + p.encart").innerText()).trim();
+  assert.ok(explicationGestion.endsWith("Reprise du module puis nouveau tirage."), "gestion : « Reprise du module puis nouveau tirage. » — " + explicationGestion);
+  assert.doesNotMatch(explicationGestion, /Reprenez le module/, "gestion : pas la consigne de l'agent");
   assert.match(
     await page.locator("p.legende", { hasText: "Niveau cible N3" }).innerText(),
     /questions de tous niveaux\. Posées : 1 de niveau « Expert », 9 sans niveau ; 1 obligatoire\./,
@@ -4504,7 +4570,7 @@ Justification : cf. procédure interne.`,
   // tests », le circuit replié ; la phrase d'habilitation reste, stockage et conservation passent dans Réglages.
   // Le circuit garde ses six arrêts ; ce qui attend, compté comme « À faire » (question 91, choix a).
   await page.goto(BASE + "/accueil");
-  await page.waitForSelector("h1:has-text('Visas et résultats')");
+  await page.waitForSelector("h1:text-is('Accueil')");
   assert.ok(
     (await page.locator(".panneau-titre").innerText()).includes("Valider un module à l'écran ne vaut pas habilitation."),
     "accueil : la phrase d'habilitation reste",
@@ -6588,6 +6654,7 @@ Source : Procédure statistiques — section 5`;
       await page.goto(BASE + "/admin/rapports/e2e143-1");
       await page.locator(".encart", { hasText: "Le visa du pharmacien responsable demande un code d'administration." }).waitFor();
       assert.equal(await page.locator("h3:has-text('Visa du pharmacien responsable')").count(), 0, "tutorat, fiche : pas de visa du pharmacien");
+      assert.equal(await page.locator("text=Il ne prononce pas l'habilitation").count(), 0, "tutorat, fiche : la phrase du visa du pharmacien suit son formulaire (question 148)");
     } finally {
       await c.query("DELETE FROM rapports WHERE id LIKE 'e2e143-%'").catch(() => undefined);
       await c.end();
@@ -7406,6 +7473,11 @@ Source : Procédure statistiques — section 5`;
   }
   await pi.waitForSelector(".encart:has-text('ne vaut pas habilitation')");
   assert.ok((await pi.locator(".resultat-entete--agent + p.encart").innerText()).trim().length > 0, "explication du verdict en clair");
+  // Question 152 (choix b) : un échec dit à l'agent ce qu'il peut faire, sans le mot « tirage » de la gestion.
+  assert.equal((await entete.locator("h2").innerText()).trim(), "Critère non acquis", "corrigé de l'agent : un échec (une seule réponse sur dix)");
+  const explicationAgent = (await pi.locator(".resultat-entete--agent + p.encart").innerText()).trim();
+  assert.ok(explicationAgent.endsWith("Reprenez le module, puis repassez le quiz."), "agent : nouvelle consigne — " + explicationAgent);
+  assert.doesNotMatch(explicationAgent, /tirage/, "agent : plus « Reprise du module puis nouveau tirage »");
   for (const libelle of ["Rapport de session", "Mes modules"]) {
     await pi.locator(`.actions a:has-text('${libelle}')`).waitFor();
   }

@@ -21,6 +21,7 @@ import { justificationsParOption } from "@/content/justifications";
 import { actionDetacher } from "@/app/actions-progression";
 import type { DetailQuestion, ResultatEvaluation } from "@/app/api/evaluation/route";
 import { LIBELLES_VERDICT, decider, expliquerVerdict } from "@/lib/decision";
+import { expliquerVerdictAgent } from "@/lib/verdict-agent";
 import { useSessionFormation } from "./SessionFormation";
 import { SchemaQuestion } from "./SchemaQuestion";
 import { OrdreQuestion } from "./OrdreQuestion";
@@ -1661,8 +1662,9 @@ export function Evaluation({
             </div>
           </div>
 
+          {/* Question 152 (choix b) : un échec dit à l'agent « Reprenez le module, puis repassez le quiz. ». */}
           <p className={`encart${decision.verdictBrut === "acquis" ? "" : " encart--attention"}`}>
-            {expliquerVerdict(decision)}
+            {expliquerVerdictAgent(decision)}
           </p>
 
           <nav className="corrige-pastilles" aria-label="Questions du corrigé">

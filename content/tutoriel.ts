@@ -38,15 +38,20 @@ export interface EtapeTutoriel {
 }
 
 /**
- * Version du contenu. L'incrémenter fait reparaître la visite à tous : c'est
- * un acte délibéré, réservé à une refonte des écrans, pas à une correction de
- * formulation.
+ * Version du contenu, par profil. L'incrémenter fait reparaître la visite de
+ * ce profil à tous ceux qui l'ont vue : c'est un acte délibéré, réservé à une
+ * refonte des écrans, pas à une correction de formulation.
+ *
+ * Poste en version 2 (09/12/2026, question 154, choix b) : la visite corrigée
+ * au lot 2 (question 134), dont l'ancienne version portait une phrase devenue
+ * fausse, revient une fois à chaque agent. Tutorat et administration restent
+ * en version 1 : leur clé ne change pas, leur visite ne reparaît pas.
  */
-export const VERSION_TUTORIEL = 1;
+export const VERSIONS_TUTORIEL: Readonly<Record<ProfilTutoriel, number>> = { poste: 2, tuteur: 1, admin: 1 };
 
 /** Clé de mémorisation sur le poste. Ne désigne personne : un profil, pas un agent. */
 export function cleTutoriel(profil: ProfilTutoriel): string {
-  return `fp-tutoriel-${profil}-v${VERSION_TUTORIEL}`;
+  return `fp-tutoriel-${profil}-v${VERSIONS_TUTORIEL[profil]}`;
 }
 
 const POSTE: EtapeTutoriel[] = [

@@ -7,7 +7,7 @@ import { ContexteMenu } from "./Menu";
 import type { GroupeRail } from "./Navigation";
 import { PictoMenu, type ThemeMenu } from "./PictoMenu";
 import { caractereDeRecherche, nomAccessible, totalEnAttente, type ItemAttente } from "@/content/acces-rapide";
-import { groupePorteLaPage, relevePage } from "@/lib/rail";
+import { groupePorteLaPage, relevePage, sousTitreOnglet } from "@/lib/rail";
 import { DERNIER, type DernierModule } from "./LectureModule";
 import { BoutonRevoirTutoriel } from "./Tutoriel";
 
@@ -111,7 +111,8 @@ function entreesDuVolet(groupes: GroupeRail[], administration: GroupeRail | null
       // Entrée directe, comme l'onglet du volet : l'intitulé du groupe, puis
       // celui de la page. Les deux restent dans le texte que filtre la recherche.
       const l = g.liens?.[0];
-      if (l) out.push({ cle: `${g.id}:${l.href}`, zone: "aller", libelle: g.titre, detail: l.libelle, href: l.href, groupe: l.libelle, picto: g.id });
+      // Sans sous-titre qui répète l'intitulé (« Accueil » de l'administration, question 149).
+      if (l) out.push({ cle: `${g.id}:${l.href}`, zone: "aller", libelle: g.titre, detail: sousTitreOnglet(g.titre, l.libelle) ?? undefined, href: l.href, groupe: l.libelle, picto: g.id });
       continue;
     }
     const repli = { cle: g.id, porteLaPage: groupePorteLaPage(g.id, chemin) };

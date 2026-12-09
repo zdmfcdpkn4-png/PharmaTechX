@@ -26,9 +26,13 @@ export interface EtatMenuGestion {
   comptes: { signalements: number; contenusAVerifier: number; actesRapports: number };
 }
 
-/** Intitulé de l'accueil au menu : le circuit pour le tutorat, visas et résultats pour l'administration (question 113). */
+/**
+ * Intitulé de l'accueil au menu : le circuit pour le tutorat ; « Accueil » pour l'administration (question 149,
+ * choix b), le titre de sa page. Égal à l'intitulé du groupe, il n'est pas répété en sous-titre : le volet et
+ * l'accès rapide montrent alors « Accueil » seul (`sousTitreOnglet`, `lib/rail.ts`).
+ */
 export function libelleAccueilGestion(role: "tuteur" | "admin"): string {
-  return role === "admin" ? "Visas et résultats" : "Le circuit";
+  return role === "admin" ? "Accueil" : "Le circuit";
 }
 
 const caches = (liens: LienRail[]): LienRail[] => liens.map((l) => ({ ...l, rechercheSeule: true }));

@@ -249,3 +249,23 @@ export function libelleAnciennete(mois: number): string {
   if (mois === 1) return "il y a 1 mois";
   return `il y a ${mois} mois`;
 }
+
+/**
+ * Les liens « En attente d'un acte » de l'administration (question 132) mènent
+ * à Rapports, qui n'a de filtre ni par filière, ni par niveau, ni par bloc.
+ * Sous l'un de ces trois filtres, leur nombre compterait au-delà du périmètre
+ * du reste du Pilotage : il disparaît, le lien garde sa cible (question 146,
+ * choix a). Sans eux, le nombre reste, celui de la liste ouverte.
+ */
+export function perimetreHorsRapports(f: { filiere: string; niveau: string; bloc: number | null }): boolean {
+  return Boolean(f.filiere || f.niveau || f.bloc !== null);
+}
+
+/**
+ * Texte d'un de ces liens, qui en est aussi le nom accessible : « 2 à viser
+ * par le pharmacien » avec un nombre, « À viser par le pharmacien » sans
+ * (`null` : périmètre hors de Rapports, `perimetreHorsRapports`).
+ */
+export function libelleLienAttente(libelle: string, n: number | null): string {
+  return n === null ? libelle : `${n} ${libelle.toLowerCase()}`;
+}

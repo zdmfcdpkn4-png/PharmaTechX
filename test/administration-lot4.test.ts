@@ -349,7 +349,7 @@ test("menu de l'administration allégé : sans Formation, Questions à quatre li
   const formation = groupes.find((g) => g.id === "formation")!;
   assert.equal(liensVisibles(formation.liens ?? []).length, 0, "Formation hors du menu");
   assert.deepEqual(hrefs(formation.liens ?? []), ["/#modules", "/#composer", "/#progression", "/#rapport"], "mais dans la recherche");
-  assert.equal(groupes.find((g) => g.id === "accueil")!.liens![0].libelle, "Visas et résultats");
+  assert.equal(groupes.find((g) => g.id === "accueil")!.liens![0].libelle, "Accueil", "question 149 : l'accueil du pharmacien s'appelle « Accueil »");
   // Rien ne se perd : 26 liens d'administration avant, autant trouvables après.
   assert.equal(admin.flatMap((s) => s.liens).length, 26);
   const tous = [...groupes.flatMap((g) => g.liens ?? []), ...admin.flatMap((s) => s.liens)];
