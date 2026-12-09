@@ -14,7 +14,9 @@ import { nomAccessible, pastilleDuModule } from "@/content/pastille-etat";
  * pastille par module de son programme, dans l'ordre de son parcours
  * (question 103) — vignette de 72 px, titre court, pastille d'état (question
  * 106). Le nom accessible porte le titre et l'état. Un module sans question,
- * ou fermé par le tutorat, reste grisé et sans lien.
+ * ou fermé par le tutorat, reste grisé et sans lien. Toucher une pastille
+ * ouvre le lancement du quiz du module (question 112, choix a), où « Revoir
+ * le module » mène au cours.
  *
  * L'état vient de la mémoire de session (`SessionFormation`) — l'historique
  * conservé de l'agent rattaché — et des repères de lecture de ce poste,
@@ -48,7 +50,7 @@ export function GrilleModules({ modules }: { modules: EtapeReprise[] }) {
         return (
           <li key={m.id} className={`pastille-module${ouvre ? "" : " est-ferme"}`} data-module={m.id}>
             {ouvre ? (
-              <Link href={`/module/${m.id}`} className="pastille-module-corps" aria-label={`${m.titre} — ${nomAccessible(pastille)}`}>
+              <Link href={`/module/${m.id}/evaluation`} className="pastille-module-corps" aria-label={`${m.titre} — ${nomAccessible(pastille)}`}>
                 {contenu}
               </Link>
             ) : (

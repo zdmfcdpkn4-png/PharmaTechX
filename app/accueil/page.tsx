@@ -83,7 +83,7 @@ async function AccueilPoste({
           <h2 id="t-mes-modules">Mes modules</h2>
           {programme.length > 0 ? (
             <>
-              <p className="legende">Touchez un module pour l&apos;ouvrir ; grisé, il n&apos;est pas encore ouvert.</p>
+              <p className="legende">Touchez un module pour passer son quiz ; grisé, il n&apos;est pas encore ouvert.</p>
               <GrilleModules modules={programme} />
             </>
           ) : (

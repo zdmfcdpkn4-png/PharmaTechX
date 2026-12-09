@@ -3209,11 +3209,21 @@ Justification : cf. procédure interne.`,
       assert.equal(await li.locator("a").count(), 0, "module grisé, sans lien : " + id);
     } else {
       const a = li.locator("a.pastille-module-corps");
-      assert.equal(await a.getAttribute("href"), `/module/${id}`, "la pastille ouvre le module : " + id);
+      assert.equal(await a.getAttribute("href"), `/module/${id}/evaluation`, "la pastille ouvre le quiz du module (question 112) : " + id);
       assert.equal(await a.getAttribute("aria-label"), `${titre} — ${detail ? `${mot} — ${detail}` : mot}`, "nom accessible : titre et état");
     }
   }
-  await ok("accueil de l'agent en pastilles (question 109) : un module par pastille, dans l'ordre du programme, vignette de 72 px, titre et état dans le nom accessible ; le chemin en une ligne vers le dispositif");
+  // Toucher une pastille ouvre le lancement du quiz (question 112) ; « Revoir le module » y mène au cours.
+  const premiereOuverte = pastillesAccueil.locator("a.pastille-module-corps").first();
+  const quizOuvert = await premiereOuverte.getAttribute("href");
+  await premiereOuverte.click();
+  await page.waitForURL((u) => new URL(u).pathname === quizOuvert);
+  await page.waitForSelector("text=Régler l'évaluation");
+  await page.click("a:has-text('Revoir le module')");
+  await page.waitForURL((u) => new URL(u).pathname === quizOuvert.replace(/\/evaluation$/, ""));
+  await page.waitForSelector(".panneau-titre h1");
+  await page.goto(BASE + "/accueil");
+  await ok("accueil de l'agent en pastilles (question 109) : un module par pastille, dans l'ordre du programme, vignette de 72 px, titre et état dans le nom accessible ; le chemin en une ligne vers le dispositif ; la pastille ouvre le quiz, « Revoir le module » le cours (question 112)");
   // « Mon programme » mène au programme du code (question 101) : le programme à la carte, sans rien à choisir.
   await page.click(".accueil-liens a:has-text('Mon programme')");
   await page.waitForURL((u) => new URL(u).pathname === "/");

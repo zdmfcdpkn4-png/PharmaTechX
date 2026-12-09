@@ -8622,6 +8622,16 @@ notée qu'en atteignant la dernière section de la page du module, le compte
 baissera : à lire désormais comme « cours ouverts », non comme une condition
 du quiz. L'étape de bout en bout qui suit ce lien est à adapter.
 
+**Fait (09/12/2026).** Chaque pastille ouverte de l'accueil de l'agent
+(question 109) mène à `/module/<id>/evaluation` ; le bouton « Revoir le
+module » de l'écran de lancement, inchangé, mène au cours. La consigne de la
+grille le dit en une ligne. Les cartes du programme (/) ne sont pas
+touchées : elles quittent la vue du poste avec la question 127.
+
+**Vérifié.** `npm run verifier` vert. Parcours de bout en bout : lien de
+chaque pastille vers le quiz de son module, toucher de la première, écran de
+lancement atteint, « Revoir le module » ouvre la page du module.
+
 ## Arrivée du pharmacien : ses visas et ses résultats d'abord (08/12/2026, question 113, choix a)
 
 **Question.** L'administration arrive sur « Le circuit » : six étapes

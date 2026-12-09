@@ -235,8 +235,9 @@ ces questions seulement, et le **module suivant du parcours** est proposé.
 La page d'un module situe celui-ci dans sa liste (socle ou filière) avec le
 précédent et le suivant. L'accueil d'un code de poste (question 109) est la
 grille de ses modules en pastilles, dans l'ordre de son parcours : vignette,
-titre court, pastille d'état ; un module sans question ou fermé par le
-tutorat y reste grisé, sans lien ; les six étapes se réduisent à une ligne
+titre court, pastille d'état ; toucher une pastille ouvre le quiz du
+module (question 112), où « Revoir le module » mène au cours ; un module sans
+question ou fermé par le tutorat y reste grisé, sans lien ; les six étapes se réduisent à une ligne
 « Étapes 1 et 2 sur 6 » qui mène au dispositif. Un code de poste ouvre sur le programme de son
 code — filière et niveau, ou programme à la carte, fixés par le tuteur ou
 l'administrateur — sans pouvoir le changer, et n'ouvre que les modules de ce
