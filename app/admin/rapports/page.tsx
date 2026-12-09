@@ -7,27 +7,20 @@ import { miseEnServiceDuRapport } from "@/lib/statut";
 import { LIBELLES_COURTS_VERDICT } from "@/lib/decision";
 import {
   LIBELLES_STATUT_RAPPORT,
-  PLAFOND_RAPPORTS,
   compterPurgeables,
   comptesParEtape,
   comptesRapports,
-  listerRapports,
   modulesDesRapports,
   pageRapports,
   type LigneRapport,
 } from "@/lib/rapports";
-import { rapportsEnAttente, SANS_FILTRE } from "@/lib/pilotage-db";
 import { BarreFiltres } from "@/components/BarreFiltres";
 import {
   ETAPES_RAPPORT,
   VERDICTS_RAPPORT,
   ecrireCurseur,
-  etapeRapport,
   lireCurseur,
   lireFiltreRapports,
-  rapportRetenu,
-  statutDeLEtape,
-  type EtapeRapport,
 } from "@/content/filtres-listes";
 import { adresseFiltree } from "@/content/filtres";
 import type { Verdict } from "@/lib/decision";
@@ -52,75 +45,54 @@ export default async function Rapports({
 }) {
   const p = await searchParams;
   if (!conservationActive()) {
-    const notice = (await getSession())?.role !== "admin";
+    // Notice du mode sans conservation retirée, pour l'administration et le tutorat (questions 123 et 143).
     return (
       <>
         <section className="panneau-titre">
           <h1>Rapports d&apos;évaluation</h1>
           <p>La conservation des rapports n&apos;est pas activée.</p>
         </section>
-        {/* Notice retirée pour l'administration (question 123). */}
-        {notice && (
-          <p className="encart">
-            Dans ce mode, le rapport est construit sur le poste de l&apos;apprenant, imprimé et signé
-            sur papier ; rien n&apos;est enregistré. Pour activer l&apos;enregistrement sous identifiant
-            d&apos;agent et le circuit de visas, définir <code>CONSERVATION_RAPPORTS=pseudonyme</code> —
-            après inscription du traitement au registre (voir <code>docs/RGPD.md</code>).
-          </p>
-        )}
       </>
     );
   }
   const [modulesRapports, session] = await Promise.all([modulesDesRapports(), getSession()]);
   const filtre = lireFiltreRapports(p, modulesRapports.map((m) => m.module_id));
-  // Question 133 (choix b), pour l'administration (question 105) : la liste paginée, l'étape fine et le verdict
-  // retenu filtrés dans la requête, sur tous les rapports. Le tutorat garde sa liste des 300 plus récents.
+  // Question 133 (choix b), pour l'administration et le tutorat (question 143, choix b) : la liste paginée, l'étape
+  // fine et le verdict retenu filtrés dans la requête, sur tous les rapports. La même lecture pour les deux rôles :
+  // `pageRapports` ne connaît pas la session, comme la liste des 300 qu'elle remplace (aucune restriction de rôle
+  // ni de périmètre) ; seul l'accès à l'écran est gardé (`app/admin/layout.tsx`).
   const admin = session?.role === "admin";
-  const curseur = admin ? lireCurseur(p.suite) : null;
-  const filtreBase = {
-    moduleId: filtre.module || undefined,
-    q: filtre.q || undefined,
-    du: filtre.du || undefined,
-    au: filtre.au || undefined,
-  };
-  const [lu, comptes, modules, enAttente, etapes] = await Promise.all([
-    admin
-      ? pageRapports(
-          { ...filtreBase, etape: filtre.etape || undefined, verdict: (filtre.verdict || undefined) as Verdict | undefined },
-          curseur,
-        )
-      : listerRapports({ ...filtreBase, statut: statutDeLEtape(filtre.etape) }).then((rapports) => ({ rapports, total: 0, suite: null })),
+  const curseur = lireCurseur(p.suite);
+  const [lu, comptes, modules, parEtape] = await Promise.all([
+    pageRapports(
+      {
+        moduleId: filtre.module || undefined,
+        q: filtre.q || undefined,
+        du: filtre.du || undefined,
+        au: filtre.au || undefined,
+        etape: filtre.etape || undefined,
+        verdict: (filtre.verdict || undefined) as Verdict | undefined,
+      },
+      curseur,
+    ),
     comptesRapports(),
     getTousModulesAvecDeposes(),
-    admin ? Promise.resolve([]) : rapportsEnAttente(SANS_FILTRE).catch(() => []),
-    admin ? comptesParEtape() : Promise.resolve(null),
+    // Combien à chaque étape, comme le disaient les boutons d'avant : la même lecture que la liste.
+    comptesParEtape(),
   ]);
   const lus: LigneRapport[] = lu.rapports;
-  // L'étape fine d'un rapport émis et le verdict retenu se lisent sur la décision enregistrée ; pour
-  // l'administration, la requête les a déjà filtrés de la même façon (`lib/verdict-sql.ts`).
-  const rapports = lus
-    .map((r) => {
-      const { decision, verdictFinal } = decisionEnregistree(r);
-      return { r, decision, verdictFinal, etape: etapeRapport({ statut: r.statut, verdictBrut: decision.verdictBrut, arbitre: Boolean(r.arbitrage) }) };
-    })
-    .filter((x) => admin || rapportRetenu({ etape: x.etape, verdict: x.verdictFinal }, filtre));
+  // Le verdict retenu se lit sur la décision enregistrée ; la requête a déjà filtré l'étape fine et le verdict de la
+  // même façon (`lib/verdict-sql.ts`).
+  const rapports = lus.map((r) => ({ r, ...decisionEnregistree(r) }));
   const total = comptes.emis + comptes.vise_tuteur + comptes.clos + comptes.annule;
-  // Combien à chaque étape, comme le disaient les boutons d'avant.
-  const aArbitrer = enAttente.filter((r) => r.statut === "emis" && r.verdict_brut === "indetermine" && !r.arbitre).length;
-  const parEtape: Record<EtapeRapport, number> = etapes ?? {
-    a_arbitrer: aArbitrer,
-    a_viser_tuteur: comptes.emis - aArbitrer,
-    a_viser_pharmacien: comptes.vise_tuteur,
-    clos: comptes.clos,
-    annule: comptes.annule,
-  };
-  // Pages (administration) : les filtres de l'adresse, sans le curseur ni les messages.
+  // Pages : les filtres de l'adresse, sans le curseur ni les messages.
   const parametresPage: [string, string][] = (["q", "etape", "module", "du", "au", "verdict"] as const)
     .filter((k) => filtre[k] !== "")
     .map((k) => [k, filtre[k]]);
   const enService = miseEnService();
   const avant = p.avant && /^\d{4}-\d{2}-\d{2}$/.test(p.avant) ? p.avant : "";
-  const purgeables = avant ? await compterPurgeables(new Date(`${avant}T00:00:00+02:00`)) : null;
+  // Le compte de la purge ne se lit que pour l'administration, seule à la voir (question 143).
+  const purgeables = avant && admin ? await compterPurgeables(new Date(`${avant}T00:00:00+02:00`)) : null;
   const message = p.ok === "purge"
     ? `${p.n ?? "0"} rapport${Number(p.n) > 1 ? "s" : ""} supprimé${Number(p.n) > 1 ? "s" : ""} définitivement ; les numéros sont au journal.`
     : p.erreur
@@ -131,13 +103,7 @@ export default async function Rapports({
     <>
       <section className="panneau-titre">
         <h1>Rapports d&apos;évaluation</h1>
-        {/* Lot 4 (questions 105 et 123) : pour l'administration, plus de notice ; le tutorat garde son écran. */}
-        {!admin && (
-          <p>
-            Les rapports scellés des apprenants : arbitrage si besoin, visa du tuteur, puis visa du pharmacien, qui clôt. Un
-            rapport ne se modifie pas : il s&apos;annule avec un motif.
-          </p>
-        )}
+        {/* Questions 123 et 143 : plus de notice, pour l'administration et le tutorat. */}
         <div className="actions" style={{ marginTop: 0 }}>
           <a href="/admin/rapports/registre.csv" className="bouton bouton--secondaire">Registre cumulatif (CSV)</a>
           <Link href="/admin/personnel" className="bouton bouton--secondaire">Personnel &amp; historique</Link>
@@ -179,18 +145,10 @@ export default async function Rapports({
             minuscule: true,
           },
         ]}
-        retenus={admin ? lu.total : rapports.length}
+        retenus={lu.total}
         total={total}
         unite={["rapport", "rapports"]}
-        plafond={
-          admin
-            ? rapports.length > 0 && lu.total > rapports.length
-              ? `· ${rapports.length} sur cette page`
-              : undefined
-            : lus.length === PLAFOND_RAPPORTS
-              ? `(lus parmi les ${PLAFOND_RAPPORTS} plus récents ; le registre les donne tous)`
-              : undefined
-        }
+        plafond={rapports.length > 0 && lu.total > rapports.length ? `· ${rapports.length} sur cette page` : undefined}
       />
 
       <div className="tableau-tests-cadre">
@@ -252,7 +210,7 @@ export default async function Rapports({
       </table>
       </div>
 
-      {admin && (curseur || lu.suite) && (
+      {(curseur || lu.suite) && (
         <nav className="pages-journal" aria-label="Pages des rapports">
           {curseur ? <Link href={adresseFiltree("/admin/rapports", parametresPage)}>← Les plus récents</Link> : <span />}
           {lu.suite ? (
@@ -263,7 +221,8 @@ export default async function Rapports({
         </nav>
       )}
 
-      {session?.role === "admin" && (
+      {/* La purge reste à l'administration (question 143) ; l'action la revérifie côté serveur. */}
+      {admin && (
         <section className="carte" style={{ marginTop: "1.5rem" }}>
           <h2 style={{ fontSize: "var(--taille-19)" }}>Purge manuelle</h2>
           <form method="get" action="/admin/rapports">

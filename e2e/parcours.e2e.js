@@ -6435,15 +6435,19 @@ Source : Procédure statistiques — section 5`;
     assert.notEqual(new URL(page.url()).pathname, ecran, `tutorat : ${ecran} jamais affiché`);
     assert.equal(await page.locator("table.tableau-tests, table.grille-agents, #anciennete .ligne-attente").count(), 0);
   }
+  // Question 143 (choix b) : ses notices et sa liste des 300 ont changé (étape suivante) ; le reste ne bouge pas.
   await page.goto(BASE + "/admin/personnel");
   assert.equal(await page.locator("nav.onglets-personnel").count(), 0, "tutorat : pas d'onglets réservés");
-  await page.locator("p.legende", { hasText: "L'identifiant ouvre la fiche de l'agent" }).waitFor();
   await page.goto(BASE + "/admin/pilotage");
   await page.waitForSelector("h2:has-text('Questions les plus manquées')");
   await page.waitForSelector("#anciennete");
-  assert.equal(await page.locator(".panneau-titre a[href='/admin/statistiques']").count(), 1, "tutorat : Pilotage inchangé");
+  assert.equal(await page.locator(".liens-attente").count(), 0, "tutorat : sa liste « En attente », pas les liens chiffrés");
+  assert.equal(await page.locator("a[href='/admin/statistiques']", { hasText: "Questions les plus manquées" }).count(), 0, "tutorat : pas de renvoi aux Statistiques à la place");
   await page.goto(BASE + "/admin/rapports");
-  await page.locator(".panneau-titre p", { hasText: "Les rapports scellés des apprenants" }).waitFor();
+  assert.equal(await page.locator("h2:has-text('Purge manuelle')").count(), 0, "tutorat : pas de purge");
+  await page.goto(BASE + "/admin/rapports?avant=2099-01-01");
+  assert.equal(await page.locator("h2:has-text('Purge manuelle')").count(), 0, "tutorat : pas de purge, même date en main");
+  assert.equal(await page.locator("button:has-text('Supprimer définitivement'), input[name=confirmation]").count(), 0, "tutorat : aucun formulaire de purge");
   assert.equal(await page.locator("#volet-principal a[href='/admin/questions?signalees=1']").count(), 1, "tutorat : « Signalées » au menu");
   assert.equal(await page.locator("#volet-principal a[href='/#modules']").count(), 1, "tutorat : Formation au menu");
   assert.deepEqual(
@@ -6463,7 +6467,139 @@ Source : Procédure statistiques — section 5`;
   );
   await page.keyboard.press("Escape");
   await page.waitForSelector(".acces-rapide", { state: "hidden" });
-  await ok("tutorat (question 105) : Tests, Grille et Ancienneté refusés par le serveur ; Personnel, Pilotage, Rapports, menu, accueil et « À faire » inchangés");
+  await ok("tutorat (question 105) : Tests, Grille et Ancienneté refusés par le serveur, la purge aussi ; Personnel sans onglets, Pilotage avec ses sections, menu, accueil et « À faire » inchangés");
+
+  // 14d sexies quater. question 143 (choix b) : les notices retirées par la question 123 et la liste des rapports
+  //                    paginée de la question 133 valent aussi pour le tutorat, connecté à l'étape précédente. Des
+  //                    rapports d'essai, insérés dans la base locale puis retirés, portent la liste au-delà de cent
+  //                    et donnent au tuteur un rapport à viser, un à arbitrer et un visé par le tuteur.
+  // Personnel et fiche de l'agent : plus de notice ; la correspondance tenue hors du site reste.
+  await page.goto(BASE + "/admin/personnel");
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "tutorat, Personnel : plus de notice");
+  assert.equal(await page.locator("text=L'identifiant ouvre la fiche de l'agent").count(), 0, "tutorat, Personnel : notice des identifiants retirée");
+  await page.locator("p.legende", { hasText: "la correspondance avec les personnes est tenue par le pharmacien responsable, hors du site." }).waitFor();
+  await page.locator("table.tableau-agents a[href^='/admin/personnel/']").first().click();
+  await page.waitForURL((u) => /^\/admin\/personnel\/\d+$/.test(new URL(u).pathname));
+  await page.waitForSelector("h1:has-text('Progression de')");
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "tutorat, fiche de l'agent : plus de notice");
+  assert.equal(await page.locator("text=La liste propose les modules que ce code lui ouvre").count(), 0, "tutorat, fiche de l'agent : aide du composeur retirée");
+  // Pilotage : plus de notice ; la phrase d'ancienneté et l'explication du verdict restent.
+  await page.goto(BASE + "/admin/pilotage");
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "tutorat, Pilotage : plus de notice");
+  assert.equal(await page.locator("text=Lu sur les rapports émis").count(), 0, "tutorat, Pilotage : phrase du périmètre retirée");
+  assert.equal(await page.locator("text=Le détail par agent et par critère").count(), 0, "tutorat, Pilotage : ligne de fin retirée");
+  await page.locator("#anciennete p.legende", { hasText: "Aucune échéance n'est prononcée ici" }).waitFor();
+  await page.locator("p.legende", { hasText: "Verdict retenu : celui de l'arbitrage du tuteur" }).waitFor();
+  // Codes d'accès : plus de notice ni d'aide ; le refus des rôles hors de sa portée reste.
+  await page.goto(BASE + "/admin");
+  assert.equal(await page.locator("text=Un code ouvre un profil, pas un compte").count(), 0, "tutorat, codes d'accès : notice retirée");
+  assert.equal(await page.locator("text=Le site nomme le code").count(), 0, "tutorat, codes d'accès : aide du type retirée");
+  assert.equal(await page.locator("text=Révoquer ou supprimer un code ferme").count(), 0, "tutorat, codes d'accès : aide de la liste retirée");
+  await page.locator("span.legende", { hasText: "Les codes d'administration et de tutorat ne vous sont pas accessibles." }).waitFor();
+  // Rapports : plus de notice, la liste paginée par cent.
+  await page.goto(BASE + "/admin/rapports");
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "tutorat, Rapports : plus de notice");
+  assert.equal(await page.locator("text=lus parmi les").count(), 0, "tutorat, Rapports : plus de plafond des 300");
+  // Le compte de la barre, page comprise : « 205 rapports · 100 sur cette page », « 104 rapports sur 205 · … ».
+  const compte143 = async () => {
+    const t = (await page.locator("form.filtres .filtres-compte").innerText()).trim();
+    const m = /^(\d+) [^\d·]+?(?: sur (\d+))?(?: · (\d+) sur cette page)?$/.exec(t);
+    assert.ok(m, "compte de la barre — " + t);
+    return { retenus: Number(m[1]), total: Number(m[2] ?? m[1]), page: m[3] === undefined ? null : Number(m[3]) };
+  };
+  const totalAvant143 = (await compte143()).total;
+  const lignes143 = page.locator("table.tableau tbody tr:has(a[href^='/admin/rapports/'])");
+  const urlBase143 = process.env.DATABASE_URL ? new URL(process.env.DATABASE_URL) : null;
+  if (urlBase143 && ["localhost", "127.0.0.1", "[::1]"].includes(urlBase143.hostname)) {
+    const { Client } = require("pg");
+    const c = new Client({ connectionString: process.env.DATABASE_URL });
+    await c.connect();
+    const AJOUTES = 105;
+    try {
+      // Un agent qu'aucun code de tutorat ne relie : le tuteur peut viser et arbitrer ses rapports.
+      const agent143 = (await c.query(
+        "SELECT a.id, a.identifiant FROM agents a WHERE NOT EXISTS (SELECT 1 FROM acces x WHERE x.agent_id = a.id AND x.role = 'tuteur') ORDER BY a.id LIMIT 1",
+      )).rows[0];
+      assert.ok(agent143, "un agent pour les rapports d'essai");
+      for (let k = 0; k < AJOUTES; k++) {
+        const justes = k === 2 ? 8 : 10; // 80 % : indéterminé, à arbitrer ; 100 % : acquis
+        const detail = Array.from({ length: 10 }, (_, i) => ({ questionId: `e2e-q143-${k}-${i}`, enonce: `Question ${i + 1}`, type: "QCM", note: i < justes ? 1 : 0, max: 1, correct: i < justes, eliminatoire: false, discordances: 0 }));
+        // Émis en 2020, minute après minute : après tous les rapports du parcours, donc en page 2.
+        const horo = new Date(Date.UTC(2020, 0, 1) + k * 60_000).toISOString();
+        const resultat = { moduleId: "e2e-q143", moduleTitre: "Module d'essai de la question 143", critereId: "B1-02", seuilReussite: 80, minQuestions: 10, score: justes * 10, verdict: justes === 10 ? "acquis" : "indetermine", pointsObtenus: justes, pointsTotal: 10, bande: 10, bandeBasse: 70, bandeHaute: 89, concluant: true, echecEliminatoire: false, reussi: justes === 10, horodatageIso: horo, horodatage: horo, detail };
+        const statut = k === 0 || k === 2 ? "emis" : k === 1 ? "vise_tuteur" : "clos";
+        await c.query(
+          `INSERT INTO rapports (id, numero, module_id, module_titre, critere_id, agent_id, agent_identifiant, tirage, resultat, empreinte, statut, emis_le, mise_en_service)
+           VALUES ($1, $2, 'e2e-q143', $3, 'B1-02', $4, $5, 'Habilitation · 10 questions', $6::jsonb, $7, $8, $9, '')`,
+          [`e2e143-${k}`, `E2E-143-${String(k).padStart(3, "0")}`, resultat.moduleTitre, agent143.id, agent143.identifiant, JSON.stringify(resultat), "cd".repeat(32), statut, horo],
+        );
+        if (k === 1) {
+          await c.query(
+            "INSERT INTO visas (rapport_id, qualite, role_session, libelle_session, commentaire, empreinte) VALUES ($1, 'tuteur', 'tuteur', 'PREPARATEUR-0', '', $2)",
+            [`e2e143-${k}`, "cd".repeat(32)],
+          );
+        }
+      }
+      // Page 1 : cent rapports, le compte de tous, le lien vers les plus anciens ; pas de retour aux plus récents.
+      await page.goto(BASE + "/admin/rapports");
+      const lu143 = await compte143();
+      assert.equal(lu143.total, totalAvant143 + AJOUTES, "tutorat : la barre compte tous les rapports");
+      assert.equal(lu143.retenus, totalAvant143 + AJOUTES);
+      assert.equal(await lignes143.count(), 100, "tutorat : page 1, cent rapports");
+      assert.equal(lu143.page, 100, "tutorat : « 100 sur cette page »");
+      assert.equal(await page.locator("nav.pages-journal a:has-text('Les plus récents')").count(), 0, "tutorat : page 1, pas de retour");
+      // Page 2 : le reste, jusqu'au plus ancien, et le retour aux plus récents.
+      await page.click("nav.pages-journal a:has-text('Rapports plus anciens')");
+      await page.waitForURL((u) => new URL(u).searchParams.has("suite"));
+      assert.equal(await lignes143.count(), totalAvant143 + AJOUTES - 100, "tutorat : page 2, les rapports restants");
+      await page.locator("table.tableau tbody a:text-is('E2E-143-000')").waitFor();
+      assert.equal(await page.locator("nav.pages-journal a:has-text('Rapports plus anciens')").count(), 0, "tutorat : page 2, la dernière");
+      await page.click("nav.pages-journal a:has-text('Les plus récents')");
+      await page.waitForURL((u) => !new URL(u).searchParams.has("suite"));
+      assert.equal(await lignes143.count(), 100, "tutorat : retour à la page 1");
+      // Curseurs forgés : ignorés, première page — ni erreur, ni autre page.
+      for (const forge of ["x' OR '1'='1", "2026-01-01T00:00:00.000000Z~x'--", "2026-02-30T00:00:00.000000Z~e2e143-5", "9999-12-31T23:59:59Z~a"]) {
+        await page.goto(BASE + "/admin/rapports?suite=" + encodeURIComponent(forge));
+        assert.equal(await lignes143.count(), 100, `tutorat : curseur forgé ignoré (${forge})`);
+        assert.equal(await page.locator("nav.pages-journal a:has-text('Les plus récents')").count(), 0, `tutorat : curseur forgé, première page (${forge})`);
+      }
+      // Étape et verdict retenu filtrés en base, au-delà des cent premiers.
+      await page.goto(BASE + "/admin/rapports?module=e2e-q143&etape=a_arbitrer");
+      assert.deepEqual((await lignes143.locator("td:first-child a").allInnerTexts()).map((t) => t.trim()), ["E2E-143-002"], "tutorat : étape filtrée en base");
+      await page.goto(BASE + "/admin/rapports?module=e2e-q143&verdict=acquis");
+      assert.equal((await compte143()).retenus, AJOUTES - 1, "tutorat : verdict retenu filtré en base, sur toutes les pages");
+      // Fiche d'un rapport à viser : notices retirées ; l'avertissement du visa, la correspondance et le verdict restent.
+      await page.goto(BASE + "/admin/rapports/e2e143-0");
+      await page.waitForSelector("h3:has-text('Visa du tuteur (N3)')");
+      await page.locator("p.legende", { hasText: `est bien celui de l'agent évalué` }).waitFor();
+      // « Prend connaissance du résultat… » reste l'objet du visa, dans le tableau des visas : on cherche la phrase
+      // propre à l'aide retirée.
+      assert.equal(await page.locator("text=il fixe les questions exclues du calcul").count(), 0, "tutorat, fiche : aide du visa retirée");
+      assert.equal(await page.locator("text=Le site ne connaît l'agent").count(), 0, "tutorat, fiche : notice de l'édition retirée");
+      assert.equal(await page.locator("text=À recopier dans la cellule").count(), 0, "tutorat, fiche : consigne de la mention retirée");
+      await page.locator("p.legende", { hasText: "Reportez-vous à la correspondance tenue par le pharmacien responsable." }).waitFor();
+      await page.locator("p.legende", { hasText: "Verdict brut : acquis" }).waitFor();
+      // Fiche d'un rapport à arbitrer : aide de l'arbitrage retirée.
+      await page.goto(BASE + "/admin/rapports/e2e143-2");
+      await page.waitForSelector("h3:has-text('Arbitrage du tuteur')");
+      assert.equal(await page.locator("text=l'outil ne tranche pas seul").count(), 0, "tutorat, fiche : aide de l'arbitrage retirée");
+      await page.locator("p.legende", { hasText: "Verdict brut : indéterminé" }).waitFor();
+      // Fiche d'un rapport visé par le tuteur : le refus du visa du pharmacien reste.
+      await page.goto(BASE + "/admin/rapports/e2e143-1");
+      await page.locator(".encart", { hasText: "Le visa du pharmacien responsable demande un code d'administration." }).waitFor();
+      assert.equal(await page.locator("h3:has-text('Visa du pharmacien responsable')").count(), 0, "tutorat, fiche : pas de visa du pharmacien");
+    } finally {
+      await c.query("DELETE FROM rapports WHERE id LIKE 'e2e143-%'").catch(() => undefined);
+      await c.end();
+    }
+    await page.goto(BASE + "/admin/rapports");
+    assert.equal((await compte143()).total, totalAvant143, "rapports d'essai retirés");
+  } else {
+    // Sans base locale : la liste tient sur une page, un curseur forgé y ramène.
+    await page.goto(BASE + "/admin/rapports?suite=" + encodeURIComponent("x' OR '1'='1"));
+    assert.equal(await lignes143.count(), Math.min(totalAvant143, 100), "tutorat : curseur forgé ignoré");
+  }
+  await ok("question 143 : pour le tutorat aussi, Personnel, fiche de l'agent, Rapports, fiche d'un rapport, Pilotage et Codes d'accès sans les notices de la question 123 — correspondance, phrase d'ancienneté, explication du verdict, avertissement du visa et refus gardés ; liste des rapports paginée par cent, page 2 atteinte, curseurs forgés ignorés, étape et verdict filtrés en base");
 
   // 14d septies. la barre de la banque sur cinq autres listes (question 91, choix a, lot 3) : recherche, listes,
   //              « Plus de filtres », compte retenu, une puce par filtre, « Tout effacer » ; les filtres restent

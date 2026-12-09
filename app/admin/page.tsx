@@ -12,8 +12,8 @@ import { BoutonEnvoi } from "@/components/BoutonEnvoi";
 import { BarreFiltres } from "@/components/BarreFiltres";
 import { ETATS_CODE, ROLES_CODE, SANS_PROGRAMME, codeRetenu, lireFiltreCodes } from "@/content/filtres-listes";
 import { adresseDuFiltre } from "@/content/filtres";
-import { METIER_DU_TYPE, TYPES_CODE } from "@/lib/codes";
-import { metiers, parMetier } from "@/content/habilitation";
+import { TYPES_CODE } from "@/lib/codes";
+import { parMetier } from "@/content/habilitation";
 
 export const dynamic = "force-dynamic";
 
@@ -87,12 +87,6 @@ export default async function Admin({
   const retenus = acces.filter((a) => codeRetenu(a, filtre));
   // Une action sur un code revient à cette liste, filtre compris (question 92, choix a).
   const liste = adresseDuFiltre("/admin", filtre);
-  // Question 98 (choix a) : le métier de chaque type, dit sous la filière et le niveau.
-  const typesParMetier = metiers
-    .map((m) => ({ m, types: TYPES_CODE.filter((t) => METIER_DU_TYPE[t.id] === m.id) }))
-    .filter((x) => x.types.length > 0)
-    .map(({ m, types }) => `${types.map((t) => t.libelle).join(", ")} : ${m.libelle.toLowerCase()}`)
-    .join(" ; ");
 
   return (
     <>
@@ -100,8 +94,7 @@ export default async function Admin({
           stockage sont passés à l'accueil, le test de l'apprenant sur sa propre page. */}
       <section className="panneau-titre">
         <h1>Codes d&apos;accès</h1>
-        {/* Lot 4 (questions 105 et 123) : pour l'administration, plus de notice ; le tutorat garde son écran. */}
-        {!estAdmin && <p>Un code ouvre un profil, pas un compte ; il n&apos;est montré qu&apos;une fois, à sa création.</p>}
+        {/* Questions 123 et 143 : plus de notice, pour l'administration et le tutorat. */}
       </section>
 
       {p.nouveau && (
@@ -184,13 +177,6 @@ export default async function Admin({
                   </option>
                 ))}
               </select>
-              {/* Pas un `span` : `.champ > span` en ferait un intitulé, en gras. */}
-              {!estAdmin && (
-                <small className="legende" style={{ display: "block", marginTop: ".375rem" }}>
-                  Le site nomme le code : PHARMACIEN-0, PHARMACIEN-1… Un numéro n&apos;est jamais redonné, même
-                  après suppression du code.
-                </small>
-              )}
             </label>
           </div>
           <div className="rangee">
@@ -225,11 +211,6 @@ export default async function Admin({
               </select>
             </label>
           </div>
-          {!estAdmin && (
-            <p className="legende" style={{ margin: ".375rem 0 0" }}>
-              Un code de poste prend la filière et le niveau du métier de son type — {typesParMetier}.
-            </p>
-          )}
           <div className="rangee">
             <label className="champ">
               <span>Profil dégradé : programme à la carte (codes de poste)</span>
@@ -242,12 +223,6 @@ export default async function Admin({
                 ))}
               </select>
             </label>
-            {!estAdmin && (
-              <p className="legende" style={{ alignSelf: "end", margin: 0 }}>
-                Le poste s&apos;ouvre alors sur ce programme, marqué « {MENTION_DEGRADE} ».{" "}
-                <Link href="/admin/programmes">Composer ou valider un programme</Link>.
-              </p>
-            )}
           </div>
           {/* Question 99 (choix a) : un code de poste personnel, relié à l'identifiant suivant. */}
           {conservation && (
@@ -256,13 +231,6 @@ export default async function Admin({
                 <input type="checkbox" name="agent" value={CREER_ET_RELIER} />
                 Créer l&apos;identifiant d&apos;agent suivant et le relier à ce code (codes de poste et de tutorat)
               </label>
-              {!estAdmin && (
-                <small className="legende" style={{ display: "block" }}>
-                  L&apos;agent ne saisira que son code personnel. Un code relié ne doit servir qu&apos;à cette personne ;
-                  laissé vide, le code reste partagé. Un code de tutorat relié donne au tuteur la bascule « En formation » :
-                  sa propre progression, supervisée par un pharmacien.
-                </small>
-              )}
             </div>
           )}
           <div className="actions">
@@ -271,12 +239,6 @@ export default async function Admin({
         </form>
       </section>
 
-      {!estAdmin && (
-        <p className="legende" style={{ marginTop: "1rem" }}>
-          Révoquer ou supprimer un code ferme, à la requête suivante, les sessions ouvertes avec lui ;
-          réactiver ne les rouvre pas.
-        </p>
-      )}
       <BarreFiltres
         adresse="/admin"
         recherche={{ valeur: filtre.q, placeholder: "Rechercher un libellé" }}

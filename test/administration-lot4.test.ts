@@ -62,24 +62,25 @@ test("écrans réservés : chacun exige le rôle d'administration côté serveur
 });
 
 test("variante de l'administration (question 105) : le tutorat garde ses écrans, le partage se fait sur le rôle de la session", () => {
+  // Ce qui reste propre à l'administration (questions 110, 113, 118, 128, 132 ; la purge) tranche sur le rôle.
   const cas: [string, RegExp][] = [
-    ["app/admin/personnel/page.tsx", /const admin = session\?\.role === "admin";/],
-    ["app/admin/personnel/[id]/page.tsx", /const admin = session\?\.role === "admin";/],
+    ["app/admin/personnel/page.tsx", /\{admin && <OngletsPersonnel courant="\/admin\/personnel" \/>\}/],
     ["app/admin/rapports/page.tsx", /const admin = session\?\.role === "admin";/],
-    ["app/admin/rapports/[id]/page.tsx", /const notices = session\.role !== "admin";/],
+    ["app/admin/rapports/[id]/page.tsx", /session\.role === "admin"/],
     ["app/admin/pilotage/page.tsx", /const admin = session\?\.role === "admin";/],
     ["app/accueil/page.tsx", /if \(role === "admin"\) return <AccueilAdministration/],
   ];
   for (const [f, motif] of cas) assert.match(lire(f), motif, f);
-  // Les notices du tutorat sont toujours là (questions 105 et 123).
-  assert.match(lire("app/admin/personnel/page.tsx"), /L&apos;identifiant ouvre la fiche de l&apos;agent/);
-  assert.match(lire("app/admin/rapports/page.tsx"), /Les rapports scellés des apprenants/);
-  assert.match(lire("app/admin/pilotage/page.tsx"), /<h2>Questions les plus manquées<\/h2>/, "Pilotage du tutorat inchangé");
+  // Le Pilotage du tutorat garde ses sections (question 132 pour l'administration seule).
+  const pilotage = lire("app/admin/pilotage/page.tsx");
+  assert.match(pilotage, /<h2>Questions les plus manquées<\/h2>/, "Pilotage du tutorat : questions manquées");
+  assert.match(pilotage, /<section className="carte" id="anciennete">/, "Pilotage du tutorat : ancienneté");
+  assert.match(pilotage, /<ul className="liens-attente">/, "Pilotage de l'administration : liens chiffrés");
 });
 
 test("notices retirées pour l'administration (question 123) ; restent les mentions exigées ailleurs", () => {
   // La correspondance tenue hors du site (question 28) et la phrase d'ancienneté (question 49).
-  assert.match(lire("app/admin/personnel/page.tsx"), /\{admin \? \(\s*<p className="legende">\s*Le site génère l&apos;identifiant \(AG-001, AG-002…\) ; la correspondance avec les personnes est tenue par le\s*pharmacien responsable, hors du site\.\s*<\/p>/);
+  assert.match(lire("app/admin/personnel/page.tsx"), /<p className="legende">\s*Le site génère l&apos;identifiant \(AG-001, AG-002…\) ; la correspondance avec les personnes est tenue par le\s*pharmacien responsable, hors du site\.\s*<\/p>/);
   assert.match(lire("app/admin/rapports/[id]/page.tsx"), /Reportez-vous à la correspondance tenue par le pharmacien responsable\.<\/p>/);
   assert.match(lire("app/admin/personnel/anciennete/page.tsx"), /Aucune échéance n&apos;est prononcée ici/);
   // L'explication du verdict (question 108) reste, sans condition.
@@ -92,6 +93,118 @@ test("notices retirées pour l'administration (question 123) ; restent les menti
   for (const f of ["app/admin/personnel/page.tsx", "app/admin/rapports/page.tsx", "app/admin/pilotage/page.tsx", "app/admin/page.tsx"]) {
     assert.doesNotMatch(lire(f), /<Aide\b/, `${f} : pas de repli`);
   }
+});
+
+// ─────────────────────────────────────────────── aussi pour le tutorat (143)
+
+/** Les six écrans de la question 123, que la question 143 (choix b) étend au tutorat. */
+const ECRANS_NOTICES = [
+  "app/admin/personnel/page.tsx",
+  "app/admin/personnel/[id]/page.tsx",
+  "app/admin/rapports/page.tsx",
+  "app/admin/rapports/[id]/page.tsx",
+  "app/admin/pilotage/page.tsx",
+  "app/admin/page.tsx",
+] as const;
+
+test("question 143 : les notices retirées par la question 123 le sont aussi pour le tutorat", () => {
+  // Chaque notice retirée, écran par écran : plus écrite du tout, pour aucun rôle.
+  const retirees: Record<(typeof ECRANS_NOTICES)[number], string[]> = {
+    "app/admin/personnel/page.tsx": [
+      "Pour chaque agent, désigné par son seul identifiant",
+      "Un identifiant se clôt au départ de",
+      "L&apos;identifiant ouvre la fiche de l&apos;agent",
+    ],
+    "app/admin/personnel/[id]/page.tsx": [
+      "Traces conservées sous cet identifiant",
+      "La liste propose les modules que ce code lui ouvre",
+      "Rangez-les et enregistrez",
+    ],
+    "app/admin/rapports/page.tsx": [
+      "Les rapports scellés des apprenants",
+      "Dans ce mode, le rapport est construit sur le poste",
+      "lus parmi les",
+      "Aucune purge automatique",
+    ],
+    "app/admin/rapports/[id]/page.tsx": [
+      "Le paquet se classe au dossier d&apos;habilitation",
+      "À recopier dans la cellule du critère concerné",
+      "Le site ne connaît l&apos;agent que par l&apos;identifiant",
+      "en connaissance de cause",
+      "l&apos;outil ne tranche pas seul",
+      "Prend connaissance du résultat avant",
+      "Accuse réception de la preuve",
+      "Un rapport annulé reste en base",
+    ],
+    "app/admin/pilotage/page.tsx": [
+      "Où en est l&apos;unité",
+      "Lu sur les rapports émis",
+      "Les résultats ne sont pas enregistrés",
+      "Le détail par agent et par critère",
+      "La purge et le journal sont réservés",
+    ],
+    "app/admin/page.tsx": [
+      "Un code ouvre un profil, pas un compte",
+      "Le site nomme le code",
+      "Un code de poste prend la filière et le niveau du métier de son type —",
+      "Le poste s&apos;ouvre alors sur ce programme",
+      "L&apos;agent ne saisira que son code personnel",
+      "Révoquer ou supprimer un code ferme",
+    ],
+  };
+  for (const f of ECRANS_NOTICES) {
+    const source = lire(f);
+    for (const t of retirees[f]) assert.ok(!source.includes(t), `${f} : « ${t} » retiré pour les deux rôles`);
+    // Plus aucune branche « notice du tutorat » : ni variable `notices`, ni texte gardé par `!admin` / `!estAdmin`.
+    assert.doesNotMatch(source, /const notices\b/, `${f} : pas de variable notices`);
+    assert.doesNotMatch(source, /\{!(admin|estAdmin) && \(\s*<(p|small)\b/, `${f} : pas de notice réservée au tutorat`);
+  }
+});
+
+test("question 143 : les mentions que garde la question 123 restent, pour les deux rôles", () => {
+  // La correspondance tenue hors du site (question 28), sans condition de rôle.
+  const personnel = lire("app/admin/personnel/page.tsx");
+  assert.match(personnel, /<section className="carte">\s*\{\/\*[^*]*\*\/\}\s*<p className="legende">\s*Le site génère l&apos;identifiant/);
+  assert.doesNotMatch(personnel, /\{admin \? \(\s*<p className="legende">/, "Personnel : une seule phrase, sans branche");
+  const fiche = lire("app/admin/rapports/[id]/page.tsx");
+  assert.match(fiche, /\*\/\}\s*<p className="legende">Reportez-vous à la correspondance tenue par le pharmacien responsable\.<\/p>/);
+  // L'avertissement du visa du tuteur, sans condition de rôle (le tuteur vise).
+  assert.match(fiche, /\*\/\}\s*<p className="legende">\s*<strong>Vérifiez que l&apos;identifiant \{r\.agent_identifiant\} est bien celui de l&apos;agent évalué<\/strong>/);
+  // L'explication du verdict (question 108).
+  assert.match(fiche, /<p className="legende">Verdict brut : \{LIBELLES_COURTS_VERDICT\[d\.verdictBrut\]\} — \{expliquerVerdict\(d\)\}<\/p>/);
+  // Les refus restent : visa du pharmacien demandé au tutorat, rôles de codes hors de sa portée.
+  assert.match(fiche, /session\.role !== "admin" && \(\s*<p className="encart">Le visa du pharmacien responsable demande un code d&apos;administration\.<\/p>/);
+  assert.match(lire("app/admin/page.tsx"), /\{!estAdmin && \(\s*<span className="legende">Les codes d&apos;administration et de tutorat ne vous sont pas accessibles\.<\/span>/);
+  // La phrase d'ancienneté (question 49) : au Pilotage du tutorat et dans l'onglet de l'administration.
+  assert.match(lire("app/admin/pilotage/page.tsx"), /<strong>Aucune échéance n&apos;est prononcée ici<\/strong>/);
+  assert.match(lire("app/admin/personnel/anciennete/page.tsx"), /Aucune échéance n&apos;est prononcée ici/);
+  // L'explication du verdict retenu au Pilotage (question 108), pour les deux rôles.
+  assert.match(lire("app/admin/pilotage/page.tsx"), /Verdict retenu : celui de l&apos;arbitrage du tuteur/);
+  // Les avertissements de la purge et des formulaires des codes, au moment d'agir.
+  assert.match(lire("app/admin/rapports/page.tsx"), /Téléchargez les paquets d&apos;archivage nécessaires avant\./);
+  assert.match(lire("app/admin/page.tsx"), /L&apos;ancien code cesse de valoir, les sessions ouvertes avec lui se ferment/);
+});
+
+test("question 143 : la liste des rapports paginée pour les deux rôles ; la purge reste à l'administration", () => {
+  const page = lire("app/admin/rapports/page.tsx");
+  const corps = page.slice(page.indexOf("export default async function"));
+  // Une seule lecture, pour tous les rôles : la page, le curseur et les nombres du filtre Statut.
+  assert.match(corps, /const curseur = lireCurseur\(p\.suite\);/, "curseur lu pour les deux rôles");
+  assert.equal([...corps.matchAll(/pageRapports\(/g)].length, 1, "une seule lecture de la liste");
+  assert.doesNotMatch(corps, /admin\s*\?\s*pageRapports|admin\s*\?\s*comptesParEtape|admin\s*\?\s*lireCurseur/, "aucune lecture réservée");
+  assert.doesNotMatch(page, /listerRapports|PLAFOND_RAPPORTS|rapportsEnAttente|rapportRetenu/, "plus de liste des 300 ni de filtre après lecture");
+  assert.match(corps, /\{\(curseur \|\| lu\.suite\) && \(\s*<nav className="pages-journal"/, "pages pour les deux rôles");
+  assert.match(corps, /retenus=\{lu\.total\}/);
+  // La purge : section montrée à l'administration seule, action refusée par le serveur aux autres.
+  assert.match(corps, /\{admin && \(\s*<section className="carte" style=\{\{ marginTop: "1\.5rem" \}\}>\s*<h2[^>]*>Purge manuelle<\/h2>/);
+  const actions = lire("app/admin/rapports/actions.ts");
+  assert.match(actions, /export async function actionPurgerAvant\(formData: FormData\) \{\s*const s = await sessionRequise\("admin"\);/);
+  // `pageRapports` ne reçoit ni session ni rôle : aucun périmètre propre au rôle, comme la liste qu'elle remplace.
+  const lib = lire("lib/rapports.ts");
+  assert.match(lib, /export async function pageRapports\(\s*filtre: FiltrePageRapports,\s*curseur: Curseur \| null,\s*taille: number = PAGE_RAPPORTS,\s*\): Promise<PageRapports>/);
+  assert.doesNotMatch(lib.slice(lib.indexOf("const RAPPORTS_FILTRES"), lib.indexOf("export async function comptesParEtape")), /role|session|acces/i, "aucun critère de rôle dans la requête");
+  // L'accès à l'écran, lui, ne change pas : tutorat ou administration, le poste renvoyé.
+  assert.match(lire("app/admin/layout.tsx"), /if \(session\.role === "poste"\) redirect\(/);
 });
 
 // ─────────────────────────────────────────────── pagination et filtres (133)
@@ -541,6 +654,49 @@ test("questions 110 et 133 : sur une base réelle, verdict SQL identique à la p
       assert.deepEqual(ids, attendu, `pages : ${etape} / ${verdict}`);
       assert.equal(total, attendu.length, `total : ${etape} / ${verdict}`);
     }
+    // Question 143 : le tutorat lit désormais ces pages. La liste des 300 qu'il lisait (`listerRapports`, retirée de
+    // `lib/rapports.ts`, recopiée ici telle qu'elle était) n'avait aucune restriction de rôle ni de périmètre : sous
+    // les mêmes filtres, les pages retiennent exactement les mêmes rapports — ni un de plus, ni un de moins.
+    const LISTE_DES_300 = `SELECT id FROM rapports
+     WHERE ($1::text IS NULL OR statut = $1)
+       AND ($2::text IS NULL OR module_id = $2)
+       AND ($3::text IS NULL OR numero ILIKE $3 OR agent_identifiant ILIKE $3)
+       AND ($4::date IS NULL OR emis_le >= ($4::date::timestamp AT TIME ZONE 'Europe/Paris'))
+       AND ($5::date IS NULL OR emis_le < (($5::date + 1)::timestamp AT TIME ZONE 'Europe/Paris'))
+     ORDER BY emis_le DESC LIMIT 300`;
+    const toutesLesPages = async (f: { statut: string | null; module: string | null; q: string | null; du: string | null; au: string | null }) => {
+      const ids: string[] = [];
+      let curseur: { le: string; cle: string } | null = null;
+      for (let garde = 0; garde < 1000; garde++) {
+        const r: { rows: { id: string; curseur: string }[] } = await client.query(`${filtres} ${page}`, [f.module, f.q, f.du, f.au, f.statut, null, null, curseur?.le ?? null, curseur?.cle ?? null, 101]);
+        const lignes = r.rows.slice(0, 100);
+        ids.push(...lignes.map((x) => x.id));
+        if (r.rows.length <= 100) break;
+        const d = lignes[lignes.length - 1];
+        curseur = { le: d.curseur, cle: d.id };
+      }
+      return ids;
+    };
+    for (const f of [
+      { statut: "emis", module: null, q: null, du: null, au: null },
+      { statut: "vise_tuteur", module: "m1", q: null, du: null, au: null },
+      { statut: null, module: "m2", q: "%AG-902%", du: null, au: null },
+      { statut: "clos", module: null, q: null, du: "2026-11-03", au: "2026-11-10" },
+      { statut: "annule", module: "m0", q: "%RAP-2026-0%", du: "2026-11-01", au: null },
+    ]) {
+      const avant = (await client.query(LISTE_DES_300, [f.statut, f.module, f.q, f.du, f.au])).rows.map((x: { id: string }) => x.id);
+      assert.ok(avant.length > 0 && avant.length < 300, `filtre éprouvé sous le plafond : ${JSON.stringify(f)} (${avant.length})`);
+      const pages = await toutesLesPages(f);
+      assert.deepEqual([...pages].sort(), [...avant].sort(), `mêmes rapports que la liste des 300 : ${JSON.stringify(f)}`);
+    }
+    // Sans filtre, la liste des 300 s'arrêtait aux plus récents ; les pages vont jusqu'au plus ancien.
+    const sansFiltre = { statut: null, module: null, q: null, du: null, au: null };
+    const anciens = (await client.query(LISTE_DES_300, [null, null, null, null, null])).rows.map((x: { id: string }) => x.id);
+    const parPages = await toutesLesPages(sansFiltre);
+    assert.equal(anciens.length, 300);
+    assert.equal(parPages.length, 400, "les pages lisent tous les rapports");
+    assert.ok(anciens.every((id: string) => parPages.includes(id)), "rien de ce que lisait le tutorat ne disparaît");
+
     // Un curseur hors de toute ligne rend une page vide, sans erreur.
     const vide = await client.query(`${filtres} ${page}`, [null, null, null, null, null, null, null, "1990-01-01T00:00:00.000000Z", "a", 8]);
     assert.equal(vide.rows.length, 0);

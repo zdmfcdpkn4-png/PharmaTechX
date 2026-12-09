@@ -40,9 +40,7 @@ import {
   lireFiltreRapports,
   lireFiltreSignalements,
   moduleDeposeRetenu,
-  rapportRetenu,
   signalementRetenu,
-  statutDeLEtape,
 } from "../content/filtres-listes";
 
 const ETAT: ChampFiltre = {
@@ -124,20 +122,15 @@ test("codes d'accès : libellé, profil, état, filière et niveau exacts, progr
   assert.equal(lireFiltreCodes({ programme: "99", profil: "pharmacien" }, ref).programme, "", "programme inconnu ignoré");
 });
 
-test("rapports : étape du circuit, statut demandé à la base, verdict après arbitrage", () => {
+test("rapports : étape du circuit, filtres lus de l'adresse", () => {
   assert.equal(etapeRapport({ statut: "emis", verdictBrut: "indetermine", arbitre: false }), "a_arbitrer");
   assert.equal(etapeRapport({ statut: "emis", verdictBrut: "indetermine", arbitre: true }), "a_viser_tuteur");
   assert.equal(etapeRapport({ statut: "emis", verdictBrut: "acquis", arbitre: false }), "a_viser_tuteur");
   assert.equal(etapeRapport({ statut: "vise_tuteur", verdictBrut: "acquis", arbitre: false }), "a_viser_pharmacien");
   assert.equal(etapeRapport({ statut: "clos", verdictBrut: "acquis", arbitre: false }), "clos");
-  assert.equal(statutDeLEtape("a_arbitrer"), "emis");
-  assert.equal(statutDeLEtape("a_viser_pharmacien"), "vise_tuteur");
-  assert.equal(statutDeLEtape(""), undefined);
   const f = lireFiltreRapports({ etape: "a_arbitrer", verdict: "acquis", du: "2026-10-02", au: "2026-09-01", module: "inconnu" }, ["comportement-zac"]);
   assert.deepEqual([f.du, f.au, f.module], ["2026-09-01", "2026-10-02", ""]);
-  assert.ok(!rapportRetenu({ etape: "a_viser_tuteur", verdict: "acquis" }, f));
-  assert.ok(rapportRetenu({ etape: "a_arbitrer", verdict: "acquis" }, f));
-  assert.ok(!rapportRetenu({ etape: "a_arbitrer", verdict: "non_acquis" }, f));
+  assert.deepEqual([f.etape, f.verdict], ["a_arbitrer", "acquis"], "étape et verdict passés à la requête (question 133)");
 });
 
 test("signalements : ouvert ou clos, motif, objet (question ou fiche), module", () => {

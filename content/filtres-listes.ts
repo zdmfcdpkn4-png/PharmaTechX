@@ -91,14 +91,6 @@ export function etapeRapport(r: { statut: StatutRapport; verdictBrut: string; ar
   return r.statut;
 }
 
-/** Le statut en base d'une étape, que la requête filtre ; les deux premières sont des rapports émis. */
-export function statutDeLEtape(e: EtapeRapport | ""): StatutRapport | undefined {
-  if (!e) return undefined;
-  if (e === "a_arbitrer" || e === "a_viser_tuteur") return "emis";
-  if (e === "a_viser_pharmacien") return "vise_tuteur";
-  return e;
-}
-
 export const VERDICTS_RAPPORT = ["acquis", "non_acquis", "non_concluant", "indetermine"] as const;
 
 export interface FiltreRapports {
@@ -124,10 +116,6 @@ export function lireFiltreRapports(p: Params, modules: readonly string[]): Filtr
   };
 }
 
-/** Ce que la requête ne filtre pas : l'étape fine d'un rapport émis, et le verdict retenu après arbitrage. */
-export function rapportRetenu(r: { etape: EtapeRapport; verdict: string }, f: FiltreRapports): boolean {
-  return (!f.etape || r.etape === f.etape) && (!f.verdict || r.verdict === f.verdict);
-}
 
 // ────────────────────────────────── pages de la liste des rapports et des tests
 

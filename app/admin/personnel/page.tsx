@@ -59,8 +59,8 @@ export default async function Personnel({
     getTousModulesAvecDeposes(),
     getSession(),
   ]);
-  // Lot 4 (question 105) : pour l'administration, les onglets de Personnel et plus de notice (question 123) ;
-  // le tutorat garde son écran.
+  // Lot 4 (question 105) : les onglets de Personnel pour l'administration seule (questions 110, 118 et 132) ; plus
+  // de notice, pour l'administration et le tutorat (questions 123 et 143).
   const admin = session?.role === "admin";
   // Filtres du répertoire (question 91, choix a, lot 3) : la barre de la banque. La recherche garde son
   // paramètre (`agent`) et sa lecture : « ag 1 » vaut AG-001.
@@ -79,12 +79,6 @@ export default async function Personnel({
     <>
       <section className="panneau-titre">
         <h1>Personnel &amp; historique</h1>
-        {!admin && (
-          <p>
-            Pour chaque agent, désigné par son seul identifiant, le dernier rapport de chaque critère et son verdict.
-            L&apos;habilitation se prononce hors du site, sur la fiche d&apos;habilitation.
-          </p>
-        )}
         <div className="actions" style={{ marginTop: 0 }}>
           <a href="/admin/personnel/repertoire.csv" className="bouton bouton--secondaire">Exporter le répertoire (CSV)</a>
         </div>
@@ -99,22 +93,11 @@ export default async function Personnel({
         <span className="compte">{agents.length} identifiant{agents.length > 1 ? "s" : ""} · {agents.filter((a) => a.actif).length} actif{agents.filter((a) => a.actif).length > 1 ? "s" : ""}</span>
       </div>
       <section className="carte">
-        {/* La correspondance tenue hors du site reste à l'écran (questions 28 et 123). */}
-        {admin ? (
-          <p className="legende">
-            Le site génère l&apos;identifiant (AG-001, AG-002…) ; la correspondance avec les personnes est tenue par le
-            pharmacien responsable, hors du site.
-          </p>
-        ) : (
-          <p className="legende">
-            Le site génère l&apos;identifiant (AG-001, AG-002…) ; la correspondance avec les personnes est tenue par le
-            pharmacien responsable, hors du site. Un identifiant se clôt au départ de
-            l&apos;agent ; il ne se supprime pas tant que des rapports s&apos;y rattachent. L&apos;agent
-            rattache sa progression avec un code personnel qu&apos;il choisit (question 11) ; oublié,
-            il se réinitialise ici. L&apos;identifiant ouvre la fiche de l&apos;agent : ses traces, et le parcours que
-            le tutorat lui compose (question 103) — la colonne « Parcours » y mène aussi.
-          </p>
-        )}
+        {/* La correspondance tenue hors du site reste à l'écran, pour les deux rôles (questions 28, 123 et 143). */}
+        <p className="legende">
+          Le site génère l&apos;identifiant (AG-001, AG-002…) ; la correspondance avec les personnes est tenue par le
+          pharmacien responsable, hors du site.
+        </p>
         <form action={actionCreerAgent}>
           <div className="actions" style={{ marginTop: 0 }}>
             <BoutonEnvoi>Créer un identifiant</BoutonEnvoi>

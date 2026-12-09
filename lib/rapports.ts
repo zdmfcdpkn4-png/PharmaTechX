@@ -207,9 +207,6 @@ export async function emettreRapport(e: {
 
 // ───────────────────────────────────────────────────────────────── lecture
 
-/** Au plus autant de rapports à l'écran, les plus récents ; le registre, lui, les donne tous. */
-export const PLAFOND_RAPPORTS = 300;
-
 export interface FiltreListeRapports {
   statut?: StatutRapport;
   moduleId?: string;
@@ -220,28 +217,16 @@ export interface FiltreListeRapports {
   au?: string;
 }
 
-export async function listerRapports(filtre: FiltreListeRapports = {}): Promise<LigneRapport[]> {
-  // `%`, `_` et `\` cherchés valent pour eux-mêmes, comme la cible du journal.
-  const motif = filtre.q ? motifCible(filtre.q) : null;
-  const r = await direct<LigneRapport>(
-    `SELECT ${COLONNES_RAPPORT} FROM rapports
-     WHERE ($1::text IS NULL OR statut = $1)
-       AND ($2::text IS NULL OR module_id = $2)
-       AND ($3::text IS NULL OR numero ILIKE $3 OR agent_identifiant ILIKE $3)
-       AND ($4::date IS NULL OR emis_le >= ($4::date::timestamp AT TIME ZONE 'Europe/Paris'))
-       AND ($5::date IS NULL OR emis_le < (($5::date + 1)::timestamp AT TIME ZONE 'Europe/Paris'))
-     ORDER BY emis_le DESC LIMIT ${PLAFOND_RAPPORTS}`,
-    [filtre.statut ?? null, filtre.moduleId ?? null, motif, filtre.du ?? null, filtre.au ?? null],
-  );
-  return r.rows;
-}
-
 /**
  * Une page de la liste des rapports (question 133, choix b) : tous les filtres
  * dans la requête — l'étape fine et le verdict retenu compris, calculés en base
  * comme la page les affiche (`lib/verdict-sql.ts`) —, des plus récents aux plus
  * anciens, `taille` lignes après le curseur. Le nombre total retenu se compte
  * sous les mêmes filtres. Toutes les valeurs passent en paramètres.
+ *
+ * Administration et tutorat la lisent pareillement (question 143, choix b) :
+ * aucune restriction de rôle ni de périmètre, comme la liste des 300 plus
+ * récents (`listerRapports`) qu'elle remplace ; seuls les filtres retiennent.
  */
 export interface FiltrePageRapports extends FiltreListeRapports {
   etape?: EtapeRapport;

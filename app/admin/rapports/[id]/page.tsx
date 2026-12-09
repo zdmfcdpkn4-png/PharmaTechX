@@ -90,10 +90,8 @@ export default async function Rapport({
   const message = p.ok ? MESSAGES[p.ok] : p.erreur ? MESSAGES[p.erreur] : null;
   const exclues = new Map(ctx.exclusions.map((e) => [e.questionId, e.motif]));
   const numeroDe = (questionId: string) => r.resultat.detail.findIndex((q) => q.questionId === questionId) + 1;
-  // Lot 4 (questions 105 et 123) : pour l'administration, les notices de la fiche sont retirées ; restent les
-  // messages du moment d'agir (refus, avertissements, purge) et les mentions de la question 108. Le tutorat garde
-  // son écran.
-  const notices = session.role !== "admin";
+  // Questions 123 et 143 : les notices de la fiche sont retirées, pour l'administration et le tutorat ; restent les
+  // messages du moment d'agir (refus, verrous, avertissements) et les mentions de la question 108.
 
   const mention = mentionDePreuve(
     {
@@ -136,21 +134,10 @@ export default async function Rapport({
             </a>
           )}
         </div>
-        {notices && r.statut === "clos" && (
-          <p className="legende" style={{ marginBottom: 0 }}>
-            Le paquet se classe au dossier d&apos;habilitation avec le rapport A4 (décision du
-            19/09/2026) : il porte le résultat scellé, de sorte que l&apos;empreinte reste vérifiable
-            sans le site ni la base.
-          </p>
-        )}
         <div className="carte" style={{ marginTop: "1rem" }}>
           <p className="legende" style={{ marginTop: 0 }}>
             <strong>Colonne « Outils / Preuve de compétence » de la fiche d&apos;habilitation.</strong>{" "}
-            {"texte" in mention
-              ? notices
-                ? "À recopier dans la cellule du critère concerné. L'empreinte n'y figure pas : elle se lit sur le rapport, retrouvé par son numéro."
-                : null
-              : LIBELLES_REFUS_MENTION[mention.refus]}
+            {"texte" in mention ? null : LIBELLES_REFUS_MENTION[mention.refus]}
           </p>
           {"texte" in mention && <CopierMention texte={mention.texte} />}
         </div>
@@ -168,18 +155,8 @@ export default async function Rapport({
       {/* ─────────────────────────────────────────── édition avec le nom */}
       <section className="carte">
         <h3 style={{ marginTop: 0 }}>Éditer avec le nom de l&apos;agent</h3>
-        {notices ? (
-          <p className="legende">
-            Le site ne connaît l&apos;agent que par l&apos;identifiant <code>{r.agent_identifiant}</code>. Le nom
-            saisi ici est porté sur l&apos;édition demandée, avec la mention « hors sceau, non enregistré » :
-            il n&apos;est ni conservé en base, ni écrit au journal, ni transmis dans l&apos;adresse. Le paquet
-            produit depuis ce formulaire le porte en revanche dans ses fichiers, marqué hors sceau.
-            Reportez-vous à la correspondance tenue par le pharmacien responsable.
-          </p>
-        ) : (
-          // La correspondance tenue hors du site reste à l'écran (questions 28 et 123).
-          <p className="legende">Reportez-vous à la correspondance tenue par le pharmacien responsable.</p>
-        )}
+        {/* La correspondance tenue hors du site reste à l'écran, pour les deux rôles (questions 28, 123 et 143). */}
+        <p className="legende">Reportez-vous à la correspondance tenue par le pharmacien responsable.</p>
         <form method="post" action={`/admin/rapports/${r.id}/imprimer`} target="_blank">
           <div className="rangee">
             <label className="champ"><span>Nom et prénom</span><input type="text" name="nom" maxLength={120} autoComplete="off" required /></label>
@@ -244,14 +221,6 @@ export default async function Rapport({
                 {ctx.decisionSiExclues.score} % (verdict brut {LIBELLES_COURTS_VERDICT[ctx.decisionSiExclues.verdictBrut]}).
               </>
             )}
-            {notices && (
-              <>
-                {" "}
-                <span className="legende">
-                  Le pharmacien responsable vise ou annule en connaissance de cause (décision du 18/09/2026, question 19).
-                </span>
-              </>
-            )}
           </p>
         )}
         {verrouSignalement && (
@@ -271,11 +240,6 @@ export default async function Rapport({
       {peutArbitrer && !refus && (
         <section className="carte">
           <h3>Arbitrage du tuteur</h3>
-          {notices && (
-            <p className="legende">
-              Le score est dans la bande de garde : l&apos;outil ne tranche pas seul. Choisissez et motivez ; le verdict brut « indéterminé » reste consigné et imprimé à côté de votre décision. L&apos;arbitrage porte votre profil de session (« {session.libelle} »), jamais un nom.
-            </p>
-          )}
           <form action={actionArbitrerRapport}>
             <input type="hidden" name="id" value={r.id} />
             <fieldset className="choix-difficulte">
@@ -337,16 +301,10 @@ export default async function Rapport({
       {peutViserTuteur && !refus && (
         <section className="carte">
           <h3>Visa du tuteur (N3)</h3>
-          {notices ? (
-            <p className="legende">
-              Prend connaissance du résultat avant l&apos;entrée en compagnonnage au poste. Le visa porte votre profil de session (« {session.libelle} »), la date et l&apos;empreinte du rapport ; il fixe les questions exclues du calcul. <strong>Vérifiez que l&apos;identifiant {r.agent_identifiant} est bien celui de l&apos;agent évalué</strong> : un rapport mal rattaché s&apos;annule.
-            </p>
-          ) : (
-            // Avertissement du moment d'agir : il reste (question 123).
-            <p className="legende">
-              <strong>Vérifiez que l&apos;identifiant {r.agent_identifiant} est bien celui de l&apos;agent évalué</strong> : un rapport mal rattaché s&apos;annule.
-            </p>
-          )}
+          {/* Avertissement du moment d'agir : il reste, pour les deux rôles (questions 123 et 143). */}
+          <p className="legende">
+            <strong>Vérifiez que l&apos;identifiant {r.agent_identifiant} est bien celui de l&apos;agent évalué</strong> : un rapport mal rattaché s&apos;annule.
+          </p>
           <form action={actionViserRapport}>
             <input type="hidden" name="id" value={r.id} />
             <input type="hidden" name="qualite" value="tuteur" />
@@ -365,9 +323,6 @@ export default async function Rapport({
       {peutViserPharmacien && !refus && (
         <section className="carte">
           <h3>Visa du pharmacien responsable</h3>
-          {notices && (
-            <p className="legende">Accuse réception de la preuve de l&apos;étape 2 pour le dossier d&apos;habilitation. Il ne prononce pas l&apos;habilitation (chapitre IV de la fiche). Il clôt le rapport et porte votre profil de session (« {session.libelle} »).</p>
-          )}
           {signatureDuPharmacien ? (
             <p className="legende">
               {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -55,8 +55,9 @@ export const dynamic = "force-dynamic";
  * a) : chiffres-clés, verdicts, évolution, répartition des scores et
  * classement par critère gardés ; « Questions les plus manquées » renvoie aux
  * Statistiques ; la liste « En attente d'un acte » devient des liens chiffrés
- * vers Rapports filtré ; l'ancienneté des quiz passe dans Personnel. Ses
- * notices sont retirées (question 123). Le tutorat garde son Pilotage.
+ * vers Rapports filtré ; l'ancienneté des quiz passe dans Personnel. Le
+ * tutorat garde son Pilotage, sauf les notices, retirées pour les deux rôles
+ * (questions 123 et 143).
  */
 
 /** Étapes en attente d'un acte, dans l'ordre du circuit. */
@@ -149,18 +150,7 @@ export default async function Pilotage({
     <>
       <section className="panneau-titre">
         <h1>Pilotage des résultats</h1>
-        {!admin && (
-          <p>
-            Où en est l&apos;unité, ce qui attend une signature, où les résultats accrochent, sans aucun nom.
-            {conservation && (
-              <>
-                {" "}
-                La réussite au premier essai, question par question, est aux{" "}
-                <Link href="/admin/statistiques">Statistiques</Link>.
-              </>
-            )}
-          </p>
-        )}
+        {/* Questions 123 et 143 : plus de notice, pour l'administration et le tutorat. */}
       </section>
 
       {/* La barre de la banque (question 91, choix a, lot 3) ; le périmètre en clair dessous. */}
@@ -216,8 +206,6 @@ export default async function Pilotage({
               {x}
             </Fragment>
           ))}
-          {/* Venu de l'introduction (question 91) : ce que lit le tableau, sous le choix du périmètre. */}
-          {conservation && !admin && ". Lu sur les rapports émis, d'ordinaire l'essai qui réussit."}
         </p>
       </BarreFiltres>
 
@@ -269,17 +257,8 @@ export default async function Pilotage({
         )}
       </div>
 
-      {!conservation ? (
-        admin ? null : (
-        <p className="encart encart--attention">
-          <strong>Les résultats ne sont pas enregistrés.</strong> Avec{" "}
-          <code>CONSERVATION_RAPPORTS=aucune</code>, le rapport est construit sur le poste de
-          l&apos;apprenant et rien n&apos;entre en base : ni rapport, ni visa, ni identifiant
-          d&apos;agent. Ce tableau de bord ne montre donc que l&apos;état de la banque. Passer la
-          variable à <code>pseudonyme</code> ouvre tout le reste — voir <code>docs/RGPD.md</code>.
-        </p>
-        )
-      ) : (
+      {/* L'encart du mode sans conservation est retiré, pour les deux rôles (questions 123 et 143). */}
+      {!conservation ? null : (
         <>
           <div className="duo-graphiques">
             <section className="carte">
@@ -483,12 +462,7 @@ export default async function Pilotage({
                 </ul>
               )}
             </section>
-
-            <p className="legende">
-              Le détail par agent et par critère est sur <Link href="/admin/personnel">Personnel</Link> ;
-              les rapports eux-mêmes sur <Link href="/admin/rapports">Rapports</Link>.
-              {session?.role !== "admin" && " La purge et le journal sont réservés à l'administration."}
-            </p>
+            {/* La ligne de fin est retirée, pour les deux rôles (questions 123 et 143). */}
             </>
           )}
         </>
