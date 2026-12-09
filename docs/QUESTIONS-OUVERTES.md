@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+145. **Grille : la case d'un rapport émis sans rattachement** — posée le
+    09/12/2026, à la relecture du lot 4.
+
+    Depuis la question 121, aucun nouveau test ne se fait sans
+    rattachement ; restent les rapports émis avant, sans évaluation
+    conservée sous l'identifiant. Le lot 4 montre le verdict brut du dernier
+    rapport non annulé, avec « rapport émis ».
+    - **a (recommandé)** : Garder ce verdict brut avec « rapport émis ».
+      Contre : un rapport arbitré ensuite reste montré à son verdict brut.
+    - **b** : Montrer le verdict retenu (après arbitrage). Contre : deux
+      règles dans une même grille.
+    - **c** : Une pastille neutre « rapport émis », sans verdict, qui ouvre
+      le rapport. Contre : il faut ouvrir le rapport pour le résultat.
+
+    Tranchée le même jour (choix a, réponse « A »). Inchangé.
+
 144. **Notices supprimées : les redire dans les Repères ou la visite ?** —
     posée le 09/12/2026, à la relecture du lot 4.
 
