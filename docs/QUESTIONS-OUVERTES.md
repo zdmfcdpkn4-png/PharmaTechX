@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+157. **Repères : le programme cliquable dans la vue de l'agent ?** — posée
+    le 09/12/2026, confirmation d'un choix d'interprétation de la question
+    142.
+
+    Dans la vue de l'agent (mode test compris), les Repères montrent le
+    programme complet sans lien vers les modules, avec un retour à
+    l'accueil.
+    - **a (recommandé)** : Sans liens. Contre : revenir à l'accueil pour
+      ouvrir un module.
+    - **b** : Liens vers ses seuls modules ouverts. Contre : deux chemins
+      et un mélange de lignes.
+    - **c** : Liens vers tous les modules. Contre : des refus sur les
+      modules fermés.
+
+    Tranchée le même jour (choix a, réponse « À »). Inchangé.
+
 156. **Mode test : les documents de « Mes résultats »** — posée le
     09/12/2026, confirmation d'un choix d'interprétation de la question 142.
 
