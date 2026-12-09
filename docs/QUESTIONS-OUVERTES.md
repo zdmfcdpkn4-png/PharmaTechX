@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+144. **Notices supprimées : les redire dans les Repères ou la visite ?** —
+    posée le 09/12/2026, à la relecture du lot 4.
+
+    La question 123 prévoyait de redire ces explications dans les Repères
+    ou la visite guidée ; le lot 4 ne l'a pas fait, la consigne étant de ne
+    pas remplacer les notices. Depuis la question 143, le choix vaut aussi
+    pour le tutorat.
+    - **a (recommandé)** : Rien nulle part. Contre : un nouveau tuteur ou
+      pharmacien n'a plus d'explication écrite ; il faut le former de vive
+      voix.
+    - **b** : Une rubrique courte « Écrans de gestion » dans les Repères,
+      visible du tutorat et de l'administration seulement. Contre : du
+      texte en plus, à tenir à jour.
+    - **c** : Une étape par écran dans la visite guidée du tutorat et de
+      l'administration. Contre : visite plus longue, peu relisible.
+
+    Tranchée le même jour (choix a, réponse « À »). Les notices supprimées
+    ne sont redites nulle part ; la formation des tuteurs et pharmaciens se
+    fait de vive voix.
+
 143. **Notices supprimées et liste des rapports paginée : aussi pour le
     tutorat ?** — posée le 09/12/2026, à la relecture du lot 4.
 
