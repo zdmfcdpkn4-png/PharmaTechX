@@ -377,6 +377,19 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+159. **Rapport : la phrase d'explication du verdict** — posée le
+    09/12/2026, confirmation d'un choix d'interprétation du lot 3.
+
+    Le lot 3 n'imprime plus `expliquerVerdict` : la page 1 montre la bande
+    de garde et nomme l'échec éliminatoire, l'annexe explique la bande au
+    barème ; l'écran de résultat garde la phrase.
+    - **a (recommandé)** : Ne plus l'imprimer. Contre : le lecteur relie
+      lui-même score et bande.
+    - **b** : La remettre en page 1. Contre : une page déjà pleine.
+    - **c** : En tête de l'annexe. Contre : séparée du verdict.
+
+    Tranchée le même jour (choix a, réponse « À »). Inchangé.
+
 158. **Mise en service datée dans le futur : statut d'un rapport émis
     avant** — posée le 09/12/2026, confirmation d'un choix
     d'interprétation du lot 3.
