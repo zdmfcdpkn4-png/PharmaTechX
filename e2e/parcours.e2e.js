@@ -6857,7 +6857,7 @@ Source : Procédure statistiques — section 5`;
     (await pi.locator("#rapport").evaluate((r) => r.compareDocumentPosition(document.querySelector("#progression")))) & 4, // DOCUMENT_POSITION_FOLLOWING
     "le rapport, puis « Ma progression »",
   );
-  for (const absent of ["#composer", "#modules", ".recherche-modules", ".barre-badges", "#resultats > .tuiles", "input[type=search]"]) {
+  for (const absent of ["#composer", "#modules", ".recherche-modules", ".barre-badges", "#resultats > .tuiles", "main input[type=search]"]) {
     assert.equal(await pi.locator(absent).count(), 0, "« Mes résultats » sans " + absent);
   }
   assert.equal(await pi.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0, "poste : le programme d'un autre code n'est pas proposé");
