@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+156. **Mode test : les documents de « Mes résultats »** — posée le
+    09/12/2026, confirmation d'un choix d'interprétation de la question 142.
+
+    En mode test, « Mes résultats » ne montre que les documents qualité du
+    profil choisi au départ du test, comme pour un agent de ce profil.
+    - **a (recommandé)** : Ceux du profil seuls. Contre : un autre profil
+      demande un autre test.
+    - **b** : Tous les documents. Contre : sur ce point, le mode test ne
+      montre plus la vue de l'agent.
+    - **c** : Aucun document. Contre : on ne vérifie plus que l'agent trouve
+      les siens.
+
+    Tranchée le même jour (choix b, réponse « B »), contre la
+    recommandation. En mode test, « Mes résultats » montre tous les
+    documents ; une session de poste réelle reste filtrée à son profil. À
+    réaliser.
+
 155. **Mode test sans filière ou sans niveau** — posée le 09/12/2026,
     confirmation d'un choix d'interprétation de la question 142.
 
