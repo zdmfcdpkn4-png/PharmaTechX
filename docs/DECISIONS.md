@@ -8953,6 +8953,19 @@ corrigé et en pied de page.
 **Coût accepté.** Les étapes du parcours de bout en bout qui attendent la
 phrase sur l'évaluation sont à adapter.
 
+**Fait (09/12/2026).** Dans la vue de l'agent (session de poste hors mode
+test) : la barre de passation dit « Avancement de cette session. », l'en-tête
+de l'évaluation garde le seuil et la règle éliminatoire sans la phrase,
+l'encart de la page du module n'a plus la phrase. Gardés : le corrigé (« Ce
+résultat ne vaut pas habilitation »), l'en-tête de l'accueil et le pied de
+chaque page. La gestion et le mode test gardent leurs textes.
+
+**Vérifié.** `npm run verifier` vert. Parcours de bout en bout, sous le profil
+imposé : en-tête de l'évaluation et page du module sans la phrase, pied de
+page avec elle, barre de passation « Avancement de cette session. » ; la
+phrase au corrigé et sur l'accueil est vérifiée par les étapes des questions
+117 et 109.
+
 ## Écrans de l'administration : notices supprimées (08/12/2026, question 123, choix b)
 
 **Question.** Environ 220 mots au-dessus du composeur de parcours, environ

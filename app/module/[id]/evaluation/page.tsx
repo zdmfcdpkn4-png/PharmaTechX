@@ -123,7 +123,10 @@ export default async function PageEvaluation({
         <h1>Évaluation — {mod.titre}</h1>
         <p>
           Seuil {mod.seuilReussite}&nbsp;% ; une erreur à une question éliminatoire invalide le critère, quel que soit le
-          score. Ce résultat ne vaut pas habilitation : c&apos;est la preuve de l&apos;étape 2 sur 6.
+          score.
+          {/* Question 122 (choix b) : la phrase d'habilitation quitte l'en-tête de l'évaluation de l'agent ; il la lit
+              au corrigé, sur l'accueil et en pied de page. */}
+          {impose ? null : <> Ce résultat ne vaut pas habilitation : c&apos;est la preuve de l&apos;étape 2 sur 6.</>}
         </p>
       </section>
 

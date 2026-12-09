@@ -6839,6 +6839,13 @@ Source : Procédure statistiques — section 5`;
   assert.equal(await pi.locator("select[name=niveauCible]").count(), 0, "poste : niveau cible sans choix");
   assert.match(await pi.locator(".choix-niveau .champ").innerText(), /N1a[\s\S]*celui de votre code d'accès/);
   await capture("reglage-agent", reglage);
+  // « Ne vaut pas habilitation » à l'écran (question 122) : plus dans l'en-tête de l'évaluation ni dans l'encart du
+  // module ; toujours au pied de chaque page (et au corrigé, sur l'accueil : vérifiés à part).
+  assert.doesNotMatch(await pi.locator(".panneau-titre").first().innerText(), /ne vaut pas habilitation/, "en-tête de l'évaluation sans la phrase");
+  await pi.waitForSelector("footer.pied:has-text('ne vaut pas habilitation')");
+  await pi.goto(BASE + "/module/comportement-zac");
+  assert.doesNotMatch(await pi.locator("article").innerText(), /ne vaut pas habilitation/, "page du module sans la phrase");
+  await pi.waitForSelector("footer.pied:has-text('ne vaut pas habilitation')");
   // … et le serveur reprend celui du code, quoi qu'envoie la page. Les évaluations de cette étape portent sur B1-02 :
   // rattaché, l'agent les voit conservées, et la fiche lit plus loin la seule lecture laissée sur le socle B1-04.
   const forgee = await pi.request.post(BASE + "/api/evaluation", {
@@ -6850,6 +6857,11 @@ Source : Procédure statistiques — section 5`;
   await pi.goto(BASE + "/module/critere-b1-02/evaluation");
   await pi.click("button:text-is(\"M'évaluer\")");
   await pi.waitForSelector("fieldset.question");
+  assert.equal(
+    (await pi.locator(".barre-passation .legende").last().innerText()).trim(),
+    "Avancement de cette session.",
+    "barre de passation sans la variante « pas un avancement d'habilitation » (question 122)",
+  );
   await pi.locator("fieldset.question label.option input").first().check();
   await pi.click("button:has-text(\"Valider l'évaluation\")");
   await pi.waitForSelector(".recap");

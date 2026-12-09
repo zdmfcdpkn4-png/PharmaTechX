@@ -1942,7 +1942,9 @@ export function Evaluation({
               </p>
               <PastillesQuestions faites={posees.map(estRenseignee)} libelle="Questions renseignées" />
               <p className="legende" style={{ margin: ".25rem 0 0" }}>
-                Avancement de cette session — ce n&apos;est pas un avancement d&apos;habilitation.
+                {/* « Ne vaut pas habilitation » à l'écran (question 122, choix b) : la variante de la barre quitte la
+                    vue de l'agent, qui la lit au corrigé, sur l'accueil et en pied de page. */}
+                {vueAgent ? "Avancement de cette session." : "Avancement de cette session — ce n'est pas un avancement d'habilitation."}
               </p>
             </div>
             <button type="submit" className="bouton" disabled={envoi || repondues === 0}>

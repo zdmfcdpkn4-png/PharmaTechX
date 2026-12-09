@@ -230,7 +230,8 @@ export default async function PageModule({
               QCM, QIM{mod.questions.some((q) => q.type === "SCH") ? ", schémas" : ""}
               {mod.misesEnSituation.length > 0 ? ` et ${mod.misesEnSituation.length} mise${mod.misesEnSituation.length > 1 ? "s" : ""} en situation` : ""}
               {nbElim > 0 ? ` — ${nbElim} question${nbElim > 1 ? "s" : ""} éliminatoire${nbElim > 1 ? "s" : ""}` : ""}.
-              Réussir cette évaluation ne vaut pas habilitation : elle constitue la preuve de l&apos;étape 2 sur 6.
+              {/* Question 122 (choix b) : la phrase quitte l'encart du module dans la vue de l'agent. */}
+              {impose ? null : <> Réussir cette évaluation ne vaut pas habilitation : elle constitue la preuve de l&apos;étape 2 sur 6.</>}
             </>
           ) : (
             <>
