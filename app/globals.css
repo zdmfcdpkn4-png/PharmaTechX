@@ -834,6 +834,28 @@ fieldset.question {
 .resultat-entete--refuse { border-color: var(--echec); }
 .resultat-entete--indetermine { border-color: #8a5a00; }
 .resultat-entete--non-concluant { border-color: #7b8792; }
+
+/* Corrigé en pastilles, vue de l'agent (question 117, choix a) : verdict et
+   score en grand ; une pastille par question, juste ou fausse — le signe et le
+   mot lu la disent, la couleur la double —, lien vers son détail ; seules les
+   ratées sont dépliées. Cibles de 44 px au doigt comme à la souris. */
+.resultat-entete--agent .score { font-size: calc(var(--taille-h1) * 1.25); }
+.resultat-entete--agent h2 { font-size: var(--taille-h1); }
+.corrige-pastilles ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.corrige-pastille {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem;
+  min-width: var(--cible); min-height: var(--cible); padding: 0 0.625rem; border-radius: 999px;
+  font-weight: 700; font-size: var(--taille-16); text-decoration: none; border: 2px solid transparent;
+}
+.corrige-pastille--juste { background: var(--succes-fond); color: var(--succes); border-color: rgba(31, 107, 69, 0.35); }
+.corrige-pastille--fausse { background: var(--echec-fond); color: var(--echec); border-color: rgba(153, 39, 31, 0.35); }
+.corrige-pastille:focus-visible { outline: 3px solid var(--marque); outline-offset: 2px; }
+.corrige-question { scroll-margin-top: var(--decalage, 5rem); }
+.corrige-question > summary {
+  display: flex; align-items: center; min-height: var(--cible); cursor: pointer;
+  font-weight: 650; font-size: var(--taille-16); padding: 0 0.25rem;
+}
+.corrige-question[open] > summary { margin-bottom: 0.5rem; }
 .choix-difficulte .option.est-fermee { opacity: 0.55; cursor: not-allowed; }
 
 /* Réglage de l'évaluation, vue de l'agent (question 115, choix a) : trois

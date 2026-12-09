@@ -1025,12 +1025,12 @@ export function Evaluation({
     void tracer({ nature: "entrainement", justes, total: posees.length, points, tirage: libelleTirage });
   };
 
-  const boutonRatees = (idsRatees: string[]) => {
+  const boutonRatees = (idsRatees: string[], libelle?: string) => {
     if (!entrainementPermis) return null;
     const ids = rateesRejouables(idsRatees);
     return ids.length > 0 ? (
       <button type="button" className="bouton bouton--secondaire" onClick={() => rejouerRatees(ids)}>
-        Retravailler {ids.length === 1 ? "la question ratée" : `les ${ids.length} questions ratées`} (entraînement)
+        {libelle ?? `Retravailler ${ids.length === 1 ? "la question ratée" : `les ${ids.length} questions ratées`} (entraînement)`}
       </button>
     ) : null;
   };
@@ -1635,6 +1635,103 @@ export function Evaluation({
           : decision.verdictBrut === "indetermine"
             ? "resultat-entete--indetermine"
             : "resultat-entete--non-concluant";
+    /*
+     * Corrigé en pastilles, vue de l'agent (question 117, choix a) : verdict et score en grand, une pastille par
+     * question — juste ou fausse, nom lu, lien vers son détail —, seules les ratées dépliées ; la fiche de synthèse
+     * visible ; « Module suivant », « Rapport de session », « Mes modules », et « Refaire les ratées » si le tutorat
+     * a permis l'entraînement (question 140). L'explication du verdict et la phrase d'habilitation restent en
+     * clair (questions 108 et 122). La correction du serveur et le rapport ne changent pas.
+     */
+    if (vueAgent) {
+      const ouvrirQuestion = (n: number) => {
+        const el = document.getElementById(`corrige-${n}`);
+        if (el instanceof HTMLDetailsElement) el.open = true;
+      };
+      return (
+        <>
+          <div className={`resultat-entete resultat-entete--agent ${classeVerdict}`} role="status">
+            <span className="score">{resultat.score}&nbsp;%</span>
+            <div>
+              <h2 style={{ margin: 0 }}>{LIBELLES_VERDICT[decision.verdictBrut]}</h2>
+              <p style={{ margin: ".25rem 0 0" }}>
+                {nombre(resultat.pointsObtenus)} / {resultat.pointsTotal} points — seuil de réussite {seuil}&nbsp;%
+              </p>
+            </div>
+          </div>
+
+          <p className={`encart${decision.verdictBrut === "acquis" ? "" : " encart--attention"}`}>
+            {expliquerVerdict(decision)}
+          </p>
+
+          <nav className="corrige-pastilles" aria-label="Questions du corrigé">
+            <ol>
+              {resultat.detail.map((d, i) => (
+                <li key={d.questionId}>
+                  <a
+                    href={`#corrige-${i + 1}`}
+                    className={`corrige-pastille corrige-pastille--${d.correct ? "juste" : "fausse"}`}
+                    aria-label={`Question ${i + 1} : ${d.correct ? "juste" : "fausse"}`}
+                    onClick={() => ouvrirQuestion(i + 1)}
+                  >
+                    <span aria-hidden="true">{i + 1}</span>
+                    <span className="corrige-pastille-signe" aria-hidden="true">
+                      {d.correct ? "✓" : "✗"}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <p className="legende">
+            Bande de garde {decision.bandeBasse} à {decision.bandeHaute}&nbsp;% — {resultat.tirage}
+            {resultat.reservees && resultat.reservees.posees > 0
+              ? ` — dont ${resultat.reservees.posees} réservée${resultat.reservees.posees > 1 ? "s" : ""} à l'évaluation`
+              : ""}
+            {resultat.cible ? ` — ${libelleCible(resultat.cible)}` : ""}
+          </p>
+
+          {resultat.jugement && resultat.jugement.role !== "apprenant" && (
+            <p className="encart">
+              Caches des schémas à découvrir jugés par <strong>{resultat.jugement.par}</strong>, qui l&apos;a
+              confirmé par son propre code d&apos;accès. La mention est scellée dans le résultat.
+            </p>
+          )}
+
+          {resultat.detail.map((d, i) => (
+            <details key={d.questionId} id={`corrige-${i + 1}`} className="corrige-question" open={!d.correct}>
+              <summary>
+                Question {i + 1} — {d.correct ? "juste" : "fausse"}
+              </summary>
+              {rendreCorrection(d, i, posees.find((q) => q.id === d.questionId))}
+            </details>
+          ))}
+
+          {/* La fiche montrée est celle que le résultat scelle et que le rapport cite (question 59). */}
+          <Synthese docs={resultat.fiches ?? syntheses} moduleId={moduleId} signalementPossible={signalementPossible} />
+
+          <p className="encart">
+            <strong>Ce résultat ne vaut pas habilitation.</strong> Il constitue la preuve de l&apos;étape 2 sur 6 :
+            émettez le rapport depuis « Mes résultats ». Le compagnonnage et l&apos;évaluation pratique au poste restent à
+            faire.
+          </p>
+
+          <div className="actions">
+            {lienSuivant}
+            <Link href="/#rapport" className="bouton bouton--secondaire">
+              Rapport de session
+            </Link>
+            <Link href="/accueil" className="bouton bouton--secondaire">
+              Mes modules
+            </Link>
+            {boutonRatees(
+              resultat.detail.filter((d) => !d.correct).map((d) => d.questionId),
+              "Refaire les ratées",
+            )}
+          </div>
+        </>
+      );
+    }
     return (
       <>
         <div className={`resultat-entete ${classeVerdict}`} role="status">

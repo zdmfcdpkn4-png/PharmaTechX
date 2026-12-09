@@ -6855,6 +6855,37 @@ Source : Procédure statistiques — section 5`;
   await pi.waitForSelector(".recap");
   await pi.click(".recap button:has-text('Valider définitivement')");
   await pi.waitForSelector(".resultat-entete");
+  // Corrigé en pastilles (question 117) : verdict et score en grand, une pastille par question (juste ou fausse,
+  // nom lu, lien vers son détail), seules les ratées dépliées ; explication du verdict et phrase d'habilitation en
+  // clair ; « Module suivant », « Rapport de session », « Mes modules » — pas « Refaire les ratées » sans permission.
+  const entete = pi.locator(".resultat-entete--agent");
+  await entete.locator("h2").waitFor();
+  assert.match(await entete.locator(".score").innerText(), /^\d+\s%$/);
+  const nbPosees = await pi.locator(".corrige-question").count();
+  const pastillesCorrige = pi.locator(".corrige-pastilles a.corrige-pastille");
+  assert.equal(await pastillesCorrige.count(), nbPosees, "une pastille par question");
+  assert.ok(nbPosees >= 2, "au moins deux questions au corrigé");
+  const lu = await pastillesCorrige.evaluateAll((l) => l.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href"), a.classList.contains("corrige-pastille--juste")]));
+  const ouvertes = await pi.locator(".corrige-question").evaluateAll((l) => l.map((d) => [d.id, d.open]));
+  lu.forEach(([nom, href, juste], i) => {
+    assert.equal(nom, `Question ${i + 1} : ${juste ? "juste" : "fausse"}`, "pastille : nom lu");
+    assert.equal(href, `#corrige-${i + 1}`, "pastille : lien vers son détail");
+    assert.deepEqual(ouvertes[i], [`corrige-${i + 1}`, !juste], "seules les ratées sont dépliées : question " + (i + 1));
+  });
+  const juste = lu.findIndex(([, , j]) => j);
+  if (juste >= 0) {
+    await pastillesCorrige.nth(juste).click();
+    assert.equal(await pi.locator(`#corrige-${juste + 1}`).evaluate((d) => d.open), true, "une juste se déplie au besoin, depuis sa pastille");
+  }
+  await pi.waitForSelector(".encart:has-text('ne vaut pas habilitation')");
+  assert.ok((await pi.locator(".resultat-entete--agent + p.encart").innerText()).trim().length > 0, "explication du verdict en clair");
+  for (const libelle of ["Rapport de session", "Mes modules"]) {
+    await pi.locator(`.actions a:has-text('${libelle}')`).waitFor();
+  }
+  assert.equal(await pi.locator(".actions a:has-text('Mes modules')").getAttribute("href"), "/accueil");
+  assert.equal(await pi.locator("button:has-text('Refaire les ratées'), button:has-text('Retravailler')").count(), 0, "sans permission : pas de rejeu des ratées");
+  assert.equal(await pi.locator("button:has-text('Nouveau tirage')").count(), 0);
+  await capture("corrige-agent", pi.locator("main, article").first());
   await pi.click("a:has-text('Rapport de session')");
   await pi.waitForSelector("#rapport");
   assert.equal(await pi.getAttribute("input[name=identifiant][readonly]", "value"), agentImpose, "rattaché : l'identifiant du code, verrouillé");
@@ -7227,6 +7258,18 @@ Source : Procédure statistiques — section 5`;
   await pp.goto(BASE + "/module/comportement-zac/evaluation");
   await pp.waitForSelector("text=Régler l'évaluation");
   assert.equal(await pp.locator("button:has-text(\"M'entraîner\")").count(), 1, "permis : « M'entraîner » est proposé");
+  // Permis, le corrigé propose « Refaire les ratées » (question 117), qui les repasse en entraînement.
+  await pp.click("button:text-is(\"M'évaluer\")");
+  await pp.waitForSelector("fieldset.question");
+  await pp.locator("fieldset.question label.option input").first().check();
+  await pp.click("button:has-text(\"Valider l'évaluation\")");
+  await pp.waitForSelector(".recap");
+  await pp.click(".recap button:has-text('Valider définitivement')");
+  await pp.waitForSelector(".resultat-entete--agent");
+  assert.ok((await pp.locator(".corrige-pastille--fausse").count()) > 1, "des questions ratées, une seule ayant reçu une réponse");
+  await pp.click("button:has-text('Refaire les ratées')");
+  await pp.waitForSelector(".barre-passation .legende:has-text('entraînement')");
+  await pp.goto(BASE + "/module/comportement-zac/evaluation");
   // « M'entraîner » : tirage Découverte, une question à la fois, correction immédiate.
   await pp.click("button:has-text(\"M'entraîner\")");
   await pp.waitForSelector(".barre-passation .legende:has-text('entraînement')");

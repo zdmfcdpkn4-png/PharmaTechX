@@ -8783,6 +8783,27 @@ correction côté serveur et le rapport ne changent pas.
 **Coût accepté.** Une question juste n'est plus relue d'emblée ; le barème
 (bande, tirage) recule sous l'en-tête.
 
+**Fait (09/12/2026).** Dans `components/Evaluation.tsx`, corrigé propre à la
+vue de l'agent : verdict et score agrandis ; explication du verdict
+(`expliquerVerdict`) en clair ; une rangée de pastilles numérotées, une par
+question, « ✓ » ou « ✗ » et la couleur, nom lu « Question N : juste /
+fausse », lien vers son détail (qu'il déplie) ; bande, tirage et réservées en
+une légende sous l'en-tête ; chaque question dans un repli, seules les
+ratées ouvertes, la correction détaillée inchangée (justifications par
+proposition comprises) ; fiche de synthèse visible ; phrase « ne vaut pas
+habilitation » ; boutons « Module suivant », « Rapport de session », « Mes
+modules » (accueil) et « Refaire les ratées » si l'entraînement est permis.
+« Nouveau tirage » et « Revoir le module » quittent ce corrigé (liste fermée
+de la décision). Le serveur et le rapport ne changent pas ; la gestion et le
+mode test gardent leur corrigé.
+
+**Vérifié.** `npm run verifier` vert. Parcours de bout en bout : verdict,
+score, une pastille par question avec nom lu et lien, ratées seules
+dépliées, juste dépliée depuis sa pastille, explication et phrase
+d'habilitation présentes, liens « Rapport de session » et « Mes modules »,
+pas de rejeu sans permission ; permis, « Refaire les ratées » repasse les
+ratées en entraînement.
+
 ## Une grille agents × modules en pastilles (08/12/2026, question 118, choix a)
 
 **Question.** L'avancement par module est calculé

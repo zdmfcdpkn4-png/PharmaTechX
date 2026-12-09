@@ -227,7 +227,11 @@ traces déjà enregistrées restent. L'écran « Régler l'évaluation » de l'a
 phrase de règles, un bouton « M'évaluer » (tirage Habilitation) et, si
 permis, « M'entraîner » (Découverte) ; tirage Complet, bande de garde,
 réservées, répartition et niveau cible passent dans « Détails ». Le tutorat,
-l'administration et le mode test gardent le réglage complet.
+l'administration et le mode test gardent le réglage complet. Le corrigé de
+l'agent (question 117) met le verdict et le score en grand, puis une pastille
+par question (juste ou fausse, lien vers son détail), seules les ratées
+dépliées, la fiche de synthèse et les boutons « Module suivant », « Rapport de
+session », « Mes modules » et, si permis, « Refaire les ratées ».
 Au corrigé, chaque proposition d'un QCM ou d'une QIM porte une pastille
 verte « correct » (attendue ou vraie) ou rouge « incorrect » ; la QIM jugée
 en Vrai/Faux garde, sous la question, « Vous : … · Attendu : … » par ligne.
