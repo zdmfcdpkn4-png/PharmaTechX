@@ -173,6 +173,22 @@ export function vueDeLAgent(session: SessionProfil | null, base: boolean): boole
 }
 
 /**
+ * Documents qualité de « Mes résultats » et de l'écran du programme :
+ * - `profil` : une vraie session de poste (profil imposé) ne reçoit que ceux de
+ *   son profil, filtrés au serveur (question 13) ;
+ * - `tous` : le mode test, dans la vue de l'agent, les montre tous (question
+ *   156, choix b, 09/12/2026), sans filtre au serveur ni à l'écran ;
+ * - `choisi` : la gestion et le site sans base les reçoivent tous, et l'écran
+ *   les filtre sur la filière et le niveau choisis, comme avant.
+ */
+export type FiltreDocuments = "profil" | "tous" | "choisi";
+
+export function filtreDocuments(session: SessionProfil | null, base: boolean): FiltreDocuments {
+  if (profilImpose(session, base)) return "profil";
+  return vueDeLAgent(session, base) ? "tous" : "choisi";
+}
+
+/**
  * Profil d'une page de module ou d'évaluation (questions 55 et 62) : celui de
  * l'adresse pour qui choisit ; pour un poste, celui du code, l'adresse ne
  * gardant que le parcours. null sans filière ou sans niveau.

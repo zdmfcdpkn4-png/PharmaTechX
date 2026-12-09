@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import type { PoolClient, QueryResultRow } from "pg";
 import { requete, sql, sqlSur, transaction, type Role } from "./db";
 import { formaterNumeroRapport } from "./schema";
+import { statutScelleAEmission } from "./statut";
 import { motifCible } from "./journal-filtre";
 import { decider, verdictFinal, type Decision, type Verdict } from "./decision";
 import { DECISION_RAPPORT, ETAPE_RAPPORT, INSTANT_CURSEUR, VERDICT_RETENU_RAPPORT } from "./verdict-sql";
@@ -85,8 +86,9 @@ export interface LigneRapport {
   /** Procédure en vigueur à l'émission ; vide : aucune ; NULL : rapport émis avant le 02/10/2026. */
   procedure_reference: string | null;
   /**
-   * Statut scellé à l'émission (question 136) : date de mise en service (AAAA-MM-JJ) si émis en service ;
-   * vide : phase d'essai ; NULL : rapport émis avant le 09/12/2026 (`miseEnServiceDuRapport`).
+   * Statut scellé à l'émission (questions 136 et 158) : date de mise en service (AAAA-MM-JJ) si `MISE_EN_SERVICE`
+   * était renseignée ; vide : phase d'essai ; NULL : rapport émis avant le 09/12/2026, statut déduit au rendu de
+   * sa date d'émission (`miseEnServiceDuRapport`, question 165).
    */
   mise_en_service: string | null;
 }
@@ -176,7 +178,10 @@ export async function emettreRapport(e: {
   libelleSession: string;
   /** Procédure de référence en vigueur, scellée avec le rapport ; `null` : aucune. */
   procedure: string | null;
-  /** `MISE_EN_SERVICE` en vigueur ; le statut scellé suit `miseEnServiceAEmission`, sur l'horloge de la base. */
+  /**
+   * `MISE_EN_SERVICE` en vigueur, scellée telle quelle (question 158, choix c) : renseignée, le rapport est émis
+   * « en service », quel que soit le jour d'émission ; absente, il est émis en phase d'essai (chaîne vide).
+   */
   miseEnService: string | null;
 }): Promise<{ id: string; numero: string; emisLe: Date }> {
   return transaction(async (client) => {
@@ -185,17 +190,17 @@ export async function emettreRapport(e: {
     const numero = formaterNumeroRapport(new Date().getFullYear(), Number(seq.rows[0].n));
     const id = randomBytes(9).toString("base64url");
     const r = e.resultat;
-    // Statut scellé (question 136) : même règle que `miseEnServiceAEmission`, jugée sur `NOW()`, l'instant
-    // même d'`emis_le` (début de la transaction) ; l'empreinte, elle, ne change pas.
-    const mes = e.miseEnService;
+    // Statut scellé (questions 136 et 158) : la date de mise en service dès qu'elle est renseignée, quel que soit
+    // le jour d'émission ; sinon une chaîne vide, phase d'essai. Aucune comparaison de dates ni conversion en
+    // `date` : une valeur au bon format mais impossible (« 2026-13-45 ») est scellée telle quelle et n'empêche
+    // pas l'émission. L'empreinte, elle, ne change pas.
+    const statutScelle = statutScelleAEmission(e.miseEnService);
     const emis = await s<{ emis_le: Date }>`
       INSERT INTO rapports (id, numero, module_id, module_titre, critere_id, agent_id,
         agent_identifiant, tirage, resultat, empreinte, procedure_reference, mise_en_service)
       VALUES (${id}, ${numero}, ${r.moduleId}, ${r.moduleTitre}, ${r.critereId}, ${e.agentId},
         ${e.agentIdentifiant}, ${r.tirage}, ${JSON.stringify(r)}::jsonb, ${e.empreinte}, ${e.procedure ?? ""},
-        CASE WHEN ${mes}::text IS NULL THEN ''
-             WHEN (NOW() AT TIME ZONE 'Europe/Paris')::date >= ${mes}::date THEN ${mes}::text
-             ELSE '' END)
+        ${statutScelle})
       RETURNING emis_le`;
     await s`
       INSERT INTO visas (rapport_id, qualite, role_session, libelle_session, commentaire, empreinte)

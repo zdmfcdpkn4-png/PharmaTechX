@@ -1681,13 +1681,25 @@ Justification : cf. procédure interne.`,
   assert.equal(html.replaceAll(empreinteA4, "").split(empreinteA4.slice(0, 13)).length - 1, 0, "12 caractères au plus ailleurs");
   assert.equal(html.split(`visa électronique · <span class="mono">${empreinteA4.slice(0, 12)}</span>`).length - 1, 3, "trois visas, 12 caractères");
   assert.ok(!/mod[èe]le de rapport|version du mod[èe]le/i.test(html), "aucune mention de version du modèle (question 135)");
+  // Question 160 (choix b) : la note entière sous les visas, en page 1, avant l'empreinte, dans le bloc des visas.
+  const noteVisas = "Le visa du pharmacien responsable ne prononce pas l'habilitation : il accuse réception de la preuve de l'étape 2. L'habilitation finale se prononce au chapitre IV de la fiche d'habilitation.";
+  assert.equal(html.split(noteVisas).length - 1, 1, "note des visas, une fois");
+  const blocVisasA4 = page1A4.slice(page1A4.indexOf('<div class="bloc-visas">'));
+  assert.ok(blocVisasA4.indexOf(noteVisas) > blocVisasA4.indexOf("Objet du visa") && blocVisasA4.indexOf(noteVisas) < blocVisasA4.indexOf("Empreinte SHA-256"), "note entre les visas et l'empreinte");
+  // Question 163 (choix b) : les trois logos de la page 1, incorporés, dans l'en-tête d'une ligne de l'annexe.
+  const enteteAnnexeA4 = annexeA4.slice(0, annexeA4.indexOf("</thead>"));
+  assert.deepEqual(
+    [...enteteAnnexeA4.matchAll(/<img class="([a-z-]+)" src="data:image\/png;base64,/g)].map((m) => m[1]),
+    ["hdv", "pharmaco", "pharmaco-p"],
+    "trois logos en en-tête d'annexe",
+  );
   const imprNom = await page.request.post(urlRapport + "/imprimer", { form: { nom: "Apprenant Test", qualite: "Préparateur" } });
   const htmlNom = await imprNom.text();
   assert.ok(htmlNom.includes("Apprenant Test") && htmlNom.includes("Préparateur"));
   assert.ok(htmlNom.includes("porté à l'édition, hors sceau, non enregistré"));
   await captureHtml("04-a4-pseudonyme", html);
   await captureHtml("05-a4-nom-porte", htmlNom);
-  await ok("rapport A4 : pseudonyme en GET, nom porté à l'édition en POST, verdict arbitré, signature incrustée");
+  await ok("rapport A4 : pseudonyme en GET, nom porté à l'édition en POST, verdict arbitré, signature incrustée ; note entière sous les visas (question 160) ; trois logos en en-tête d'annexe (question 163)");
 
   // 10e. mention de preuve pour la colonne « Outils / Preuve de compétence »
   //      (question 48, choix b) : composée sur un rapport clos, sans empreinte.
@@ -1739,6 +1751,19 @@ Justification : cf. procédure interne.`,
       const repliA4 = await (await page.request.get(urlRapport + "/imprimer")).text();
       assert.match(repliA4, enService, "repli : émis après la mise en service, document qualité");
       assert.ok(!repliA4.includes("Phase d'essai"));
+      // Question 165 (choix a) : un rapport ancien garde la comparaison de sa date d'émission — émis la veille de la
+      // mise en service, il reste en phase d'essai, alors qu'une émission nouvelle serait scellée « en service ».
+      const emisLe = (await c.query("SELECT emis_le FROM rapports WHERE numero = $1", [numero])).rows[0].emis_le;
+      try {
+        await c.query("UPDATE rapports SET emis_le = ($1::date - 1)::timestamp AT TIME ZONE 'Europe/Paris' + interval '10 hours' WHERE numero = $2", [process.env.MISE_EN_SERVICE, numero]);
+        const ancienA4 = await (await page.request.get(urlRapport + "/imprimer")).text();
+        assert.ok(ancienA4.includes("Phase d'essai : ce rapport ne vaut pas preuve.") && !ancienA4.includes("Document qualité"), "rapport ancien émis avant le jour : phase d'essai, comme avant");
+        assert.ok(ancienA4.includes(lu.rows[0].empreinte), "rapport ancien : même empreinte");
+        const registreAncien = await (await page.request.get(BASE + "/admin/rapports/registre.csv")).text();
+        assert.ok(registreAncien.split("\r\n").find((l) => l.startsWith(numero + ";")).endsWith(";phase d'essai"), "registre : statut du repli");
+      } finally {
+        await c.query("UPDATE rapports SET emis_le = $1 WHERE numero = $2", [emisLe, numero]);
+      }
       // L'empreinte ne bouge pas : le statut est une colonne, hors du contenu scellé.
       assert.equal((await c.query("SELECT empreinte FROM rapports WHERE numero = $1", [numero])).rows[0].empreinte, lu.rows[0].empreinte);
       assert.ok(repliA4.includes(lu.rows[0].empreinte));
@@ -1746,7 +1771,7 @@ Justification : cf. procédure interne.`,
       await sceller(process.env.MISE_EN_SERVICE).catch(() => undefined);
       await c.end();
     }
-    await ok("statut scellé à l'émission (question 136) : date de mise en service scellée ; émis en essai, essai au rendu et à la mention ; sans valeur scellée, déduit de la date d'émission ; empreinte inchangée");
+    await ok("statut scellé à l'émission (questions 136, 158 et 165) : date de mise en service scellée ; émis en essai, essai au rendu et à la mention ; sans valeur scellée, déduit de la date d'émission, phase d'essai pour un rapport ancien émis avant le jour ; empreinte inchangée");
   }
 
   // 10f. ancienneté des quiz validés (question 49, choix b) : un fait daté,
@@ -1797,7 +1822,10 @@ Justification : cf. procédure interne.`,
   const octetsNom = await paquetNom.body();
   assert.equal(octetsNom.readUInt32LE(0), 0x04034b50);
   assert.ok(octetsNom.includes(Buffer.from("Apprenant Test")) && octetsNom.includes(Buffer.from('"hors_sceau": true')));
-  await ok("paquet d'archivage : zip HTML, CSV, JSON ; pseudonyme en GET, nom hors sceau en POST");
+  // Question 161 (choix b) : le statut au JSON du paquet, champ de premier niveau, et en fin de la ligne CSV.
+  assert.ok(octets.includes(Buffer.from('"statut": "clos",\n  "statut_service": "en service",')), "JSON du paquet : statut_service");
+  assert.ok(octets.includes(Buffer.from(";statut_service\r\n")) && octets.includes(Buffer.from(";en service\r\n")), "CSV du paquet : colonne statut_service");
+  await ok("paquet d'archivage : zip HTML, CSV, JSON ; pseudonyme en GET, nom hors sceau en POST ; statut « en service » au JSON et au CSV (question 161)");
   const registre = await page.request.get(BASE + "/admin/rapports/registre.csv");
   const csv = await registre.text();
   assert.ok(csv.startsWith("﻿numero;statut;emis_le;agent;"));
@@ -1805,7 +1833,14 @@ Justification : cf. procédure interne.`,
   assert.ok(!csv.includes("Apprenant Test"));
   // Question 79 (choix a) : un texte qui commence comme une formule est précédé d'une tabulation, entre guillemets.
   assert.ok(csv.includes(';"\t- Les deux erreurs portent sur des points revus en compagnonnage.";'), "motif neutralisé dans le registre");
-  await ok("registre cumulatif CSV : ligne du rapport par identifiant, verdict brut et verdict final ; motif qui commence comme une formule neutralisé");
+  // Question 161 (choix b) : colonne « statut_service » en fin de ligne, lue sur la valeur scellée ; l'empreinte,
+  // juste avant, est celle du rapport imprimé.
+  const [teteCsv, ...lignesCsv] = csv.replace(/^\uFEFF/, "").split("\r\n");
+  assert.ok(teteCsv.endsWith(";empreinte;statut_service"), "registre : colonne en fin");
+  const ligneCsv = lignesCsv.find((l) => l.startsWith(numero + ";"));
+  assert.ok(ligneCsv.endsWith(`;${empreinteA4};en service`), "registre : empreinte inchangée, statut en service");
+  assert.equal(ligneCsv.split(";").length, teteCsv.split(";").length, "registre : autant de champs que de colonnes");
+  await ok("registre cumulatif CSV : ligne du rapport par identifiant, verdict brut et verdict final ; motif qui commence comme une formule neutralisé ; statut en dernière colonne (question 161)");
   await page.goto(BASE + "/admin/personnel");
   await page.waitForSelector("td:has-text('AG-001')");
   await page.waitForSelector("td:has-text('80 % · acquis')");
@@ -5690,6 +5725,12 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("#progression .encart:has-text('Mode test')");
   assert.equal(await page.locator("#progression code:has-text('AG-002')").count(), 0, "rattachement du poste ignoré");
   assert.equal(await page.locator("#volet-principal a[href='/']:has-text('AG-002')").count(), 0, "volet : aucun identifiant rattaché");
+  // Question 156 (choix b) : en mode test, « Mes résultats » montre tous les documents, celui des profils
+  // Chimiothérapie · N1c compris, bien que le test soit ouvert au profil Chimiothérapie · N2.
+  await page.locator("h2:text-is('Tous les documents')").waitFor();
+  await page.locator("ul.documents-profil a:has-text('Document profil chimio')").waitFor();
+  assert.equal(await page.locator("h2:text-is('Documents du profil')").count(), 0, "mode test : le titre dit « tous »");
+  await ok("question 156 : en mode test, « Mes résultats » montre tous les documents, hors du profil choisi compris");
   await page.goto(BASE + "/admin");
   assert.ok(!new URL(page.url()).pathname.startsWith("/admin"), "administration fermée pendant le test");
   await page.waitForSelector(".bandeau-essai");
@@ -7388,6 +7429,11 @@ Source : Procédure statistiques — section 5`;
     assert.equal(await pi.locator(absent).count(), 0, "« Mes résultats » sans " + absent);
   }
   assert.equal(await pi.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0, "poste : le programme d'un autre code n'est pas proposé");
+  // Question 156 (choix b) : la vraie session de poste reste filtrée à son profil (Chimiothérapie · N1a) — le
+  // document des profils Chimiothérapie · N1c, montré en mode test, ne lui est pas servi.
+  assert.equal(await pi.locator("a:has-text('Document profil chimio')").count(), 0, "poste : document d'un autre niveau absent");
+  assert.equal(await pi.locator("h2:text-is('Tous les documents')").count(), 0, "poste : pas de « Tous les documents »");
+  assert.ok(!(await pi.content()).includes("Document profil chimio"), "poste : le document hors profil n'est pas même servi");
   // Sans parcours fixé ni programme à la carte, le choix Intégration ou Maintien reste (question 103).
   await pi.locator(".nav-sections a", { hasText: "Maintien d'habilitation" }).waitFor();
   await capture("mes-resultats", pi.locator("main, .cadre").first());

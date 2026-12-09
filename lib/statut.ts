@@ -41,11 +41,24 @@ export function jourDeParis(instant: string | Date): string | null {
 }
 
 /**
- * Statut d'un rapport à son émission (question 136, choix b, 08/12/2026) : la
- * date de mise en service s'il est émis ce jour-là ou après (heure de Paris),
- * sinon `null` — phase d'essai. La même règle scelle le statut à l'émission
- * (`lib/rapports.ts`, en SQL sur l'horloge de la base) et sert de repli pour
- * les rapports émis avant le scellement.
+ * Statut scellé à l'émission d'un rapport (question 136, choix b ; question
+ * 158, choix c, 09/12/2026) : la date de `MISE_EN_SERVICE` dès qu'elle est
+ * renseignée — « en service », quel que soit le jour d'émission —, sinon une
+ * chaîne vide — phase d'essai. Renseigner la date vaut mise en service ; la
+ * phase d'essai se fait sans date. Aucune comparaison de dates : une valeur
+ * conforme au format mais impossible (« 2026-13-45 ») est scellée telle quelle,
+ * sans faire échouer l'émission (`lib/rapports.ts`).
+ */
+export function statutScelleAEmission(enVigueur: string | null): string {
+  return enVigueur ?? "";
+}
+
+/**
+ * Règle de repli des rapports émis avant le scellement (colonne NULL,
+ * question 136), gardée pour eux seuls (question 165, choix a) : la date de
+ * mise en service s'ils ont été émis ce jour-là ou après (heure de Paris),
+ * sinon `null` — phase d'essai. Les émissions nouvelles suivent
+ * `statutScelleAEmission`, sans comparaison de dates.
  */
 export function miseEnServiceAEmission(emisLe: string | Date, enVigueur: string | null): string | null {
   if (!enVigueur) return null;
@@ -55,13 +68,19 @@ export function miseEnServiceAEmission(emisLe: string | Date, enVigueur: string 
 
 /**
  * Mise en service qu'imprime un rapport enregistré, et que lisent sa mention
- * de preuve et les écrans de l'administration (question 136) : celle scellée
- * à l'émission — une chaîne vide dit « phase d'essai » ; un rapport émis avant
- * le scellement (`null`) la déduit de sa date d'émission comparée au jour de
- * `MISE_EN_SERVICE`, au rendu, sans rien écrire en base.
+ * de preuve, les écrans de l'administration, le registre CSV et le JSON du
+ * paquet (questions 136 et 161) : celle scellée à l'émission — une chaîne vide
+ * dit « phase d'essai » ; un rapport émis avant le scellement (`null`) la
+ * déduit de sa date d'émission comparée au jour de `MISE_EN_SERVICE`, au
+ * rendu, sans rien écrire en base (question 165, choix a).
  */
 export function miseEnServiceDuRapport(scellee: string | null, emisLe: string, enVigueur: string | null): string | null {
   return scellee === null ? miseEnServiceAEmission(emisLe, enVigueur) : scellee || null;
+}
+
+/** Statut lisible au registre CSV et au JSON du paquet (question 161, choix b), lu sur `miseEnServiceDuRapport`. */
+export function libelleStatutService(miseEnService: string | null): "en service" | "phase d'essai" {
+  return miseEnService ? "en service" : "phase d'essai";
 }
 
 export const PROCEDURE_A_COMPLETER = "[à compléter]";

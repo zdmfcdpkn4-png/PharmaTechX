@@ -25,7 +25,7 @@ import { listerProgrammes, programmeDuCode } from "@/content/programmes-db";
 import { MENTION_DEGRADE, lireIdProgramme, modulesDuProgramme, type Programme } from "@/content/programmes";
 import { auNiveau as proposeAuNiveau, chronologie, cleProfil, lireProfilDemande, ordreApplicable, requeteProfil } from "@/content/ordres";
 import { ordresDeLAgent, ordresDuParcours } from "@/content/ordres-db";
-import { accesLibre, documentDuProfil, profilImpose, programmeVise, vueDeLAgent } from "@/lib/profil-impose";
+import { accesLibre, documentDuProfil, filtreDocuments, profilImpose, programmeVise, vueDeLAgent } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 
 function resumer(m: Module, enBase: Record<string, number>): ModuleResume {
@@ -171,10 +171,11 @@ export default async function Accueil({
   // Documents généraux, proposés par profil (filières, niveaux) — question 10 ;
   // réservés aux sessions ouvertes par un code — question 13, choix b.
   const generaux = baseConfiguree() ? await depotsGeneraux().catch(() => []) : [];
-  // Un poste ne reçoit que les documents de son profil, même hors de l'écran. Le mode test, dans la vue de l'agent
-  // (question 142), ne montre que ceux-là aussi ; le serveur lui sert les autres comme avant (`api/fichiers`).
+  // Un poste ne reçoit que les documents de son profil, même hors de l'écran. Le mode test, dans la vue de l'agent,
+  // les montre tous (question 156, choix b) ; la gestion les reçoit tous et l'écran filtre sur le profil choisi.
+  const filtreDocs = filtreDocuments(session, baseConfiguree());
   const documents: DocumentResume[] = session
-    ? generaux.filter((d) => !vue || documentDuProfil(d, filiereInitiale, niveauInitial)).map((d) => ({
+    ? generaux.filter((d) => filtreDocs !== "profil" || documentDuProfil(d, filiereInitiale, niveauInitial)).map((d) => ({
         id: d.id,
         titre: d.titre,
         nature: d.nature,
@@ -321,6 +322,7 @@ export default async function Accueil({
       procedure={procedure}
       miseEnService={miseEnService()}
       documents={documents}
+      documentsTous={filtreDocs === "tous"}
       filiereInitiale={filiereInitiale}
       niveauInitial={niveauInitial}
       parcours={parcoursId}

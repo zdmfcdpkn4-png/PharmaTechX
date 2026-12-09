@@ -336,6 +336,7 @@ export function TableauDeBord({
   procedure,
   miseEnService,
   documents = [],
+  documentsTous = false,
   filiereInitiale = "",
   niveauInitial = "",
   identifiantRattache = null,
@@ -365,6 +366,8 @@ export function TableauDeBord({
   miseEnService: string | null;
   /** Documents généraux déposés, proposés selon la filière et le niveau choisis. */
   documents?: DocumentResume[];
+  /** Mode test, vue de l'agent (question 156, choix b) : tous les documents, sans filtre sur le profil choisi. */
+  documentsTous?: boolean;
   /** Filière et niveau du code de poste de la session, présélectionnés. */
   filiereInitiale?: string;
   niveauInitial?: string;
@@ -517,12 +520,15 @@ export function TableauDeBord({
     () => grouperParBloc(modulesPoste, blocs, "poste"),
     [modulesPoste, blocs],
   );
-  // Un document sans profil est proposé à tous ; sinon il suit la filière et le niveau choisis.
-  const documentsVisibles = documents.filter(
-    (d) =>
-      (d.filieres.length === 0 || (posteId !== "" && d.filieres.includes(posteId))) &&
-      (d.niveaux.length === 0 || niveauCode === "" || d.niveaux.includes(niveauCode)),
-  );
+  // Un document sans profil est proposé à tous ; sinon il suit la filière et le niveau choisis. Le mode test les
+  // montre tous (question 156, choix b).
+  const documentsVisibles = documentsTous
+    ? documents
+    : documents.filter(
+        (d) =>
+          (d.filieres.length === 0 || (posteId !== "" && d.filieres.includes(posteId))) &&
+          (d.niveaux.length === 0 || niveauCode === "" || d.niveaux.includes(niveauCode)),
+      );
 
   const titreBloc = (numero: string) => blocs.find((b) => b.numero === numero)?.titre ?? "";
   const blocsPresents = blocs.filter((b) => programme.some((m) => m.bloc === b.numero));
@@ -623,7 +629,7 @@ export function TableauDeBord({
       {documents.length > 0 && (
         <>
           <div className="section-titre">
-            <h2>Documents du profil</h2>
+            <h2>{documentsTous ? "Tous les documents" : "Documents du profil"}</h2>
             <span className="compte">
               {documentsVisibles.length} document{documentsVisibles.length > 1 ? "s" : ""}
             </span>

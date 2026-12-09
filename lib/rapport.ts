@@ -32,10 +32,12 @@ import type { SyntheseDocument } from "../content/types";
  * Mise en page (lot 3 de l'audit des quatre chantiers, 09/12/2026) : une
  * page 1 de synthèse — en-tête complet, phrase de statut, cadre de la
  * décision, identification sur deux lignes, une pastille par question avec
- * sa légende, les trois visas et l'empreinte complète (questions 111, 119,
- * 124, 125) ; un rapport de session à plusieurs critères y réunit tous ses
- * critères sous une seule zone de signatures (question 131). Puis l'annexe,
- * sur une page neuve, sous un en-tête d'une ligne : lignes scellées,
+ * sa légende, les trois visas, la note qui dit la portée du visa du
+ * pharmacien et l'empreinte complète (questions 111, 119, 124, 125, 160) ; un
+ * rapport de session à plusieurs critères y réunit tous ses critères, chacun
+ * avec sa ligne des réservées, sous une seule zone de signatures (questions
+ * 131 et 164). Puis l'annexe, sur une page neuve, sous un en-tête d'une ligne
+ * qui reprend les trois logos (question 163) : lignes scellées,
  * synthèse par question, détail compact, barème, sources numérotées et
  * phrase de conservation (questions 114, 119). Un seul rendu pour tous les
  * rapports, sans mention de version de modèle (question 135). Seule la mise
@@ -149,6 +151,15 @@ export const QUALITES_VISA: { qualite: QualiteVisa; libelle: string; objet: stri
     objetImprime: "Réception de la preuve",
   },
 ];
+
+/**
+ * Note sous les visas, en page 1 (question 160, choix b, 09/12/2026) : retirée
+ * par le lot 3 (question 119), elle revient entière, mot pour mot. Elle est
+ * dans le bloc des visas, qui ne se coupe pas : visas, note et empreinte
+ * restent ensemble (règle de repli de la question 111).
+ */
+export const NOTE_VISAS =
+  "Le visa du pharmacien responsable ne prononce pas l'habilitation : il accuse réception de la preuve de l'étape 2. L'habilitation finale se prononce au chapitre IV de la fiche d'habilitation.";
 
 /** Phrase de statut de la page 1 (question 119, choix a) : la mention de la question 7, en version courte. */
 export const PHRASE_STATUT_RAPPORT = "Preuve de l'étape 2 seulement, ne vaut pas habilitation (chapitre IV de la fiche)";
@@ -292,6 +303,7 @@ function tableauVisas(visas: VisaRapport[], empreinte?: string): string {
     <thead><tr><th style="width:17%">Qualité</th><th>Objet du visa</th><th style="width:17%">Date</th><th style="width:30%">Signature</th></tr></thead>
     <tbody>${lignes}</tbody>
   </table>
+  <p class="note-visas">${NOTE_VISAS}</p>
   ${empreinte ? `<p class="empreinte-complete">Empreinte SHA-256 du résultat scellé : <span class="mono">${echapper(empreinte)}</span></p>` : ""}
   </div>`;
 }
@@ -317,14 +329,14 @@ interface PartsCritere {
   cadre: string;
   /** Le même cadre en deux lignes, pour la synthèse commune d'un rapport de session (question 131). */
   cadreCompact: string;
-  /** Ligne de contexte sans le critère, déjà porté par le titre de la synthèse commune. */
+  /** Ligne de contexte sans le critère, déjà porté par le titre de la synthèse commune ; réservées comprises (question 164). */
   contexteCompact: string;
   pastilles: string;
   /** Annexe du critère : lignes scellées, synthèse, détail, barème, sources. */
   annexe: string;
 }
 
-function partsCritere(r: ResultatRapport, o: OptionsRapport, titreAnnexe: string, plusieurs: boolean): PartsCritere {
+function partsCritere(r: ResultatRapport, o: OptionsRapport, titreAnnexe: string): PartsCritere {
   const dec = o.decision ?? decisionParDefaut(r);
   const d = dec.decision;
   const vf = dec.verdictFinal;
@@ -398,8 +410,9 @@ function partsCritere(r: ResultatRapport, o: OptionsRapport, titreAnnexe: string
     ? ` · ${r.reservees.posees} question${r.reservees.posees > 1 ? "s" : ""} réservée${r.reservees.posees > 1 ? "s" : ""} à l’évaluation sur ${r.reservees.disponibles}${r.reservees.dejaVues ? `, dont ${r.reservees.dejaVues} déjà vue${r.reservees.dejaVues > 1 ? "s" : ""} par l’agent` : ""}`
     : "";
   const contexte = `<p class="contexte">${r.critereId ? `Critère <strong>${echapper(r.critereId)}</strong> · ` : ""}${r.tirage ? `${echapper(r.tirage)} · ` : ""}passée le ${echapper(r.horodatage)} · seuil de réussite ${r.seuilReussite}&nbsp;%${reservees}</p>`;
-  // Synthèse commune : les réservées passent en tête d'annexe, la page portant plusieurs critères.
-  const contexteCompact = `<p class="contexte">${r.tirage ? `${echapper(r.tirage)} · ` : ""}passée le ${echapper(r.horodatage)}</p>`;
+  // Synthèse commune : les réservées de chaque critère en page 1, comme au rapport individuel (question 164,
+  // choix b) ; si la page 1 déborde, la règle de repli de la question 111 s'applique.
+  const contexteCompact = `<p class="contexte">${r.tirage ? `${echapper(r.tirage)} · ` : ""}passée le ${echapper(r.horodatage)}${reservees}</p>`;
 
   // ── annexe
   const synthese = r.detail
@@ -483,7 +496,8 @@ function partsCritere(r: ResultatRapport, o: OptionsRapport, titreAnnexe: string
 
   // Lignes scellées en tête d'annexe (questions 52, 59, 62-63) et passation à l'horloge du serveur.
   const scellees = [
-    `Passation le ${echapper(r.horodatage)} (horloge du serveur, ${echapper(r.horodatageIso)})${r.tentative ? `, tentative n°${r.tentative} dans la session` : ""}${plusieurs && reservees ? reservees : ""}.`,
+    // Les réservées ne sont plus reprises ici : la page 1 les porte pour chaque critère (question 164).
+    `Passation le ${echapper(r.horodatage)} (horloge du serveur, ${echapper(r.horodatageIso)})${r.tentative ? `, tentative n°${r.tentative} dans la session` : ""}.`,
     r.fiches ? echapper(ligneFichesRemises(r.fiches)) : "",
     r.cible ? echapper(`${libelleCible(r.cible)}${libelleEcartees(r.cible) ? ` ${libelleEcartees(r.cible)}` : ""}`) : "",
     r.jugement && r.jugement.role !== "apprenant"
@@ -565,6 +579,7 @@ export function construireRapport(
 
   const logoHdv = options.logos?.hdv ?? `${base}/hdv.png`;
   const logoPharmaco = options.logos?.pharmaco ?? `${base}/pharmaco-web.png`;
+  const logoPharmacoP = options.logos?.pharmacoP ?? `${base}/pharmaco-p.png`;
 
   // ── page 1 : synthèse (questions 111, 119, 124, 125, 131)
   const pseudonyme = options.conservation === "pseudonyme";
@@ -588,7 +603,6 @@ export function construireRapport(
       plusieurs
         ? `Annexe ${lettre(i)} — ${r.critereId ? `critère ${echapper(r.critereId)} · ` : ""}${echapper(r.moduleTitre)}`
         : `Annexe — détail ${r.critereId ? `du critère ${echapper(r.critereId)}` : "de l'évaluation"}`,
-      plusieurs,
     ),
   );
 
@@ -629,7 +643,7 @@ export function construireRapport(
       <img class="pharmaco" src="${logoPharmaco}" alt="Pharmacotechnie — unité de production des chimiothérapies">
       <div class="t"><strong>CHD Vendée — Pharmacie à usage intérieur, unité de pharmacotechnie</strong><span>Rapport d'évaluation des connaissances — fiche d'habilitation, chapitre III</span></div>
       <span class="ref">${options.numero ? `<strong>${echapper(options.numero)}</strong><br>` : ""}édité le ${echapper(date)}</span>
-      <img class="pharmaco-p" src="${options.logos?.pharmacoP ?? `${base}/pharmaco-p.png`}" alt="">
+      <img class="pharmaco-p" src="${logoPharmacoP}" alt="">
     </div>
     <p class="sur-titre">Étape 2 sur 6 — évaluation des connaissances</p>
     ${corpsSynthese}
@@ -637,7 +651,8 @@ export function construireRapport(
   </td></tr></tbody>
 </table>`;
 
-  // ── annexe : une ligne d'en-tête répétée, le pied répété (question 125)
+  // ── annexe : une ligne d'en-tête répétée, le pied répété (question 125) ; les trois logos de la page 1, à une
+  // hauteur réduite commune (question 163, choix b), le second logo d'unité à l'extrémité droite comme en page 1.
   const annexe = `<table class="page annexe">
   <thead><tr><td>
     <div class="entete-annexe">
@@ -645,6 +660,7 @@ export function construireRapport(
       <img class="pharmaco" src="${logoPharmaco}" alt="Pharmacotechnie">
       <strong>Annexe — ${options.numero ? echapper(options.numero) : echapper(titre.replace(/^Rapport d'évaluation — /, ""))}</strong>
       <span class="date">édité le ${echapper(date)}</span>
+      <img class="pharmaco-p" src="${logoPharmacoP}" alt="">
     </div>
   </td></tr></thead>
   <tfoot><tr><td>${pied}</td></tr></tfoot>
@@ -685,11 +701,11 @@ export function construireRapport(
   /* La référence peut passer à la ligne (question 125). */
   .entete-page .ref { flex: 0 1 auto; margin-left: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8pt; color: #566370; text-align: right; }
   .entete-page .ref strong { color: #16202a; font-size: 9.5pt; }
-  /* Annexe : une ligne, logos réduits en hauteur (question 125). */
+  /* Annexe : une ligne (question 125) ; les trois logos de la page 1 à une hauteur réduite commune, 22 px
+     (question 163, choix b) — celle qu'avait déjà le logo de l'unité : l'en-tête ne grandit pas, et en A4
+     logos, numéro et date tiennent sur une ligne. */
   .entete-annexe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-bottom: 4px; margin-bottom: 8px; border-bottom: 1pt solid #E82A63; font-size: 9pt; }
-  .entete-annexe img { display: block; }
-  .entete-annexe img.hdv { height: 14px; }
-  .entete-annexe img.pharmaco { height: 22px; }
+  .entete-annexe img { display: block; height: 22px; }
   .entete-annexe .date { margin-left: auto; color: #566370; font-size: 8.5pt; }
   .pied-page { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; align-items: baseline; padding-top: 6px; margin-top: 10px; border-top: 1px solid #d8dde2; font-size: 8.5pt; line-height: 1.35; color: #566370; }
   .pied-page strong { color: #16202a; }
@@ -720,6 +736,7 @@ export function construireRapport(
   .visas td.vide { height: 40px; }
   .visas img.signature { display: block; max-height: 36px; max-width: 160px; margin-bottom: 2px; }
   .visas .petit { font-size: 8pt; }
+  .note-visas { margin: 3px 0 0; font-size: 8.5pt; line-height: 1.3; color: #566370; }
   .empreinte-complete { margin: 4px 0 0; font-size: 8pt; color: #566370; }
   .empreinte-complete .mono { color: #16202a; word-break: break-all; }
   /* Rangée de pastilles (question 111) : numéro, symbole et mot ; la couleur double. */

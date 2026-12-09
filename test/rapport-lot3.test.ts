@@ -134,7 +134,8 @@ test("question 119 : une phrase de statut, objets de visa courts, légende au li
   const { page1, annexe } = parts(html);
   assert.equal(compter(html, "Preuve de l'étape 2 seulement, ne vaut pas habilitation (chapitre IV de la fiche)"), 1);
   assert.ok(!html.includes("Il documente la seule étape 2"), "encadré retiré");
-  assert.ok(!html.includes("Le visa du pharmacien responsable ne prononce pas l'habilitation"), "note sous les visas retirée");
+  // La note sous les visas, retirée par le lot 3, est revenue entière (question 160, choix b) : une fois, en page 1.
+  assert.equal(compter(page1, "Le visa du pharmacien responsable ne prononce pas l'habilitation"), 1, "note sous les visas (question 160)");
   assert.ok(!html.includes("Chaque justification renvoie au texte applicable"), "notice du détail retirée");
   assert.ok(page1.includes("Prend connaissance du résultat</td>") && page1.includes("Réception de la preuve</td>"));
   assert.ok(page1.includes("Atteste avoir lu le module et passé l'évaluation dans les conditions décrites."), "attestation imprimée telle qu'elle est enregistrée");
@@ -173,8 +174,10 @@ test("question 125 : en-tête complet en page 1, une ligne en annexe ; pied réd
   assert.ok(!page1.includes("<thead><tr><td>"), "la page 1 ne répète pas d'en-tête");
   const enteteAnnexe = annexe.slice(annexe.indexOf("<thead>"), annexe.indexOf("</thead>"));
   assert.ok(enteteAnnexe.includes("<strong>Annexe — RAP-2026-0042</strong>") && enteteAnnexe.includes("édité le"));
-  assert.ok(!enteteAnnexe.includes("chapitre III") && !enteteAnnexe.includes("pharmaco-p"), "une ligne, logos réduits");
-  assert.match(html, /\.entete-annexe img\.hdv \{ height: 14px; \}/);
+  assert.ok(!enteteAnnexe.includes("chapitre III"), "une ligne");
+  // Les trois logos, à une hauteur réduite commune (question 163, choix b).
+  assert.ok(enteteAnnexe.includes('<img class="pharmaco-p"'), "le second logo d'unité aussi (question 163)");
+  assert.match(html, /\.entete-annexe img \{ display: block; height: 22px; \}/);
   // Le pied, porteur du statut, est dans la page 1 et répété en annexe ; il ne porte que statut, numéro, empreinte courte.
   const pied = '<strong>Document qualité — preuve de l\'étape 2</strong> · <span class="mono">RAP-2026-0042</span>';
   assert.ok(page1.includes(`<tfoot><tr><td><div class="pied-page">\n      <span>${pied}`));
@@ -223,8 +226,8 @@ test("question 131 : rapport de session à plusieurs critères — une synthèse
   assert.ok(titres.every((n) => n > 0) && titres[0] < titres[1] && titres[1] < titres[2]);
   assert.equal(compter(annexe, '<section class="annexe-critere nouvelle-page">'), 2);
   assert.equal(compter(annexe, "Synthèse par question"), 3);
-  // Les réservées d'un critère, hors de la synthèse commune, en tête de son annexe.
-  assert.ok(!page1.includes("réservée à l’évaluation sur") && annexe.includes("1 question réservée à l’évaluation sur 3"));
+  // Les réservées de chaque critère en page 1, plus en tête d'annexe (question 164, choix b).
+  assert.ok(page1.includes("1 question réservée à l’évaluation sur 3") && !annexe.includes("réservée à l’évaluation sur"));
   // Un seul critère : la page 1 individuelle, sans synthèse commune.
   const seul = construireRapport({ nom: "", qualite: "", parcours: "" }, [resultat]);
   assert.equal(compter(seul, '<section class="critere-synthese">'), 0);
@@ -253,7 +256,8 @@ test("question 136 : statut scellé à l'émission — règle de repli pour les 
   assert.equal(jourDeParis("2026-09-30T22:00:00.000Z"), "2026-10-01", "minuit à Paris, heure d'été");
   assert.equal(jourDeParis("2026-12-31T23:30:00.000Z"), "2027-01-01", "heure d'hiver");
   assert.equal(jourDeParis("illisible"), null);
-  // Émission : la mise en service s'applique à partir de son jour.
+  // Repli (rapports à colonne vide, question 165) : la mise en service s'applique à partir de son jour. Les émissions
+  // nouvelles ne comparent plus de dates (question 158, `test/questions-156-165.test.ts`).
   assert.equal(miseEnServiceAEmission("2026-09-30T21:30:00.000Z", "2026-10-01"), null);
   assert.equal(miseEnServiceAEmission("2026-09-30T22:30:00.000Z", "2026-10-01"), "2026-10-01");
   assert.equal(miseEnServiceAEmission("2026-11-02T10:00:00.000Z", null), null);
@@ -296,10 +300,11 @@ test("question 136 : migration idempotente, sans valeur par défaut qui réécri
  * Preuve sur une vraie base, si `DATABASE_URL` désigne une base locale (jamais
  * une base distante) : dans un schéma jetable, un rapport émis avant la migration
  * garde sa ligne telle quelle (NULL, même emplacement, même fichier de table),
- * le schéma rejoué deux fois ne change rien, et la règle SQL de l'émission
- * donne le même statut que `miseEnServiceAEmission`.
+ * et le schéma rejoué deux fois ne change rien. La règle SQL de l'émission, qui
+ * comparait les dates, a disparu avec la question 158 : sa preuve sur base
+ * réelle est dans `test/questions-156-165.test.ts`.
  */
-test("question 136 : sur une base réelle, migration rejouée sans réécriture et règle SQL identique à la règle du rendu", async (t) => {
+test("question 136 : sur une base réelle, migration rejouée sans réécriture", async (t) => {
   const url = process.env.DATABASE_URL;
   if (!url) return t.skip("DATABASE_URL absente");
   // Jamais ailleurs que sur une base locale : le test crée puis supprime un schéma.
@@ -337,21 +342,6 @@ test("question 136 : sur une base réelle, migration rejouée sans réécriture 
       [schema],
     );
     assert.equal(colonnes.rows[0].n, 1);
-    // La règle SQL de l'émission (lib/rapports.ts), NOW() remplacé par l'instant éprouvé.
-    const source = readFileSync("lib/rapports.ts", "utf8");
-    const regle = /CASE WHEN \$\{mes\}::text IS NULL[\s\S]*?ELSE '' END/.exec(source)?.[0];
-    assert.ok(regle, "règle SQL trouvée");
-    const sqlRegle = regle!.replaceAll("${mes}", "$1").replace("NOW()", "$2::timestamptz");
-    for (const [instant, mes] of [
-      ["2026-09-30T21:30:00Z", "2026-10-01"],
-      ["2026-09-30T22:30:00Z", "2026-10-01"],
-      ["2026-12-31T23:30:00Z", "2027-01-01"],
-      ["2027-03-01T10:00:00Z", "2026-10-01"],
-      ["2026-11-02T10:00:00Z", null],
-    ] as const) {
-      const r = await client.query(`SELECT ${sqlRegle} AS v`, [mes, instant]);
-      assert.equal(r.rows[0].v, miseEnServiceAEmission(instant, mes) ?? "", `${instant} / ${mes}`);
-    }
   } finally {
     await client.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`).catch(() => undefined);
     await client.end();

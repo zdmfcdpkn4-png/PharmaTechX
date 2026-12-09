@@ -1,5 +1,7 @@
 import type { ArbitrageRapport, ExclusionQuestion, LigneRepertoire, LigneVisa, RapportComplet } from "./rapports";
 import { decider, verdictFinal, LIBELLES_COURTS_VERDICT, type Decision, type Verdict } from "./decision";
+import { miseEnService } from "./config";
+import { libelleStatutService, miseEnServiceDuRapport } from "./statut";
 
 /**
  * Registre et répertoire — les fichiers de traçabilité du modèle métrologique
@@ -100,7 +102,20 @@ export const COLONNES_REGISTRE = [
   "annule_le",
   "annule_motif",
   "empreinte",
+  // Question 161 (choix b) : « en service » ou « phase d'essai », lu sur la valeur scellée. En dernière colonne,
+  // pour ne décaler aucune colonne des imports existants ; nommée à part de `statut`, qui dit l'étape du circuit.
+  "statut_service",
 ];
+
+/**
+ * Statut essai / en service d'un rapport (question 161, choix b) : la valeur
+ * scellée à l'émission, ou, pour un rapport d'avant le scellement, la règle de
+ * repli (`miseEnServiceDuRapport`, question 165). Hors du contenu scellé :
+ * l'empreinte ne le couvre pas et ne change pas.
+ */
+export function statutServiceDuRapport(r: Pick<RapportComplet, "mise_en_service" | "emis_le">, enVigueur: string | null): "en service" | "phase d'essai" {
+  return libelleStatutService(miseEnServiceDuRapport(r.mise_en_service, r.emis_le, enVigueur));
+}
 
 const STATUTS_LISIBLES: Record<string, string> = {
   emis: "émis",
@@ -115,8 +130,11 @@ function profil(v: { role_session: string; libelle_session: string } | null | un
   return v.libelle_session || v.role_session;
 }
 
-/** Une ligne de registre par rapport — l'agent y figure par son identifiant, jamais par un nom. */
-export function ligneRegistre(r: RapportComplet): Record<string, unknown> {
+/**
+ * Une ligne de registre par rapport — l'agent y figure par son identifiant, jamais par un nom. `enVigueur` :
+ * `MISE_EN_SERVICE` du moment, lue seulement par la règle de repli d'un rapport sans statut scellé.
+ */
+export function ligneRegistre(r: RapportComplet, enVigueur: string | null = miseEnService()): Record<string, unknown> {
   const { decision, verdictFinal: vf } = decisionEnregistree(r);
   const visa = (q: LigneVisa["qualite"]) => r.visas.find((v) => v.qualite === q);
   return {
@@ -150,11 +168,12 @@ export function ligneRegistre(r: RapportComplet): Record<string, unknown> {
     annule_le: dateLisible(r.annule_le),
     annule_motif: r.annule_motif ?? "",
     empreinte: r.empreinte,
+    statut_service: statutServiceDuRapport(r, enVigueur),
   };
 }
 
-export function csvRegistre(rapports: RapportComplet[]): string {
-  return csv(COLONNES_REGISTRE, rapports.map(ligneRegistre));
+export function csvRegistre(rapports: RapportComplet[], enVigueur: string | null = miseEnService()): string {
+  return csv(COLONNES_REGISTRE, rapports.map((r) => ligneRegistre(r, enVigueur)));
 }
 
 /** Nom et fonction portés à l'édition d'un rapport : jamais enregistrés, hors sceau. */
@@ -167,14 +186,21 @@ export interface EditionRapport {
 /**
  * Le rapport entier, de quoi refaire la décision hors de l'outil. Le nom, s'il
  * est porté à l'édition, y figure à part, hors du contenu scellé.
+ *
+ * L'empreinte couvre la forme canonique du résultat corrigé (sans son jeton)
+ * et de l'identifiant d'agent (`app/actions-rapports.ts`, `lib/sceau.ts`), pas
+ * ce JSON : le statut essai / en service (`statut_service`, question 161) en
+ * est un champ de premier niveau, hors de `resultat`, et ne change aucune
+ * empreinte.
  */
-export function jsonArchive(r: RapportComplet, edition?: EditionRapport | null): string {
+export function jsonArchive(r: RapportComplet, edition?: EditionRapport | null, enVigueur: string | null = miseEnService()): string {
   const { decision, verdictFinal: vf } = decisionEnregistree(r);
   return JSON.stringify(
     {
       format: "formation-pharmacotechnie/rapport/2",
       numero: r.numero,
       statut: r.statut,
+      statut_service: statutServiceDuRapport(r, enVigueur),
       emis_le: dateIso(r.emis_le),
       agent: { identifiant: r.agent_identifiant },
       edition: edition?.nom

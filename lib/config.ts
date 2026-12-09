@@ -62,7 +62,11 @@ export function procedureReference(): string | null {
  * chaque rapport porte « Phase d'essai — ne vaut pas preuve ». Posée par
  * l'administrateur à l'issue de la liste de mise en service
  * (`docs/DEPLOIEMENT.md`). Constat du 18/09/2026 : service et base sur plans
- * gratuits, donc phase d'essai.
+ * gratuits, donc phase d'essai. La renseigner vaut mise en service (question
+ * 158, choix c) : tout rapport émis ensuite est scellé « en service », même si
+ * la date est à venir ; la phase d'essai se fait sans date. Seul le format est
+ * contrôlé : une valeur impossible (« 2026-13-45 ») est scellée telle quelle,
+ * sans faire échouer l'émission.
  */
 export function miseEnService(): string | null {
   const v = (process.env.MISE_EN_SERVICE ?? "").trim();

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   LIBELLES_FERMETURE,
   aDesQuestions,
@@ -7,6 +8,7 @@ import {
   accesLibre,
   documentDuProfil,
   fermetureDeLaPage,
+  filtreDocuments,
   fichierOuvert,
   motifFermeture,
   refusDuPoste,
@@ -110,6 +112,26 @@ test("documents généraux : la règle de l'écran du programme", () => {
   assert.equal(documentDuProfil(chimioN2R, "chimiotherapie", "N1a"), false);
   assert.equal(documentDuProfil(chimioN2R, "sterilisation", "N2R"), false);
   assert.equal(documentDuProfil(chimioN2R, "", "N2R"), false, "sans filière, un document de filière n'est pas proposé");
+});
+
+test("question 156 (choix b) : en mode test, « Mes résultats » montre tous les documents ; un poste réel reste filtré à son profil", () => {
+  assert.equal(filtreDocuments(poste, true), "profil", "vraie session de poste : documents de son profil");
+  assert.equal(filtreDocuments({ role: "poste", filiere: null, niveau: null }, true), "profil", "code sans profil : filtré aussi");
+  assert.equal(filtreDocuments({ ...poste, essai: { role: "admin" } }, true), "tous", "mode test de l'administration");
+  assert.equal(filtreDocuments({ ...poste, essai: { role: "tuteur" } }, true), "tous", "mode test du tutorat");
+  assert.equal(filtreDocuments({ ...poste, role: "tuteur" }, true), "choisi", "tutorat : inchangé");
+  assert.equal(filtreDocuments({ ...poste, role: "admin" }, true), "choisi", "administration : inchangé");
+  assert.equal(filtreDocuments(poste, false), "choisi", "site sans base : inchangé");
+  // Seul le filtre des documents change : le mode test garde la vue de l'agent, sans aucun contrôle de plus.
+  const essai = { ...poste, essai: { role: "admin" as const } };
+  assert.equal(vueDeLAgent(essai, true), true);
+  assert.equal(profilImpose(essai, true), null);
+  // La page sert au poste réel les seuls documents de son profil, et à l'écran du mode test tous les documents.
+  const page = readFileSync("app/page.tsx", "utf8");
+  assert.match(page, /filtreDocs !== "profil" \|\| documentDuProfil\(d, filiereInitiale, niveauInitial\)/);
+  assert.match(page, /documentsTous=\{filtreDocs === "tous"\}/);
+  const tableau = readFileSync("components/TableauDeBord.tsx", "utf8");
+  assert.match(tableau, /const documentsVisibles = documentsTous\s*\? documents\s*:/);
 });
 
 // Question 101 (choix b) : un code de poste n'ouvre que les modules de son programme.
