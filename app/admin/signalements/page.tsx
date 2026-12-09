@@ -114,7 +114,7 @@ export default async function Signalements({
                 {" "}: corrigée, elle repart « à vérifier ».
               </p>
             ) : s.enonce ? (
-              <p className="legende">
+              <p className="legende lien-seul">
                 <Link href={`/admin/questions/${s.question_id}`}>Ouvrir la question</Link>
               </p>
             ) : duCode.get(s.id) ? (

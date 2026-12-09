@@ -24,7 +24,7 @@ export default async function Import({ searchParams }: { searchParams: Promise<{
           Collez un texte ou déposez un fichier (.txt, .md, .docx, .json) : chaque question passe par l&apos;aperçu, puis
           entre « à vérifier ». Les bonnes réponses viennent du corrigé écrit dans le texte, jamais d&apos;une supposition.
         </p>
-        <p className="legende" style={{ margin: 0 }}>
+        <p className="legende lien-seul" style={{ margin: 0 }}>
           <Link href="/admin/rattachement-questions">Comment sont rattachées les questions&nbsp;?</Link>
         </p>
       </section>

@@ -157,10 +157,14 @@ function mesurerGardeFous({ plancher, cible, cibles }) {
   const nom = (el) => {
     const t = (el.getAttribute("aria-label") || el.textContent || "").replace(/\s+/g, " ").trim().slice(0, 50);
     const c = typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\s+/).join(".") : "";
-    return `${el.tagName.toLowerCase()}${c} « ${t} »`;
+    const parent = el.parentElement;
+    const pc = parent && typeof parent.className === "string" && parent.className ? "." + parent.className.trim().split(/\s+/).join(".") : "";
+    return `${el.tagName.toLowerCase()}${c} « ${t} » (dans ${parent ? parent.tagName.toLowerCase() + pc : "?"})`;
   };
   // Lien dans une phrase : affiché en ligne, dans un bloc qui porte d'autre texte que lui.
+  // Un lien de navigation (menu, fil d'Ariane) n'en est jamais un, séparateurs ou non.
   const dansUnePhrase = (a) => {
+    if (a.closest("nav, .fil")) return false;
     if (getComputedStyle(a).display !== "inline") return false;
     let bloc = a.parentElement;
     while (bloc && getComputedStyle(bloc).display === "inline") bloc = bloc.parentElement;
@@ -173,7 +177,11 @@ function mesurerGardeFous({ plancher, cible, cibles }) {
       if (!affiche(el)) continue;
       if (el.closest("svg")) continue;
       if (el.matches("a[href]") && dansUnePhrase(el)) continue;
-      const h = el.getBoundingClientRect().height;
+      // Lien étiré (`::after` en position absolue sur tout son bloc, ex. les arrêts du
+      // circuit) : ce qu'on touche est le bloc qu'il couvre, c'est lui qu'on mesure.
+      const apres = getComputedStyle(el, "::after");
+      const etire = el.matches("a[href]") && apres.content !== "none" && apres.position === "absolute" && el.offsetParent;
+      const h = (etire ? el.offsetParent : el).getBoundingClientRect().height;
       if (h < cible - 0.5) fautes.push(`cible ${h.toFixed(1)} px : ${nom(el)}`);
     }
   }
@@ -220,7 +228,8 @@ async function gardeFous(browser, base, etape) {
         .evaluate(() => {
           if (document.contentType !== "text/html" || !document.body) return null;
           const d = document.documentElement.cloneNode(true);
-          d.querySelectorAll("script, link[rel=preload], link[rel=modulepreload]").forEach((s) => s.remove());
+          // Sans scripts, `noscript` s'afficherait : il n'est pas à l'écran du parcours.
+          d.querySelectorAll("script, noscript, link[rel=preload], link[rel=modulepreload]").forEach((s) => s.remove());
           return "<!doctype html>" + d.outerHTML;
         })
         .catch(() => null);
@@ -233,6 +242,14 @@ async function gardeFous(browser, base, etape) {
       try {
         await p2.setContent(html.replace(/<head([^>]*)>/, `<head$1><base href="${origine}/">`), { waitUntil: "load" });
         await p2.evaluate(() => document.fonts.ready);
+        // Les animations d'entrée (`.entree-page`, de l'opacité 0 à 1) repartiraient de zéro
+        // dans la copie : on les mène à leur fin, sinon la page entière passerait pour masquée.
+        await p2.evaluate(() => {
+          for (const a of document.getAnimations()) {
+            const t = a.effect && a.effect.getComputedTiming();
+            if (t && Number.isFinite(t.endTime)) a.finish();
+          }
+        });
         assert.ok(await p2.evaluate(() => matchMedia("(pointer: coarse)").matches), "garde-fous : pointeur tactile");
         const fautes = await p2.evaluate(mesurerGardeFous, { plancher: PLANCHER_TEXTE, cible: CIBLE_TACTILE, cibles: true });
         const ecran = `${new URL(p.url()).pathname} à ${vue.width} px, étape « ${etape} »`;

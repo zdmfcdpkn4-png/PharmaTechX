@@ -8679,6 +8679,15 @@ des garde-fous de la question 139 trouvait au doigt 128 commandes sous
 44 px sur les écrans du parcours (interrupteur « Vue apprenant », entrées,
 intitulés et croix du Menu, croix et « Passer » de la visite).
 
+**Relecture (09/12/2026).** Le garde-fou corrigé (question 139) a relevé
+d'autres liens qui se tiennent seuls, hors d'une phrase, sous 44 px au
+doigt : fil d'Ariane, lien seul d'une cellule de tableau (journal :
+673 relevés, personnel), d'un en-tête de carte, d'une légende ou d'une
+rangée d'actions, liens annexes du circuit et de l'accueil, logo. Ils
+entrent dans la même règle tactile. Mesuré à 1024 × 768 au doigt : le volet
+d'administration montre 639 px pour 673 à 966 px de contenu selon l'écran,
+et défile ; aucune entrée n'est masquée.
+
 ## Corrigé en pastilles (08/12/2026, question 117, choix a)
 
 **Question.** Le corrigé empile un en-tête dense, un encart d'explication,
@@ -8926,6 +8935,14 @@ code est déjà écrit à côté, à 14 px.
 
 **Vérifié.** `npm run verifier` : 544 tests verts. Le plancher est
 contrôlé dans le parcours de bout en bout par la question 139.
+
+**Relecture (09/12/2026).** Mesure à 1366, 1024, 820, 768, 390 et 320 px
+(et en mode zone) des écrans traversés : quatre débords de page, tous
+antérieurs au lot sauf l'aggravation du dernier par le passage à 14 px,
+corrigés — grille de cartes et colonnes de la connexion (`min(…, 100%)`) à
+320 px, modules consultés à 390 et 320 px (titre coupé d'un « … » dans sa
+puce), empreinte du rapport dans la légende de l'en-tête (191 px à 390 px).
+Après correction : aucun débord aux six largeurs.
 
 ## La page programme devient « Mes résultats » pour le poste (08/12/2026, question 127, choix a)
 
@@ -9239,6 +9256,24 @@ sous 44 px et aucun texte sous 14 px ; après elle, aucune faute sur les
 12 px, un bouton de 30 px, un lien seul de 17 px et un texte SVG de 10 px,
 et ignore un lien dans une phrase, une graduation et un texte réservé aux
 lecteurs d'écran. `npm run verifier` : 548 tests verts.
+
+**Relecture (09/12/2026).** Défaut trouvé et corrigé : dans la copie mesurée,
+l'animation d'entrée des pages (`.entree-page`, opacité de 0 à 1) repartait
+de zéro, si bien que tout le contenu principal passait pour masqué et
+échappait au contrôle ; le « aucune faute » ci-dessus ne valait que pour
+l'en-tête et le volet. Les animations finies sont désormais menées à leur
+terme avant la mesure, `noscript` est retiré de la copie, un lien étiré
+(`::after` couvrant son bloc, arrêts du circuit) est mesuré par le bloc
+qu'il couvre, et chaque faute nomme son parent. Relevé alors : 867 fautes,
+toutes des cibles (aucun texte sous 14 px), corrigées par la règle de la
+question 116 ; relevé suivant : 0. Chaîne complète : voir le paragraphe
+« Vérifié (fin du lot 1) » ci-dessous.
+
+**Vérifié (fin du lot 1, 09/12/2026).** `chaine.sh` : `npm run verifier`
+(548 tests verts), `npm run build`, deux passes du parcours de bout en bout
+sur base vide, 123 étapes chacune, garde-fous actifs à chaque étape, 0 erreur
+de page, les trois mêmes lignes de console qu'avant le lot (deux 403
+attendus, un refus d'encadrement attendu) ; « fin 0 ».
 
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
