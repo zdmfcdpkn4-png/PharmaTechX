@@ -4,7 +4,6 @@ import {
   LIBELLES_COURTS_VERDICT,
   LIBELLES_VERDICT,
   decider,
-  expliquerVerdict,
   type Decision,
   type Verdict,
 } from "./decision";
@@ -29,6 +28,18 @@ import type { SyntheseDocument } from "../content/types";
  * l'identification se complète à la main. En conservation pseudonyme, le
  * rapport porte l'identifiant d'agent ; le nom, s'il est saisi à l'édition,
  * est imprimé avec la mention qu'il est hors sceau et non enregistré.
+ *
+ * Mise en page (lot 3 de l'audit des quatre chantiers, 09/12/2026) : une
+ * page 1 de synthèse — en-tête complet, phrase de statut, cadre de la
+ * décision, identification sur deux lignes, une pastille par question avec
+ * sa légende, les trois visas et l'empreinte complète (questions 111, 119,
+ * 124, 125) ; un rapport de session à plusieurs critères y réunit tous ses
+ * critères sous une seule zone de signatures (question 131). Puis l'annexe,
+ * sur une page neuve, sous un en-tête d'une ligne : lignes scellées,
+ * synthèse par question, détail compact, barème, sources numérotées et
+ * phrase de conservation (questions 114, 119). Un seul rendu pour tous les
+ * rapports, sans mention de version de modèle (question 135). Seule la mise
+ * en page change : l'empreinte porte sur le résultat scellé, pas sur le rendu.
  */
 
 export type QualiteVisa = "apprenant" | "tuteur" | "pharmacien";
@@ -68,7 +79,7 @@ export interface EnTeteRapport {
 export interface OptionsRapport {
   /** Numéro attribué à l'enregistrement (RAP-2026-0001). */
   numero?: string;
-  /** Empreinte SHA-256 du résultat scellé. */
+  /** Empreinte SHA-256 du résultat scellé : entière en page 1, ses 12 premiers caractères ailleurs (question 124). */
   empreinte?: string;
   visas?: VisaRapport[];
   /** Préfixe des adresses de logos (origine du site) ; vide pour un rendu serveur. */
@@ -86,7 +97,10 @@ export interface OptionsRapport {
   decision?: DecisionImprimable;
   /** Référence de la procédure interne (`PROCEDURE_HABILITATION`) ; absente, le marqueur [à compléter] est imprimé. */
   procedure?: string | null;
-  /** Date de mise en service (AAAA-MM-JJ) ; absente, le rapport porte « Phase d'essai — ne vaut pas preuve ». */
+  /**
+   * Date de mise en service (AAAA-MM-JJ) ; absente, le rapport porte « Phase d'essai — ne vaut pas preuve ».
+   * Pour un rapport enregistré, celle scellée à son émission (question 136, `miseEnServiceDuRapport`).
+   */
   miseEnService?: string | null;
   /**
    * Mode test (23/09/2026) : rapport d'un « Utilisateur test », numéroté hors
@@ -107,11 +121,49 @@ function couleurVerdict(v: Verdict): string {
 
 export type ResultatRapport = ResultatEvaluation & { tentative?: number };
 
-export const QUALITES_VISA: { qualite: QualiteVisa; libelle: string; objet: string }[] = [
-  { qualite: "apprenant", libelle: "Apprenant", objet: "Atteste avoir lu le module et passé l'évaluation dans les conditions décrites." },
-  { qualite: "tuteur", libelle: "Tuteur (N3)", objet: "Prend connaissance du résultat avant l'entrée en compagnonnage au poste." },
-  { qualite: "pharmacien", libelle: "Pharmacien responsable", objet: "Réception de la preuve de l'étape 2 pour le dossier d'habilitation." },
+/**
+ * Qualités de visa. `objet` : la phrase entière, à l'écran de l'administration
+ * et dans l'attestation enregistrée de l'apprenant. `objetImprime` : ce que
+ * porte le rapport (question 119, choix a) — l'attestation de l'apprenant
+ * telle qu'elle est enregistrée, les objets du tuteur et du pharmacien en
+ * quatre mots ; celui du pharmacien reste une réception, jamais une
+ * habilitation (question 9).
+ */
+export const QUALITES_VISA: { qualite: QualiteVisa; libelle: string; objet: string; objetImprime: string }[] = [
+  {
+    qualite: "apprenant",
+    libelle: "Apprenant",
+    objet: "Atteste avoir lu le module et passé l'évaluation dans les conditions décrites.",
+    objetImprime: "Atteste avoir lu le module et passé l'évaluation dans les conditions décrites.",
+  },
+  {
+    qualite: "tuteur",
+    libelle: "Tuteur (N3)",
+    objet: "Prend connaissance du résultat avant l'entrée en compagnonnage au poste.",
+    objetImprime: "Prend connaissance du résultat",
+  },
+  {
+    qualite: "pharmacien",
+    libelle: "Pharmacien responsable",
+    objet: "Réception de la preuve de l'étape 2 pour le dossier d'habilitation.",
+    objetImprime: "Réception de la preuve",
+  },
 ];
+
+/** Phrase de statut de la page 1 (question 119, choix a) : la mention de la question 7, en version courte. */
+export const PHRASE_STATUT_RAPPORT = "Preuve de l'étape 2 seulement, ne vaut pas habilitation (chapitre IV de la fiche)";
+
+/**
+ * Longueur de l'empreinte hors de la page 1 (question 124, choix a) : pied de
+ * chaque page et visas. L'empreinte complète, elle, est imprimée une fois, en
+ * page 1, sous les visas. Seul l'affichage change : le calcul (`lib/sceau.ts`)
+ * reste celui de l'émission.
+ */
+export const LONGUEUR_EMPREINTE_COURTE = 12;
+
+export function empreinteCourte(empreinte: string): string {
+  return empreinte.slice(0, LONGUEUR_EMPREINTE_COURTE);
+}
 
 export function echapper(s: string): string {
   return s
@@ -159,10 +211,57 @@ function formatDe(d: ResultatRapport["detail"][number]): string {
   return d.reponsesAttendues.length > 1 ? "QCM multiple" : "QCM";
 }
 
+function marquesDe(d: ResultatRapport["detail"][number]): string {
+  return `${d.eliminatoire ? " · éliminatoire" : ""}${d.reservee ? " · réservée" : ""}${d.obligatoire ? " · obligatoire" : ""}`;
+}
+
 function objetDe(d: ResultatRapport["detail"][number]): string {
   const e = d.enonce.replace(/\s+/g, " ").trim();
   return e.length > 90 ? `${e.slice(0, 87)}…` : e;
 }
+
+// ───────────────────────────────────────────── pastilles de la page 1
+
+/** État d'une question sur sa pastille (question 111, choix a). */
+export type EtatPastille = "juste" | "partiel" | "faux" | "elim" | "exclue";
+
+/** Le mot porte le sens ; le symbole et la couleur le doublent (règle du 05/10/2026). */
+export const PASTILLES: Record<EtatPastille, { symbole: string; mot: string; legende: string }> = {
+  juste: { symbole: "✓", mot: "juste", legende: "réponse exacte" },
+  partiel: { symbole: "½", mot: "partiel", legende: "une partie des points" },
+  faux: { symbole: "✗", mot: "faux", legende: "aucun point" },
+  elim: { symbole: "✗", mot: "élim.", legende: "éliminatoire en échec, critère non acquis quel que soit le score" },
+  exclue: { symbole: "", mot: "exclue", legende: "hors du calcul, retirée de la banque après signalement" },
+};
+
+export function etatPastille(d: ResultatRapport["detail"][number], exclue: boolean): EtatPastille {
+  if (exclue) return "exclue";
+  if (d.eliminatoire && !d.correct) return "elim";
+  if (d.correct) return "juste";
+  return d.note > 0 ? "partiel" : "faux";
+}
+
+function pastilles(r: ResultatRapport, exclues: Map<string, string>): string {
+  return `<ol class="pastilles">${r.detail
+    .map((d, i) => {
+      const etat = etatPastille(d, exclues.has(d.questionId));
+      const p = PASTILLES[etat];
+      const marques = `${d.eliminatoire ? "E" : ""}${d.reservee ? "R" : ""}${d.obligatoire ? "O" : ""}`;
+      const mot = etat === "exclue" ? `<s>${p.mot}</s>` : `${p.symbole} ${p.mot}`;
+      return `<li class="pastille p-${etat}"><span class="n">${i + 1}${marques ? `<sup>${marques}</sup>` : ""}</span><span class="m">${mot}</span></li>`;
+    })
+    .join("")}</ol>`;
+}
+
+/** Légende des pastilles : elle remplace la notice du détail (question 119), marques comprises. */
+function legendePastilles(): string {
+  const etats = (Object.keys(PASTILLES) as EtatPastille[])
+    .map((e) => `<strong>${e === "exclue" ? "<s>exclue</s>" : `${PASTILLES[e].symbole} ${PASTILLES[e].mot}`}</strong> ${PASTILLES[e].legende}`)
+    .join(" ; ");
+  return `<p class="legende-pastilles">${etats}. <strong>E</strong> éliminatoire : une erreur invalide le critère ; <strong>R</strong> réservée à l'évaluation, jamais posée en entraînement ; <strong>O</strong> obligatoire, posée à chaque évaluation qui peut conclure. Détail en annexe.</p>`;
+}
+
+// ──────────────────────────────────────────────────────────────── visas
 
 function tableauVisas(visas: VisaRapport[], empreinte?: string): string {
   const lignes = QUALITES_VISA.map((q) => {
@@ -175,23 +274,26 @@ function tableauVisas(visas: VisaRapport[], empreinte?: string): string {
       const commentaire = v.commentaire && v.commentaire !== q.objet ? v.commentaire : "";
       return `<tr>
         <td class="q">${q.libelle}</td>
-        <td>${echapper(q.objet)}${commentaire ? `<br><em>${echapper(commentaire)}</em>` : ""}</td>
+        <td>${echapper(q.objetImprime)}${commentaire ? `<br><em>${echapper(commentaire)}</em>` : ""}</td>
         <td>${echapper(v.date)}</td>
-        <td>${signature}<strong>${echapper(v.signataire)}</strong><br><span class="petit">visa électronique${empreinte ? ` · ${empreinte.slice(0, 12)}` : ""}</span></td>
+        <td>${signature}<strong>${echapper(v.signataire)}</strong><br><span class="petit">visa électronique${empreinte ? ` · <span class="mono">${empreinteCourte(empreinte)}</span>` : ""}</span></td>
       </tr>`;
     }
     return `<tr>
       <td class="q">${q.libelle}</td>
-      <td>${echapper(q.objet)}</td>
+      <td>${echapper(q.objetImprime)}</td>
       <td class="vide"></td>
       <td class="vide"></td>
     </tr>`;
   }).join("");
-  return `<table class="visas">
-    <thead><tr><th style="width:24%">Qualité</th><th>Objet du visa</th><th style="width:16%">Date</th><th style="width:24%">Signature</th></tr></thead>
+  return `<div class="bloc-visas">
+  <h2>Visas</h2>
+  <table class="visas">
+    <thead><tr><th style="width:17%">Qualité</th><th>Objet du visa</th><th style="width:17%">Date</th><th style="width:30%">Signature</th></tr></thead>
     <tbody>${lignes}</tbody>
   </table>
-  <p class="petit">Le visa du pharmacien responsable ne prononce pas l'habilitation : il accuse réception de la preuve de l'étape 2. L'habilitation finale se prononce au chapitre IV de la fiche d'habilitation.</p>`;
+  ${empreinte ? `<p class="empreinte-complete">Empreinte SHA-256 du résultat scellé : <span class="mono">${echapper(empreinte)}</span></p>` : ""}
+  </div>`;
 }
 
 /**
@@ -206,43 +308,106 @@ export function ligneFichesRemises(fiches: SyntheseDocument[]): string {
     .join(" ; ")}.`;
 }
 
-function sectionCritere(r: ResultatRapport, entete: EnTeteRapport, o: OptionsRapport, premiere: boolean): string {
+// ──────────────────────────────────────────────── un critère, en deux parts
+
+interface PartsCritere {
+  /** Ligne de contexte : critère, tirage, date, seuil, réservées. */
+  contexte: string;
+  /** Cadre de la décision (question 111). */
+  cadre: string;
+  /** Le même cadre en deux lignes, pour la synthèse commune d'un rapport de session (question 131). */
+  cadreCompact: string;
+  /** Ligne de contexte sans le critère, déjà porté par le titre de la synthèse commune. */
+  contexteCompact: string;
+  pastilles: string;
+  /** Annexe du critère : lignes scellées, synthèse, détail, barème, sources. */
+  annexe: string;
+}
+
+function partsCritere(r: ResultatRapport, o: OptionsRapport, titreAnnexe: string, plusieurs: boolean): PartsCritere {
   const dec = o.decision ?? decisionParDefaut(r);
   const d = dec.decision;
   const vf = dec.verdictFinal;
   const exclues = new Map((dec.exclusions ?? []).map((e) => [e.questionId, e.motif]));
-  const verdict = LIBELLES_VERDICT[vf];
-  const motif = dec.arbitrage
-    ? `Arbitrage du tuteur : <strong>${LIBELLES_COURTS_VERDICT[dec.arbitrage.verdict]}</strong> — ${echapper(dec.arbitrage.motif)} <span class="petit">(${echapper(dec.arbitrage.par)}, ${echapper(dec.arbitrage.date)})</span>`
-    : echapper(expliquerVerdict(d));
-  const brut = dec.arbitrage
-    ? `Verdict brut : ${LIBELLES_COURTS_VERDICT[d.verdictBrut]} (score ${d.score} %, bande de garde ${d.bandeBasse} à ${d.bandeHaute} %), conservé avec l'arbitrage.`
-    : `Bande de garde : ${d.bandeBasse} à ${d.bandeHaute} % — seuil de ${d.seuil} % à plus ou moins ${libelleBande(r.bareme)}.`;
+  const numeroDe = (questionId: string) => r.detail.findIndex((q) => q.questionId === questionId) + 1;
+
+  // Verdict brut et motif seulement en cas d'arbitrage (questions 4, 26 et 111).
+  const arbitrage = dec.arbitrage
+    ? `<div>Arbitrage du tuteur : <strong>${LIBELLES_COURTS_VERDICT[dec.arbitrage.verdict]}</strong> — ${echapper(dec.arbitrage.motif)} <span class="petit">(${echapper(dec.arbitrage.par)}, ${echapper(dec.arbitrage.date)})</span></div>
+          <div class="petit">Verdict brut : ${LIBELLES_COURTS_VERDICT[d.verdictBrut]} (score ${d.score} %), conservé avec l'arbitrage.</div>`
+    : "";
+  const eliminatoires = r.detail
+    .map((q, i) => (q.eliminatoire && !q.correct && !exclues.has(q.questionId) ? i + 1 : 0))
+    .filter((n) => n > 0);
+  const echec = !dec.arbitrage && d.echecEliminatoire && eliminatoires.length > 0
+    ? `<div class="petit">Échec sur une question éliminatoire : n° ${eliminatoires.join(", ")}.</div>`
+    : "";
+  // Exclusions et retraits sur une ligne (question 111) ; contenu des questions 19 et 26 gardé.
   const exclusionsTexte =
     d.nbExclues > 0
-      ? `${d.nbExclues} question${d.nbExclues > 1 ? "s" : ""} exclue${d.nbExclues > 1 ? "s" : ""} du calcul (retirée${d.nbExclues > 1 ? "s" : ""} de la banque après signalement) ; score initial ${r.score} % sur ${r.pointsTotal} questions.`
+      ? `${d.nbExclues} question${d.nbExclues > 1 ? "s" : ""} exclue${d.nbExclues > 1 ? "s" : ""} du calcul (n° ${[...exclues.keys()].map(numeroDe).filter((n) => n > 0).join(", ")}, retirée${d.nbExclues > 1 ? "s" : ""} de la banque après signalement) ; score initial ${r.score} % sur ${r.pointsTotal} questions.`
       : "";
   // Question 19 (choix b) : un retrait postérieur à la décision est signalé, jamais appliqué.
   const retraits = dec.retraitsPosterieurs ?? [];
   const retireesApres = new Set(retraits.map((x) => x.questionId));
-  const numeroDe = (questionId: string) => r.detail.findIndex((q) => q.questionId === questionId) + 1;
   const retraitTexte =
     retraits.length > 0
       ? `Retrait postérieur à la décision : question${retraits.length > 1 ? "s" : ""} ${retraits
           .map((x) => `n° ${numeroDe(x.questionId)} (retirée de la banque le ${echapper(x.date)})`)
-          .join(", ")}, après la fixation des exclusions ; score et verdict inchangés.${
+          .join(", ")} ; score et verdict inchangés.${
           dec.decisionSiExclues
             ? ` À titre indicatif, ${retraits.length > 1 ? "exclues aussi" : "exclue aussi"}, le score serait de ${dec.decisionSiExclues.score} % (verdict brut ${LIBELLES_COURTS_VERDICT[dec.decisionSiExclues.verdictBrut]}).`
             : ""
         }`
       : "";
+  const ligneExclusions = [exclusionsTexte, retraitTexte].filter(Boolean).join(" ");
 
+  // Ce qui accompagne le verdict (arbitrage, échec éliminatoire, tirage trop court, exclusions et retraits)
+  // court sous les deux colonnes, sur toute la largeur : un motif d'arbitrage de 1 000 caractères y tient.
+  const suite = [
+    arbitrage,
+    echec,
+    d.concluant ? "" : `<div class="petit">Tirage non concluant : ${d.minQuestions} questions requises.</div>`,
+    ligneExclusions ? `<div class="petit">${ligneExclusions}</div>` : "",
+  ].filter(Boolean).join("");
+  const cadre = `<table class="verdict">
+      <tbody><tr>
+        <td class="v">
+          <div class="lib">Verdict</div>
+          <div class="grand" style="color:${couleurVerdict(vf)}">${LIBELLES_VERDICT[vf]}</div>
+        </td>
+        <td class="s">
+          <div class="lib">Score</div>
+          <div><span class="score">${d.score} %</span> <span class="petit">${nombre(d.pointsObtenus)} / ${d.pointsTotal} points${d.nbExclues > 0 ? " comptés" : ""}</span></div>
+          <div>Seuil <strong>${d.seuil} %</strong> <span class="petit">· Bande de garde : ${d.bandeBasse} à ${d.bandeHaute} %</span></div>
+        </td>
+      </tr>${suite ? `<tr><td class="suite" colspan="2">${suite}</td></tr>` : ""}</tbody>
+    </table>`;
+
+  const cadreCompact = `<div class="cadre-compact" style="border-left-color:${couleurVerdict(vf)}">
+      <div class="ligne-verdict"><strong class="verdict-court" style="color:${couleurVerdict(vf)}">${LIBELLES_VERDICT[vf]}</strong>
+        <span class="score-court">${d.score} %</span>
+        <span class="petit">${nombre(d.pointsObtenus)} / ${d.pointsTotal} points${d.nbExclues > 0 ? " comptés" : ""} · seuil ${d.seuil} % · bande de garde : ${d.bandeBasse} à ${d.bandeHaute} %</span></div>
+      ${arbitrage}
+      ${echec}
+      ${d.concluant ? "" : `<div class="petit">Tirage non concluant : ${d.minQuestions} questions requises.</div>`}
+      ${ligneExclusions ? `<div class="petit">${ligneExclusions}</div>` : ""}
+    </div>`;
+
+  const reservees = r.reservees && (r.reservees.posees > 0 || (r.reservees.dejaVues ?? 0) > 0)
+    ? ` · ${r.reservees.posees} question${r.reservees.posees > 1 ? "s" : ""} réservée${r.reservees.posees > 1 ? "s" : ""} à l’évaluation sur ${r.reservees.disponibles}${r.reservees.dejaVues ? `, dont ${r.reservees.dejaVues} déjà vue${r.reservees.dejaVues > 1 ? "s" : ""} par l’agent` : ""}`
+    : "";
+  const contexte = `<p class="contexte">${r.critereId ? `Critère <strong>${echapper(r.critereId)}</strong> · ` : ""}${r.tirage ? `${echapper(r.tirage)} · ` : ""}passée le ${echapper(r.horodatage)} · seuil de réussite ${r.seuilReussite}&nbsp;%${reservees}</p>`;
+  // Synthèse commune : les réservées passent en tête d'annexe, la page portant plusieurs critères.
+  const contexteCompact = `<p class="contexte">${r.tirage ? `${echapper(r.tirage)} · ` : ""}passée le ${echapper(r.horodatage)}</p>`;
+
+  // ── annexe
   const synthese = r.detail
     .map((q, i) => {
       const exclue = exclues.has(q.questionId);
       return `<tr${exclue ? ' class="exclue"' : ""}>
       <td class="mono">${i + 1}</td>
-      <td>${formatDe(q)}${q.eliminatoire ? " · éliminatoire" : ""}${q.reservee ? " · réservée" : ""}${q.obligatoire ? " · obligatoire" : ""}</td>
+      <td>${formatDe(q)}${marquesDe(q)}</td>
       <td>${echapper(objetDe(q))}</td>
       <td><strong>${etatDe(q)}</strong>${exclue ? '<br><span class="petit">exclue du calcul</span>' : ""}${retireesApres.has(q.questionId) ? '<br><span class="petit">retirée de la banque après la décision</span>' : ""}</td>
       <td class="mono droite">${exclue ? "—" : `${nombre(q.note)} / 1`}</td>
@@ -250,31 +415,13 @@ function sectionCritere(r: ResultatRapport, entete: EnTeteRapport, o: OptionsRap
     })
     .join("");
 
-  // Conservation pseudonyme : le nom n'est jamais enregistré ; porté à
-  // l'édition, il est hors sceau et le rapport le dit.
-  const pseudonyme = o.conservation === "pseudonyme";
-  const nomCellule = entete.nom
-    ? `<strong>${echapper(entete.nom)}</strong>${pseudonyme ? ' <span class="petit">porté à l\'édition, hors sceau, non enregistré par l\'application</span>' : ""}`
-    : pseudonyme
-      ? '<span class="aide">à compléter à la main, d\'après la correspondance tenue par le pharmacien responsable</span>'
-      : '<span class="aide">à renseigner par l\'apprenant</span>';
-  const identification = `<table class="ident">
-    <tbody>
-      ${entete.identifiant ? `<tr><td class="q">Identifiant d'agent</td><td><strong class="mono">${echapper(entete.identifiant)}</strong> <span class="petit">seul rattachement enregistré</span></td></tr>` : ""}
-      <tr><td class="q">Nom et prénom</td><td>${nomCellule}</td></tr>
-      <tr><td class="q">Fonction et unité</td><td>${entete.qualite ? echapper(entete.qualite) : '<span class="aide">préparateur en pharmacie, interne, pharmacien — unité de production</span>'}</td></tr>
-      <tr><td class="q">Date de passation</td><td>${echapper(r.horodatage)} <span class="petit">(horloge du serveur, ${echapper(r.horodatageIso)})</span>${r.tentative ? ` <span class="petit">— tentative n°${r.tentative} dans la session</span>` : ""}</td></tr>
-      ${entete.parcours ? `<tr><td class="q">Parcours</td><td>${echapper(entete.parcours)}</td></tr>` : ""}
-    </tbody>
-  </table>`;
-
   // Justification de chaque proposition, sous son texte (question 85, choix a) ; absente des résultats antérieurs.
-  const justificationsPropositions = (d: DetailQuestion): string => {
-    const justifs = d.justificationsPropositions;
-    if (!d.propositions || !justifs || !justifs.some((j) => j.trim())) return "";
+  const justificationsPropositions = (q: DetailQuestion): string => {
+    const justifs = q.justificationsPropositions;
+    if (!q.propositions || !justifs || !justifs.some((j) => j.trim())) return "";
     const verdict = (t: string) =>
-      d.reponsesAttendues.includes(t) ? (d.type === "QIM" ? "vraie" : "attendue") : d.type === "QIM" ? "fausse" : "non attendue";
-    return `<ul class="justifs">${d.propositions
+      q.reponsesAttendues.includes(t) ? (q.type === "QIM" ? "vraie" : "attendue") : q.type === "QIM" ? "fausse" : "non attendue";
+    return `<ul class="justifs">${q.propositions
       .map((t, k) =>
         justifs[k]?.trim()
           ? `<li>${echapper(t)} <span class="petit">(${verdict(t)})</span><span class="justif-prop">${echapper(justifs[k]).replace(/\n/g, "<br>")}</span></li>`
@@ -283,97 +430,81 @@ function sectionCritere(r: ResultatRapport, entete: EnTeteRapport, o: OptionsRap
       .join("")}</ul>`;
   };
 
+  // Sources : une seule liste numérotée en fin d'annexe ; chaque question y renvoie par son numéro (question 114).
+  const sources = [...new Set(r.detail.flatMap((q) => q.sources))];
+  const renvoiSources = (q: DetailQuestion) =>
+    q.sources.length
+      ? `<div><dt>Source${q.sources.length > 1 ? "s" : ""}</dt><dd>${[...new Set(q.sources)].map((s) => `[${sources.indexOf(s) + 1}]`).join(", ")}</dd></div>`
+      : "";
+
   const details = r.detail
-    .map((d, i) => {
-      const exclusion = exclues.get(d.questionId);
-      const legendes = d.legendes && d.decouverte
-        ? `<table class="legendes"><thead><tr><th>N°</th><th>Sous le cache</th><th>Jugement</th></tr></thead><tbody>${d.legendes
+    .map((q, i) => {
+      const exclusion = exclues.get(q.questionId);
+      const legendes = q.legendes && q.decouverte
+        ? `<table class="legendes"><thead><tr><th>N°</th><th>Sous le cache</th><th>Jugement</th></tr></thead><tbody>${q.legendes
             .map(
               (l) =>
                 `<tr><td class="mono">${l.numero}</td><td>${echapper(l.attendu)}</td><td>${l.verdict === "juste" ? "jugé juste" : l.verdict === "fausse" ? "jugé faux" : "non jugé"}</td></tr>`,
             )
             .join("")}</tbody></table>`
-        : d.legendes
-        ? `<table class="legendes"><thead><tr><th>N°</th><th>Réponse donnée</th><th>Attendu</th><th>Verdict</th></tr></thead><tbody>${d.legendes
+        : q.legendes
+        ? `<table class="legendes"><thead><tr><th>N°</th><th>Réponse donnée</th><th>Attendu</th><th>Verdict</th></tr></thead><tbody>${q.legendes
             .map(
               (l) =>
                 `<tr><td class="mono">${l.numero}</td><td>${echapper(l.reponse || "—")}</td><td>${echapper(l.attendu)}</td><td>${l.verdict === "juste" ? "juste" : l.verdict === "fausse" ? "fausse" : "sans réponse"}</td></tr>`,
             )
             .join("")}</tbody></table>`
-        : `<p class="rep">Réponse donnée : <span>${d.choixApprenant.length ? echapper(d.choixApprenant.join(" · ")) : "aucune"}</span></p>
-           <p class="rep">Attendu : <strong>${echapper(d.reponsesAttendues.join(" · "))}</strong></p>${justificationsPropositions(d)}`;
-      return `<div class="detail" style="border-left-color:${couleurDe(d)}">
+        : "";
+      // Métadonnées sur deux colonnes (question 114) : format et marques, source, réponse donnée, attendu.
+      const reponses = q.legendes
+        ? ""
+        : `<div><dt>Réponse donnée</dt><dd>${q.choixApprenant.length ? echapper(q.choixApprenant.join(" · ")) : "aucune"}</dd></div>
+           <div><dt>Attendu</dt><dd><strong>${echapper(q.reponsesAttendues.join(" · "))}</strong></dd></div>`;
+      return `<div class="detail" style="border-left-color:${couleurDe(q)}">
         <div class="detail-tete">
           <span class="mono num">Question ${i + 1}</span>
-          <span class="etat" style="color:${couleurDe(d)}">${etatDe(d)}</span>
-          <span class="petit">${formatDe(d)}</span>
-          ${d.eliminatoire ? '<span class="elim">Éliminatoire</span>' : ""}
-          ${d.reservee ? '<span class="res">Réservée à l’évaluation</span>' : ""}
-          ${d.obligatoire ? '<span class="res">Obligatoire</span>' : ""}
-          <span class="mono points">${nombre(d.note)} / 1 point</span>
+          <span class="etat" style="color:${couleurDe(q)}">${etatDe(q)}</span>
+          <span class="mono points">${nombre(q.note)} / 1 point</span>
         </div>
-        ${exclusion ? `<p class="petit"><strong>Exclue du calcul</strong> — ${echapper(exclusion)}.</p>` : ""}
-        ${d.situation ? `<p class="petit">Mise en situation — ${echapper(d.situation)}</p>` : ""}
-        <p class="enonce">${echapper(d.enonce)}</p>
+        ${q.situation ? `<p class="petit">Mise en situation — ${echapper(q.situation)}</p>` : ""}
+        <p class="enonce">${echapper(q.enonce)}</p>
+        <dl class="meta">
+          <div><dt>Format</dt><dd>${formatDe(q)}${marquesDe(q)}</dd></div>
+          ${renvoiSources(q)}
+          ${exclusion ? `<div><dt>Exclue du calcul</dt><dd>${echapper(exclusion)}</dd></div>` : ""}
+          ${reponses}
+        </dl>
         ${legendes}
-        ${d.justification ? `<p class="justif">${echapper(d.justification)}</p>` : ""}
-        ${d.sources.length ? `<p class="petit">Source : ${echapper(d.sources.join(" ; "))}</p>` : ""}
+        ${q.legendes ? "" : justificationsPropositions(q)}
+        ${q.justification ? `<p class="justif">${echapper(q.justification)}</p>` : ""}
       </div>`;
     })
     .join("");
 
-  const sources = [...new Set(r.detail.flatMap((d) => d.sources))];
+  // Lignes scellées en tête d'annexe (questions 52, 59, 62-63) et passation à l'horloge du serveur.
+  const scellees = [
+    `Passation le ${echapper(r.horodatage)} (horloge du serveur, ${echapper(r.horodatageIso)})${r.tentative ? `, tentative n°${r.tentative} dans la session` : ""}${plusieurs && reservees ? reservees : ""}.`,
+    r.fiches ? echapper(ligneFichesRemises(r.fiches)) : "",
+    r.cible ? echapper(`${libelleCible(r.cible)}${libelleEcartees(r.cible) ? ` ${libelleEcartees(r.cible)}` : ""}`) : "",
+    r.jugement && r.jugement.role !== "apprenant"
+      ? `Caches des schémas à découvrir jugés par <strong>${echapper(r.jugement.par)}</strong>, qui l'a confirmé par son propre code d'accès au moment de la correction (question 52) ; mention scellée avec le résultat.`
+      : "",
+  ].filter(Boolean);
 
-  return `<section class="critere${premiere ? "" : " nouvelle-page"}">
-    <p class="sur-titre">Étape 2 sur 6 — évaluation des connaissances</p>
-    <h1>${echapper(r.moduleTitre)}</h1>
-    <p class="contexte">${r.critereId ? `Critère ${echapper(r.critereId)} · ` : ""}${r.tirage ? `${echapper(r.tirage)} · ` : ""}seuil de réussite ${r.seuilReussite} %${r.reservees && (r.reservees.posees > 0 || (r.reservees.dejaVues ?? 0) > 0) ? ` · ${r.reservees.posees} question${r.reservees.posees > 1 ? "s" : ""} réservée${r.reservees.posees > 1 ? "s" : ""} à l’évaluation sur ${r.reservees.disponibles}${r.reservees.dejaVues ? `, dont ${r.reservees.dejaVues} déjà vue${r.reservees.dejaVues > 1 ? "s" : ""} par l’agent` : ""}` : ""}${o.numero ? ` · rapport n° ${echapper(o.numero)}` : ""}</p>
-    <p class="petit">Barème appliqué : ${echapper(libelleBaremeCourt(r.bareme))}.</p>
-    ${r.fiches ? `<p class="petit">${echapper(ligneFichesRemises(r.fiches))}</p>` : ""}
-    ${r.cible ? `<p class="petit">${echapper(`${libelleCible(r.cible)}${libelleEcartees(r.cible) ? ` ${libelleEcartees(r.cible)}` : ""}`)}</p>` : ""}
-    ${r.jugement && r.jugement.role !== "apprenant" ? `<p class="petit">Caches des schémas à découvrir jugés par <strong>${echapper(r.jugement.par)}</strong>, qui l'a confirmé par son propre code d'accès au moment de la correction (question 52) ; mention scellée avec le résultat.</p>` : ""}
-
-    <table class="verdict">
-      <tbody><tr>
-        <td class="v">
-          <div class="lib">Verdict de l'évaluation</div>
-          <div class="grand" style="color:${couleurVerdict(vf)}">${verdict}</div>
-          <div>${motif}</div>
-          <div class="petit">${brut}</div>
-          ${exclusionsTexte ? `<div class="petit">${exclusionsTexte}</div>` : ""}
-          ${retraitTexte ? `<div class="petit">${retraitTexte}</div>` : ""}
-        </td>
-        <td class="s">
-          <div class="lib">Score</div>
-          <div class="score">${d.score} %</div>
-          <div class="petit">${nombre(d.pointsObtenus)} / ${d.pointsTotal} points${d.nbExclues > 0 ? " comptés" : ""}</div>
-          <div>Seuil de réussite : <strong>${d.seuil} %</strong></div>
-          ${d.concluant ? "" : `<div class="petit">Tirage non concluant : ${d.minQuestions} questions requises.</div>`}
-        </td>
-      </tr></tbody>
-    </table>
-
-    <h2>Identification${entete.nom ? "" : ", à compléter à la main"}</h2>
-    ${identification}
-
-    <h2>Synthèse par question</h2>
+  const annexe = `<h2 class="titre-annexe">${titreAnnexe}</h2>
+    ${scellees.map((l) => `<p class="petit">${l}</p>`).join("")}
+    <h3>Synthèse par question</h3>
     <table class="synthese">
-      <thead><tr><th>N°</th><th>Format</th><th>Objet de la question</th><th>Résultat</th><th class="droite">Points</th></tr></thead>
+      <thead><tr><th class="etroit">N°</th><th style="width:20%">Format</th><th>Objet de la question</th><th style="width:22%">Résultat</th><th class="droite etroit">Points</th></tr></thead>
       <tbody>${synthese}</tbody>
     </table>
-
-    <div class="encadre">
-      <strong>Ce rapport ne vaut pas habilitation.</strong> Il documente la seule étape 2 de la chaîne en six étapes. Le compagnonnage au poste, l'évaluation pratique par le tuteur, la validation par le pharmacien responsable et le maintien de l'habilitation se déroulent hors de l'application et se consignent sur la fiche d'habilitation.
-    </div>
-
-    <h2>Visas</h2>
-    ${tableauVisas(o.visas ?? [], o.empreinte)}
-
-    <h2 class="nouvelle-page">Détail des questions, justifications et sources</h2>
-    <p class="petit">Chaque justification renvoie au texte applicable. Les questions éliminatoires sont signalées : une erreur y invalide le critère quel que soit le score global. Les questions réservées à l’évaluation, signalées aussi, ne sont jamais posées en entraînement ; les questions obligatoires sont posées à chaque évaluation qui peut conclure.</p>
+    <h3>Détail des questions</h3>
     ${details}
-    ${sources.length ? `<h2>Sources citées</h2><ol class="sources">${sources.map((s) => `<li>${echapper(s)}</li>`).join("")}</ol>` : ""}
-  </section>`;
+    <h3>Barème</h3>
+    <p class="bareme">Barème appliqué : ${echapper(libelleBaremeCourt(r.bareme))}. Bande de garde : ${d.bandeBasse} à ${d.bandeHaute} % — seuil de ${d.seuil} % à plus ou moins ${libelleBande(r.bareme)}.</p>
+    ${sources.length ? `<h3>Sources citées</h3><ol class="sources">${sources.map((s) => `<li>${echapper(s)}</li>`).join("")}</ol>` : ""}`;
+
+  return { contexte, contexteCompact, cadre, cadreCompact, pastilles: pastilles(r, exclues), annexe };
 }
 
 export function construireRapport(
@@ -387,16 +518,18 @@ export function construireRapport(
     timeZone: "Europe/Paris",
   });
   const base = options.baseUrl ?? "";
+  const plusieurs = resultats.length > 1;
   const titre = resultats.length === 1
     ? `Rapport d'évaluation — ${resultats[0].critereId ?? resultats[0].moduleTitre}`
     : `Rapport de session — ${resultats.length} critères`;
   // Décisions du 18/09/2026 : pas de purge automatique, conservation jusqu'à
   // purge manuelle par l'administrateur ; aucun nom enregistré, rattachement
-  // par identifiant d'agent, nom porté à l'édition seulement.
+  // par identifiant d'agent, nom porté à l'édition seulement. Imprimée une
+  // fois, en fin d'annexe (question 119) ; le numéro n'y est pas repris.
   const conservation = options.essai
-    ? `Rapport d'essai émis en mode test${options.numero ? ` sous le n° ${echapper(options.numero)}` : ""}, sans enregistrement : l'application n'en conserve rien.`
+    ? "Rapport d'essai émis en mode test, sans enregistrement : l'application n'en conserve rien."
     : options.conservation === "pseudonyme"
-      ? `Rapport enregistré par l'application${options.numero ? ` sous le n° ${echapper(options.numero)}` : ""} sous l'identifiant d'agent${entete.identifiant ? ` ${echapper(entete.identifiant)}` : ""}, sans nom — ${
+      ? `Rapport enregistré par l'application sous l'identifiant d'agent${entete.identifiant ? ` ${echapper(entete.identifiant)}` : ""}, sans nom — ${
           options.dureeConservationMois
             ? `conservation ${options.dureeConservationMois} mois, purge manuelle par l'administrateur`
             : "conservé jusqu'à purge manuelle par l'administrateur, sans purge automatique"
@@ -404,23 +537,122 @@ export function construireRapport(
       : "Preuve sur signatures manuscrites : l'identité est portée par l'apprenant, aucun résultat n'est conservé par l'application.";
   // Décision du 18/09/2026 (question 7, choix b) : document qualité, preuve
   // opposable de l'étape 2 ; la procédure de référence est portée, ou le
-  // marqueur [à compléter] tant qu'elle ne l'est pas.
+  // marqueur [à compléter] tant qu'elle ne l'est pas. Pour un rapport
+  // enregistré, `miseEnService` est le statut scellé à l'émission (question 136).
   const enService = options.miseEnService ? dateMiseEnServiceLisible(options.miseEnService) : null;
   const procedure = echapper(libelleProcedure(options.procedure));
   // Un rapport de test ne se dit jamais « document qualité », même après la
   // mise en service : le pied de chaque page reprend la mention du filigrane.
-  const statut = options.essai
-    ? `<strong>${echapper(MENTION_ESSAI)}</strong> · procédure ${procedure}`
+  const statutCourt = options.essai ? echapper(MENTION_ESSAI) : enService ? STATUT_DISPOSITIF.court : STATUT_ESSAI.court;
+  const statutComplet = options.essai
+    ? `${echapper(MENTION_ESSAI)}`
     : enService
-      ? `<strong>${STATUT_DISPOSITIF.court}</strong> · en service depuis le ${echapper(enService)} · procédure ${procedure}`
-      : `<strong>${STATUT_ESSAI.court}</strong> · procédure ${procedure}`;
+      ? `${STATUT_DISPOSITIF.court}, en service depuis le ${echapper(enService)}`
+      : STATUT_ESSAI.court;
   const bandeauEssai = enService
     ? ""
     : `<div class="essai">Phase d'essai : ce rapport ne vaut pas preuve. La mise en service du dispositif n'est pas prononcée.</div>`;
   const bandeauTest = options.essai
-    ? `<div class="essai">Mode test : rapport émis par un tuteur ou un administrateur pour éprouver le parcours. Il ne vaut pas preuve et rien n'a été enregistré.</div>
-<div class="filigrane" aria-hidden="true">${echapper(MENTION_ESSAI)}</div>`
+    ? `<div class="essai">Mode test : rapport émis par un tuteur ou un administrateur pour éprouver le parcours. Il ne vaut pas preuve et rien n'a été enregistré.</div>`
     : "";
+  const filigrane = options.essai ? `<div class="filigrane" aria-hidden="true">${echapper(MENTION_ESSAI)}</div>` : "";
+
+  // Pied de chaque page (questions 124 et 125) : statut court, numéro, 12 caractères de l'empreinte.
+  const pied = `<div class="pied-page">
+      <span><strong>${statutCourt}</strong>${options.numero ? ` · <span class="mono">${echapper(options.numero)}</span>` : ""}</span>
+      <span class="mono">${options.empreinte ? `empreinte ${empreinteCourte(options.empreinte)}` : ""}</span>
+    </div>`;
+
+  const logoHdv = options.logos?.hdv ?? `${base}/hdv.png`;
+  const logoPharmaco = options.logos?.pharmaco ?? `${base}/pharmaco-web.png`;
+
+  // ── page 1 : synthèse (questions 111, 119, 124, 125, 131)
+  const pseudonyme = options.conservation === "pseudonyme";
+  const nomCellule = entete.nom
+    ? `<strong>${echapper(entete.nom)}</strong>${pseudonyme ? ' <span class="petit">porté à l\'édition, hors sceau, non enregistré par l\'application</span>' : ""}`
+    : pseudonyme
+      ? '<span class="aide">à compléter à la main, d\'après la correspondance tenue par le pharmacien responsable</span>'
+      : '<span class="aide">à renseigner par l\'apprenant</span>';
+  const identification = `<table class="ident">
+    <tbody>
+      <tr>${entete.identifiant ? `<td class="q">Identifiant d'agent</td><td class="id"><strong class="mono">${echapper(entete.identifiant)}</strong></td>` : ""}<td class="q">Nom et prénom</td><td${entete.identifiant ? "" : ' colspan="3"'}>${nomCellule}</td></tr>
+      <tr><td class="q">Fonction et unité</td><td colspan="3">${entete.qualite ? echapper(entete.qualite) : '<span class="aide">préparateur en pharmacie, interne, pharmacien — unité de production</span>'}${entete.parcours ? ` <span class="petit">· parcours : ${echapper(entete.parcours)}</span>` : ""}</td></tr>
+    </tbody>
+  </table>`;
+
+  const lettre = (i: number) => String.fromCharCode(65 + (i % 26));
+  const parts = resultats.map((r, i) =>
+    partsCritere(
+      r,
+      options,
+      plusieurs
+        ? `Annexe ${lettre(i)} — ${r.critereId ? `critère ${echapper(r.critereId)} · ` : ""}${echapper(r.moduleTitre)}`
+        : `Annexe — détail ${r.critereId ? `du critère ${echapper(r.critereId)}` : "de l'évaluation"}`,
+      plusieurs,
+    ),
+  );
+
+  // Plusieurs critères (question 131, choix c) : une synthèse commune, chaque critère avec son verdict,
+  // son score, son seuil et sa rangée de pastilles ; une seule zone de signatures ; puis les annexes.
+  const corpsSynthese = plusieurs
+    ? `<h1>Rapport de session — ${resultats.length} critères</h1>
+    <p class="statut-p1"><strong>${PHRASE_STATUT_RAPPORT}.</strong> Procédure ${procedure}.</p>
+    ${identification}
+    ${resultats
+      .map(
+        (r, i) => `<section class="critere-synthese">
+      <h2>${lettre(i)}. ${r.critereId ? `Critère ${echapper(r.critereId)} — ` : ""}${echapper(r.moduleTitre)}</h2>
+      ${parts[i].contexteCompact}
+      ${parts[i].cadreCompact}
+      ${parts[i].pastilles}
+    </section>`,
+      )
+      .join("")}
+    ${legendePastilles()}`
+    : `<h1>${echapper(resultats[0]?.moduleTitre ?? "")}</h1>
+    ${parts[0]?.contexte ?? ""}
+    <p class="statut-p1"><strong>${PHRASE_STATUT_RAPPORT}.</strong> Procédure ${procedure}.</p>
+    ${parts[0]?.cadre ?? ""}
+    ${identification}
+    <h2>Résultat par question</h2>
+    ${parts[0]?.pastilles ?? ""}
+    ${legendePastilles()}`;
+
+  const page1 = `<table class="page page1">
+  <tfoot><tr><td>${pied}</td></tr></tfoot>
+  <tbody><tr><td>
+    ${bandeauTest}
+    ${bandeauEssai}
+    <div class="entete-page">
+      <img class="hdv" src="${logoHdv}" alt="Hôpitaux de Vendée">
+      <span class="sep"></span>
+      <img class="pharmaco" src="${logoPharmaco}" alt="Pharmacotechnie — unité de production des chimiothérapies">
+      <div class="t"><strong>CHD Vendée — Pharmacie à usage intérieur, unité de pharmacotechnie</strong><span>Rapport d'évaluation des connaissances — fiche d'habilitation, chapitre III</span></div>
+      <span class="ref">${options.numero ? `<strong>${echapper(options.numero)}</strong><br>` : ""}édité le ${echapper(date)}</span>
+      <img class="pharmaco-p" src="${options.logos?.pharmacoP ?? `${base}/pharmaco-p.png`}" alt="">
+    </div>
+    <p class="sur-titre">Étape 2 sur 6 — évaluation des connaissances</p>
+    ${corpsSynthese}
+    ${tableauVisas(options.visas ?? [], options.empreinte)}
+  </td></tr></tbody>
+</table>`;
+
+  // ── annexe : une ligne d'en-tête répétée, le pied répété (question 125)
+  const annexe = `<table class="page annexe">
+  <thead><tr><td>
+    <div class="entete-annexe">
+      <img class="hdv" src="${logoHdv}" alt="Hôpitaux de Vendée">
+      <img class="pharmaco" src="${logoPharmaco}" alt="Pharmacotechnie">
+      <strong>Annexe — ${options.numero ? echapper(options.numero) : echapper(titre.replace(/^Rapport d'évaluation — /, ""))}</strong>
+      <span class="date">édité le ${echapper(date)}</span>
+    </div>
+  </td></tr></thead>
+  <tfoot><tr><td>${pied}</td></tr></tfoot>
+  <tbody><tr><td>
+    ${parts.map((p, i) => `<section class="annexe-critere${i > 0 ? " nouvelle-page" : ""}">${p.annexe}</section>`).join("")}
+    <p class="conservation">${statutComplet} · procédure ${procedure}. ${conservation} Dates à l'horloge du serveur, heure de Paris.</p>
+  </td></tr></tbody>
+</table>`;
 
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -429,112 +661,160 @@ export function construireRapport(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${echapper(titre)}</title>
 <style>
-  @page { size: A4; margin: 12mm 14mm 14mm; }
+  @page { size: A4; margin: 12mm 14mm 12mm; }
   * { box-sizing: border-box; }
   html { background: #f0f2f4; }
-  body { margin: 0; font-family: Aptos, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #16202a; font-size: 11pt; line-height: 1.5; }
+  body { margin: 0; font-family: Aptos, Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #16202a; font-size: 11pt; line-height: 1.45; overflow-wrap: break-word; }
   .feuille { max-width: 210mm; margin: 0 auto; background: #fff; padding: 12mm 14mm; }
   table.page { width: 100%; border-collapse: collapse; }
-  table.page > thead > tr > td, table.page > tfoot > tr > td, table.page > tbody > tr > td { padding: 0; border: 0; }
+  table.page > thead > tr > td, table.page > tfoot > tr > td, table.page > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
   thead { display: table-header-group; }
   tfoot { display: table-footer-group; }
-  .entete-page { display: flex; align-items: flex-end; gap: 14px; padding-bottom: 8px; margin-bottom: 14px; border-bottom: 2pt solid #E82A63; }
+  /* Page 1 : en-tête complet (question 125). */
+  .entete-page { display: flex; align-items: flex-end; gap: 8px 12px; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 2pt solid #E82A63; }
   .entete-page img { display: block; }
   .entete-page img.hdv { height: 26px; }
   .entete-page img.pharmaco { height: 48px; }
-  /* Second logo d'unité, à l'extrémité droite du bandeau (19/09/2026), comme à
-     l'écran. 56 px et non 48 : disque à large marge interne, dont la signature
-     ne se lit qu'à partir de 72 px. La hauteur du bandeau ne bouge pas, elle
-     est fixée par le bloc de titre sur quatre lignes. */
-  .entete-page img.pharmaco-p { height: 56px; margin-left: 10px; }
+  /* Second logo d'unité, à l'extrémité droite du bandeau (19/09/2026). 56 px et non 48 : disque à large
+     marge interne, dont la signature ne se lit qu'à partir de 72 px. */
+  .entete-page img.pharmaco-p { height: 56px; margin-left: 4px; }
   .entete-page .sep { width: 1px; height: 26px; background: #d8dde2; }
-  .entete-page .t { font-size: 10pt; line-height: 1.3; }
+  .entete-page .t { flex: 1 1 auto; min-width: 0; font-size: 9.5pt; line-height: 1.3; }
   .entete-page .t strong { display: block; }
   .entete-page .t span { color: #566370; font-size: 9pt; }
-  .entete-page .ref { margin-left: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8.5pt; color: #566370; white-space: nowrap; }
-  .pied-page { display: flex; gap: 14px; align-items: baseline; padding-top: 8px; margin-top: 14px; border-top: 1px solid #d8dde2; font-size: 8.5pt; line-height: 1.4; color: #566370; }
-  .pied-page .mono { flex: none; }
-  .sur-titre { margin: 0 0 4px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #b41f4d; }
-  h1 { margin: 0 0 6px; font-size: 22pt; line-height: 1.15; letter-spacing: -.01em; color: #005586; }
-  h2 { margin: 16px 0 6px; font-size: 13pt; line-height: 1.25; color: #005586; }
-  .contexte { margin: 0 0 16px; font-size: 11pt; color: #566370; }
+  /* La référence peut passer à la ligne (question 125). */
+  .entete-page .ref { flex: 0 1 auto; margin-left: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8pt; color: #566370; text-align: right; }
+  .entete-page .ref strong { color: #16202a; font-size: 9.5pt; }
+  /* Annexe : une ligne, logos réduits en hauteur (question 125). */
+  .entete-annexe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-bottom: 4px; margin-bottom: 8px; border-bottom: 1pt solid #E82A63; font-size: 9pt; }
+  .entete-annexe img { display: block; }
+  .entete-annexe img.hdv { height: 14px; }
+  .entete-annexe img.pharmaco { height: 22px; }
+  .entete-annexe .date { margin-left: auto; color: #566370; font-size: 8.5pt; }
+  .pied-page { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; align-items: baseline; padding-top: 6px; margin-top: 10px; border-top: 1px solid #d8dde2; font-size: 8.5pt; line-height: 1.35; color: #566370; }
+  .pied-page strong { color: #16202a; }
+  .sur-titre { margin: 0 0 2px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #b41f4d; }
+  h1 { margin: 0 0 3px; font-size: 18pt; line-height: 1.15; letter-spacing: -.01em; color: #005586; }
+  h2 { margin: 8px 0 4px; font-size: 12pt; line-height: 1.25; color: #005586; }
+  h3 { margin: 12px 0 5px; font-size: 11pt; line-height: 1.25; color: #005586; }
+  .contexte { margin: 0 0 5px; color: #566370; font-size: 10.5pt; }
+  .contexte strong { color: #16202a; }
+  .statut-p1 { margin: 0 0 6px; padding: 4px 10px; border-left: 3pt solid #8a5a00; background: #fdf3e0; font-size: 10pt; }
   table { width: 100%; border-collapse: collapse; }
-  .verdict td { padding: 12px 14px; border: 1.5pt solid #005586; vertical-align: top; }
-  .verdict td.v { width: 62%; }
+  .verdict td { padding: 6px 10px; border: 1.5pt solid #005586; vertical-align: top; }
+  .verdict td.v { width: 55%; border-right: 0; }
   .verdict td.s { border-left: 0; }
+  .verdict td.suite { border-top: 0; padding-top: 0; font-size: 10pt; }
   .lib { font-size: 9pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #566370; }
-  .grand { font-size: 17pt; font-weight: 700; line-height: 1.2; margin-top: 4px; }
-  .score { font-size: 24pt; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; margin-top: 2px; }
-  .ident td, .synthese td, .synthese th, .visas td, .visas th, .legendes td, .legendes th { padding: 7px 10px; border: 1px solid #d8dde2; vertical-align: top; font-size: 10.5pt; }
-  .ident td.q, .visas td.q { width: 30%; background: #f0f2f4; font-weight: 600; }
-  .synthese th, .legendes th { text-align: left; background: #005586; color: #fff; font-size: 9pt; letter-spacing: .04em; text-transform: uppercase; border-color: #005586; }
+  .grand { font-size: 16pt; font-weight: 700; line-height: 1.2; margin: 2px 0; }
+  .score { font-size: 22pt; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; margin-top: 2px; }
+  .ident { margin-top: 6px; }
+  .ident td, .synthese td, .synthese th, .visas td, .visas th, .legendes td, .legendes th { padding: 5px 8px; border: 1px solid #d8dde2; vertical-align: top; font-size: 10.5pt; }
+  .ident td { height: 8mm; font-size: 10pt; }
+  .visas td { padding: 4px 6px; font-size: 9.5pt; line-height: 1.3; }
+  .ident td.q, .visas td.q { background: #f0f2f4; font-weight: 600; }
+  .ident td.q { width: 19%; }
+  .ident td.id { width: 14%; white-space: nowrap; }
+  .synthese th, .legendes th { text-align: left; background: #005586; color: #fff; font-size: 8.5pt; letter-spacing: .04em; text-transform: uppercase; border-color: #005586; }
   .visas th { text-align: left; background: #f0f2f4; font-size: 9pt; letter-spacing: .04em; text-transform: uppercase; }
-  .visas td.vide { height: 56px; }
-  .visas img.signature { display: block; max-height: 46px; max-width: 170px; margin-bottom: 3px; }
+  .visas td.vide { height: 40px; }
+  .visas img.signature { display: block; max-height: 36px; max-width: 160px; margin-bottom: 2px; }
+  .visas .petit { font-size: 8pt; }
+  .empreinte-complete { margin: 4px 0 0; font-size: 8pt; color: #566370; }
+  .empreinte-complete .mono { color: #16202a; word-break: break-all; }
+  /* Rangée de pastilles (question 111) : numéro, symbole et mot ; la couleur double. */
+  .pastilles { display: flex; flex-wrap: wrap; gap: 3px; list-style: none; margin: 3px 0; padding: 0; }
+  .pastille { display: flex; flex-direction: column; align-items: center; min-width: 12.6mm; padding: 1px 3px; border: 1.2pt solid currentColor; border-radius: 5px; font-size: 8.5pt; line-height: 1.2; }
+  .pastille { break-inside: avoid; }
+  .pastille .n { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; color: #16202a; }
+  .pastille sup { font-size: 6.5pt; margin-left: 1px; }
+  .pastille .m { font-weight: 700; white-space: nowrap; }
+  .p-juste { color: #1f6b45; }
+  .p-partiel { color: #8a5a00; }
+  .p-faux { color: #99271f; }
+  .p-elim { color: #fff; background: #99271f; border-color: #99271f; }
+  .p-elim .n { color: #fff; }
+  .p-exclue { color: #566370; border-style: dashed; }
+  .legende-pastilles { margin: 2px 0 0; font-size: 8.5pt; line-height: 1.35; color: #566370; }
+  .legende-pastilles strong { color: #16202a; }
+  .critere-synthese { margin-top: 6px; padding-top: 4px; border-top: 1px solid #d8dde2; }
+  .critere-synthese h2 { margin: 2px 0 1px; font-size: 11pt; }
+  .critere-synthese .contexte { margin: 0 0 2px; font-size: 9.5pt; }
+  .cadre-compact { padding: 2px 0 2px 10px; border-left: 4pt solid #005586; }
+  .ligne-verdict { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+  .verdict-court { font-size: 12pt; }
+  .score-court { font-size: 14pt; font-weight: 700; }
   .synthese tr.exclue td { color: #566370; background: #f7f8f9; }
   .aide { color: #566370; }
   .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
   .droite { text-align: right; }
+  .etroit, .synthese td.mono { width: 1%; white-space: nowrap; }
   .petit { font-size: 9pt; color: #566370; }
-  .encadre { border: 1px solid #8a5a00; background: #fdf3e0; padding: 10px 14px; margin: 14px 0; font-size: 10.5pt; line-height: 1.5; }
-  .essai { border: 2pt solid #99271f; color: #99271f; font-weight: 700; text-align: center; padding: 8px 12px; margin: 0 0 12px; font-size: 11pt; }
+  .essai { border: 2pt solid #99271f; color: #99271f; font-weight: 700; text-align: center; padding: 6px 10px; margin: 0 0 8px; font-size: 10.5pt; }
   /* Filigrane du mode test : en position fixe, il se répète sur chaque page imprimée. */
   .filigrane { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-32deg); font-size: 44pt; font-weight: 800; letter-spacing: .04em; white-space: nowrap; color: rgba(153, 39, 31, .14); pointer-events: none; z-index: 10; }
-  .detail { margin: 0 0 12px; padding: 0 0 10px 12px; border-left: 3px solid #7b8792; border-bottom: 1px solid #d8dde2; }
-  .detail-tete { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+  /* Annexe compacte (question 114) : corps en 9,5 pt, métadonnées sur deux colonnes. */
+  .annexe { font-size: 9.5pt; line-height: 1.4; }
+  .annexe .petit { font-size: 8.5pt; }
+  .annexe h2.titre-annexe { margin-top: 0; font-size: 12pt; }
+  .annexe .synthese td, .annexe .synthese th, .annexe .legendes td, .annexe .legendes th { font-size: 9pt; padding: 3px 6px; }
+  .annexe p { margin: 0 0 4px; }
+  .detail { margin: 0 0 8px; padding: 0 0 6px 10px; border-left: 3px solid #7b8792; border-bottom: 1px solid #d8dde2; }
+  .detail-tete { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 2px; }
   .detail-tete .num { font-size: 9.5pt; font-weight: 700; color: #003f65; }
-  .detail-tete .etat { font-size: 9pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
-  .detail-tete .points { margin-left: auto; font-size: 9.5pt; font-weight: 700; }
-  .elim { font-size: 8.5pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: #b41f4d; padding: 2px 7px; border-radius: 3px; }
-  .res { font-size: 8.5pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #1f3f7a; background: #e6eefb; padding: 2px 7px; border-radius: 3px; }
-  .enonce { margin: 0 0 5px; font-size: 11.5pt; font-weight: 650; line-height: 1.4; }
-  .rep { margin: 0 0 3px; font-size: 10.5pt; color: #566370; }
-  .rep span, .rep strong { color: #16202a; }
-  .justif { margin: 4px 0 5px; font-size: 11pt; line-height: 1.55; }
-  .justifs { list-style: none; margin: 4px 0 5px; padding: 0; font-size: 10.5pt; line-height: 1.5; }
-  .justifs li { margin: 0 0 4px; break-inside: avoid; }
+  .detail-tete .etat { font-size: 8.5pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+  .detail-tete .points { margin-left: auto; font-size: 9pt; font-weight: 700; }
+  .enonce { font-size: 10pt; font-weight: 650; line-height: 1.35; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 14px; margin: 2px 0 4px; }
+  .meta div { display: flex; gap: 6px; min-width: 0; }
+  .meta dt { flex: none; color: #566370; }
+  .meta dt::after { content: " :"; }
+  .meta dd { margin: 0; min-width: 0; }
+  .justif { margin: 3px 0 3px; }
+  .justifs { list-style: none; margin: 3px 0 3px; padding: 0; }
+  .justifs li { margin: 0 0 3px; break-inside: avoid; }
   .justif-prop { display: block; margin-top: 1px; padding-left: 8px; border-left: 2px solid #d8dde2; color: #566370; }
-  .legendes { margin: 4px 0 6px; }
-  .sources { margin: 0; padding-left: 20px; font-size: 10pt; line-height: 1.55; color: #566370; }
-  .sources li { margin-bottom: 6px; }
+  .legendes { margin: 3px 0 4px; }
+  .bareme { color: #566370; }
+  .sources { margin: 0; padding-left: 22px; font-size: 9pt; line-height: 1.45; color: #566370; }
+  .sources li { margin-bottom: 3px; }
+  .conservation { margin-top: 12px !important; padding-top: 6px; border-top: 1px solid #d8dde2; font-size: 8.5pt; color: #566370; }
   .actions { display: flex; gap: 10px; margin: 0 auto 12px; max-width: 210mm; }
   .actions button { font: inherit; padding: 10px 18px; border-radius: 10px; border: 1px solid #005586; background: #005586; color: #fff; cursor: pointer; }
+  table.annexe { margin-top: 18mm; }
+  @media screen and (max-width: 600px) {
+    body { overflow-wrap: anywhere; }
+    .feuille { padding: 6mm 4mm; }
+    .entete-page { flex-wrap: wrap; }
+    .entete-page .t { flex-basis: 100%; order: 5; }
+    .ident td { display: block; width: auto !important; }
+    .verdict td { display: block; width: auto !important; border-left: 1.5pt solid #005586 !important; }
+    .verdict td.s, .verdict td.suite { border-top: 0; }
+    .meta { grid-template-columns: 1fr; }
+  }
   @media print {
     html { background: #fff; }
     .feuille { max-width: none; padding: 0; }
     .actions { display: none; }
+    /* Page 1 à hauteur de page : son pied, porteur du statut, tombe en bas (question 125). Règle de
+       repli (question 111) : une synthèse trop longue se poursuit sur la page suivante, pied repris ;
+       les visas et l'empreinte ne se séparent jamais ; l'annexe commence toujours sur une page neuve. */
+    table.page1 { height: 270mm; }
+    table.page1 > tbody > tr > td { height: 100%; }
+    table.annexe { margin-top: 0; break-before: page; }
     .nouvelle-page { break-before: page; }
-    .detail, .visas tr, .synthese tr, .verdict, .encadre { break-inside: avoid; }
+    .bloc-visas, .verdict, .ident, .critere-synthese, .visas tr, .synthese tr, .legendes tr { break-inside: avoid; }
+    .detail-tete, .enonce, h2, h3 { break-after: avoid; }
     p, li { orphans: 3; widows: 3; }
   }
 </style>
 </head>
 <body>
 <div class="actions"><button type="button" onclick="window.print()">Imprimer ou enregistrer en PDF</button></div>
+${filigrane}
 <div class="feuille">
-${bandeauTest}
-${bandeauEssai}
-<table class="page">
-  <thead><tr><td>
-    <div class="entete-page">
-      <img class="hdv" src="${options.logos?.hdv ?? `${base}/hdv.png`}" alt="Hôpitaux de Vendée">
-      <span class="sep"></span>
-      <img class="pharmaco" src="${options.logos?.pharmaco ?? `${base}/pharmaco-web.png`}" alt="Pharmacotechnie — unité de production des chimiothérapies">
-      <div class="t"><strong>CHD Vendée — Pharmacie à usage intérieur, unité de pharmacotechnie</strong><span>Rapport d'évaluation des connaissances — fiche d'habilitation, chapitre III</span></div>
-      <span class="ref">${options.numero ? `${echapper(options.numero)} · ` : ""}édité le ${echapper(date)}</span>
-      <img class="pharmaco-p" src="${options.logos?.pharmacoP ?? `${base}/pharmaco-p.png`}" alt="">
-    </div>
-  </td></tr></thead>
-  <tfoot><tr><td>
-    <div class="pied-page">
-      <span>${statut} · ${conservation} Dates à l'horloge du serveur, heure de Paris.</span>
-      <span class="mono">${options.empreinte ? `empreinte ${options.empreinte.slice(0, 16)}` : ""}</span>
-    </div>
-  </td></tr></tfoot>
-  <tbody><tr><td>
-    ${resultats.map((r, i) => sectionCritere(r, entete, options, i === 0)).join("")}
-  </td></tr></tbody>
-</table>
+${page1}
+${annexe}
 </div>
 </body>
 </html>`;

@@ -38,10 +38,12 @@ const resultat: ResultatRapport = {
   ],
 };
 
+const EMPREINTE = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789";
+
 test("le rapport A4 porte verdict, visas, synthèse, détail et échappe le HTML", () => {
   const html = construireRapport({ identifiant: "AG-007", nom: "A. Test", qualite: "Préparateur", parcours: "Intégration" }, [resultat], {
     numero: "RAP-2026-0001",
-    empreinte: "abcdef0123456789",
+    empreinte: EMPREINTE,
     visas: [{ qualite: "apprenant", signataire: "AG-007", date: "18/09/2026" }],
     conservation: "pseudonyme",
     miseEnService: "2026-10-01",
@@ -60,7 +62,9 @@ test("le rapport A4 porte verdict, visas, synthèse, détail et échappe le HTML
   assert.ok(!html.includes("Énoncé <b>"));
   assert.ok(html.includes("visa électronique"));
   assert.ok(html.includes("Pharmacien responsable"));
-  assert.ok(html.includes("Ce rapport ne vaut pas habilitation"));
+  // Question 119 : une phrase de statut en page 1, à la place de l'encadré de 50 mots.
+  assert.ok(html.includes("Preuve de l'étape 2 seulement, ne vaut pas habilitation (chapitre IV de la fiche)"));
+  assert.ok(!html.includes("Ce rapport ne vaut pas habilitation"));
   assert.ok(html.includes("sas de transfert"));
   assert.ok(html.includes("1,5 / 2 points"));
   // Statut du dispositif : document qualité, procédure à compléter, horodatage serveur explicite.
@@ -98,7 +102,7 @@ test("sans conservation, l'identification se complète à la main et la décisio
 test("verdict arbitré, question exclue et signature incrustée", () => {
   const html = construireRapport({ nom: "A. Test", qualite: "", parcours: "" }, [resultat], {
     numero: "RAP-2026-0002",
-    empreinte: "abcdef0123456789",
+    empreinte: EMPREINTE,
     visas: [
       { qualite: "apprenant", signataire: "AG-007", date: "18/09/2026" },
       { qualite: "tuteur", signataire: "Tuteur test", date: "18/09/2026" },
@@ -178,7 +182,7 @@ test("les logos incorporés remplacent les adresses ; sans eux, l'adresse du sit
 test("mode test : filigrane, numéro ESSAI, rien d'enregistré — y compris après la mise en service", () => {
   const html = construireRapport({ identifiant: "ESSAI", nom: "Utilisateur test", qualite: "", parcours: "" }, [resultat], {
     numero: "ESSAI-20260923-230509",
-    empreinte: "abcdef0123456789",
+    empreinte: EMPREINTE,
     visas: [{ qualite: "apprenant", signataire: "ESSAI", date: "23 septembre 2026 à 23:05" }],
     conservation: "pseudonyme",
     miseEnService: "2026-10-01",
@@ -186,8 +190,8 @@ test("mode test : filigrane, numéro ESSAI, rien d'enregistré — y compris apr
   });
   assert.ok(html.includes('<div class="filigrane" aria-hidden="true">ESSAI — sans valeur de preuve</div>'));
   assert.ok(html.includes("Mode test : rapport émis par un tuteur ou un administrateur pour éprouver le parcours."));
-  assert.ok(html.includes("Rapport d'essai émis en mode test sous le n° ESSAI-20260923-230509, sans enregistrement"));
-  assert.ok(html.includes("<strong>ESSAI — sans valeur de preuve</strong> · procédure"));
+  assert.ok(html.includes("Rapport d'essai émis en mode test, sans enregistrement"));
+  assert.ok(html.includes('<strong>ESSAI — sans valeur de preuve</strong> · <span class="mono">ESSAI-20260923-230509</span>'), "pied : statut court et numéro");
   assert.ok(!html.includes("Rapport enregistré par l'application"));
   assert.ok(!html.includes("Document qualité"), "un rapport de test ne se dit jamais document qualité");
 });
