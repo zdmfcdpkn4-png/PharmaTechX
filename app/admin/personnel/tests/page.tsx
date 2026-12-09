@@ -116,6 +116,7 @@ export default async function Tests({
         plafond={tests.length > 0 && total > tests.length ? `· ${tests.length} sur cette page` : undefined}
       />
 
+      <div className="tableau-tests-cadre">
       <table className="tableau tableau-tests">
         <thead>
           <tr>
@@ -158,8 +159,10 @@ export default async function Tests({
                   {t.etape ? (
                     t.rapport_id ? (
                       <Link href={lien}>
-                        {LIBELLE_ETAPE[t.etape] ?? t.etape}
-                        {t.numero ? <span className="legende"> · {t.numero}</span> : null}
+                        <span>
+                          {LIBELLE_ETAPE[t.etape] ?? t.etape}
+                          {t.numero ? <span className="legende"> · {t.numero}</span> : null}
+                        </span>
                       </Link>
                     ) : (
                       LIBELLE_ETAPE[t.etape] ?? t.etape
@@ -180,6 +183,7 @@ export default async function Tests({
           )}
         </tbody>
       </table>
+      </div>
 
       {(curseur || suite) && (
         <nav className="pages-journal" aria-label="Pages des tests">

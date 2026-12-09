@@ -9901,6 +9901,26 @@ périmètre), Ancienneté, Personnel, fiche de l'agent, Rapports (pages 1 et 2,
 filtres), fiche d'un rapport, Pilotage, Codes d'accès, Barème : aucun débord,
 aucune cellule broyée, aucune erreur de page.
 
+**Corrigé (revue du lot 4, 09/12/2026).** La sonde ne tenait pour broyée
+qu'une cellule de moins de trois caractères de large et de plus de cinq lignes
+de haut : elle laissait passer les mots coupés en deux lignes. Les captures
+montraient « Évaluatio-n » dans l'écran « Tests » dès 1 280 px, « Ann-ulé-s »
+et « Cl-os » dans sa colonne Étape à 1 024 px, et « RAP-/2026/-013/0 »,
+« 17/11/20/26 » dans la liste des rapports à 1 024 px. Sonde durcie : tout mot
+de quatre caractères ou plus sans tiret, rendu sur plus d'une ligne, est
+signalé. Correctif dans `app/globals.css`, `app/admin/personnel/tests/page.tsx`
+et `app/admin/rapports/page.tsx` : ces deux tableaux ne coupent plus qu'entre
+les mots ; date, agent, nature et score (Tests), numéro, date, agent, statut
+et mention (Rapports) ne se coupent pas ; chaque tableau défile de côté dans
+son cadre, comme le répertoire du Personnel ; le lien de l'étape garde un seul
+enfant, pour que libellé et numéro ne forment plus deux colonnes étroites. La
+liste des rapports étant commune, le tutorat reçoit le même affichage. Après
+correctif, la sonde durcie ne signale plus rien sur Tests et Rapports, de
+1 366 à 320 px, avec et sans mode zone. Elle signale encore des mots coupés,
+hors du périmètre du lot, sur la fiche de l'agent (dès 1 024 px), la fiche
+d'un rapport (année du numéro à 1 024 px ; empreinte, coupable par nature) et
+le Personnel à 390 et 320 px : laissés en l'état, signalés.
+
 ## Mode test : la vue de l'agent (09/12/2026, question 142, choix a)
 
 **Question.** Le lot 2 réserve la vue de l'agent à une session de poste hors

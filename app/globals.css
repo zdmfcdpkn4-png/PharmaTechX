@@ -4436,9 +4436,19 @@ a.pastille-module-corps:hover, a.pastille-module-corps:focus-visible { border-co
 }
 .grille-agents th[scope="row"] a, .grille-agents-case { display: flex; align-items: center; min-height: var(--cible); text-decoration: none; }
 .grille-agents td { vertical-align: middle; padding-top: 0.25rem; padding-bottom: 0.25rem; }
-/* Écran « Tests » (question 110) : les dates et l'identifiant ne se coupent pas. */
-.tableau-tests td:first-child, .tableau-tests td:nth-child(2) { white-space: nowrap; }
+/* Écran « Tests » (question 110) : les dates, l'identifiant, la nature et le score ne se coupent pas ; les
+   autres cellules ne se coupent qu'entre les mots (revue du 09/12/2026 : « Évaluatio-n », « Ann-ulé-s » à
+   1 024 et 1 280 px). Le tableau prend sa largeur et son cadre défile de côté. Le lien de l'étape garde un
+   seul enfant, pour que libellé et numéro ne deviennent pas deux colonnes étroites. */
+.tableau-tests-cadre { overflow-x: auto; }
+table.tableau.tableau-tests td { overflow-wrap: break-word; }
+.tableau-tests td:nth-child(-n+2), .tableau-tests td:nth-child(4), .tableau-tests td:nth-child(5) { white-space: nowrap; }
 .tableau-tests td a { display: inline-flex; align-items: center; min-height: var(--cible); }
+/* Liste des rapports (revue du 09/12/2026) : à 1 024 px, numéros et dates se coupaient (« RAP-/2026/-013/0 »,
+   « 17/11/20/26 »). Même règle que l'écran « Tests » : numéro, date, agent, statut et mention ne se coupent pas,
+   le reste seulement entre les mots ; le cadre défile de côté. */
+table.tableau.tableau-rapports td { overflow-wrap: break-word; }
+.tableau-rapports td:nth-child(-n+3), .tableau-rapports td:nth-child(n+6) { white-space: nowrap; }
 /* Identifiants d'agents (correctif du 09/12/2026) : à 1 024 px, le tableau contraint broyait ses cellules —
    dates, « clos » et « Rouvrir » coupés lettre par lettre. Les cellules courtes ne se coupent plus : le
    tableau prend sa largeur et la carte défile de côté (règle du 08/12/2026). */

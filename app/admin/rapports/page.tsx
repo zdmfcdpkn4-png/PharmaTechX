@@ -193,7 +193,8 @@ export default async function Rapports({
         }
       />
 
-      <table className="tableau">
+      <div className="tableau-tests-cadre">
+      <table className="tableau tableau-rapports">
         <thead>
           <tr>
             <th>N°</th>
@@ -249,6 +250,7 @@ export default async function Rapports({
           )}
         </tbody>
       </table>
+      </div>
 
       {admin && (curseur || lu.suite) && (
         <nav className="pages-journal" aria-label="Pages des rapports">
