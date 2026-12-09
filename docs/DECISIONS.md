@@ -8346,7 +8346,11 @@ lot 4 l'a réalisée dans le code, voir « Fait (09/12/2026) » ci-dessous.
 session, jamais sur un lien masqué : `session.role === "admin"` choisit la
 variante de l'administration (accueil, menu, Personnel, fiche de l'agent,
 Rapports, fiche d'un rapport, Pilotage, codes d'accès) ; le tutorat suit
-l'ancienne branche, inchangée. Les trois écrans nouveaux (Tests, Grille,
+l'ancienne branche, inchangée. Correction (09/12/2026, question 143) : les
+notices de la question 123 et la liste paginée de la question 133 valent
+désormais pour le tutorat ; fiche de l'agent, fiche d'un rapport et codes
+d'accès n'ont plus de variante, les autres écrans la gardent pour ce qui reste
+à l'administration. Les trois écrans nouveaux (Tests, Grille,
 Ancienneté, sous `/admin/personnel/…`) ouvrent par `sessionRequise("admin")`
 avant toute lecture : sans session, renvoi à la connexion ; tutorat et poste,
 renvoi à « / » — la porte des écrans réservés existants. Les lectures et règles
@@ -8354,8 +8358,9 @@ propres à la variante sont dans `content/administration.ts`,
 `content/menu-gestion.ts`, `content/grille-agents.ts`, `lib/tests-db.ts`,
 `lib/grille-db.ts` et `lib/verdict-sql.ts`. Les questions 123 et 133, qui ne
 disent pas « administration seule », héritent de ce cadre (arbitrage de
-l'audit : « les questions suivantes de l'administration en héritent ») : le
-tutorat garde ses notices et sa liste des 300 derniers rapports.
+l'audit : « les questions suivantes de l'administration en héritent ») : ~~le
+tutorat garde ses notices et sa liste des 300 derniers rapports.~~ Correction
+(09/12/2026) : la question 143 (choix b) les étend au tutorat.
 
 **Vérifié.** Tests : chaque écran réservé appelle `sessionRequise("admin")` en
 premier et disparaît sans conservation ; chaque écran partagé branche sur le
@@ -8363,6 +8368,10 @@ rôle ; menu, « À faire » et circuit du tutorat identiques, lien pour lien.
 Parcours de bout en bout : les trois écrans répondent par une redirection
 (307) au tutorat et à un code de poste, qui n'y arrivent jamais ; Personnel,
 Pilotage, Rapports, menu, accueil et « À faire » du tutorat inchangés.
+Correction (09/12/2026, question 143) : Personnel, Pilotage et Rapports du
+tutorat perdent leurs notices, et sa liste des rapports est paginée ; pas
+d'onglets réservés, Pilotage avec toutes ses sections, menu, accueil et « À
+faire » inchangés.
 
 ## Un vocabulaire commun de pastilles d'état (08/12/2026, question 106, choix a)
 
@@ -9199,7 +9208,8 @@ ailleurs : Repères et visite guidée, à reprendre à la réalisation. Les
 étapes du parcours de bout en bout qui lisent ces notices sont à adapter.
 
 **Fait (09/12/2026, lot 4).** Pour l'administration seule (question 105 ;
-le tutorat garde ses notices), sans repli ni texte de remplacement :
+~~le tutorat garde ses notices~~ ; correction du 09/12/2026 : la question 143
+les retire aussi pour le tutorat), sans repli ni texte de remplacement :
 - Personnel : l'introduction ; sous « Identifiants d'agents », tout sauf la
   phrase de la correspondance tenue hors du site (question 28).
 - Fiche de l'agent : l'introduction ; l'aide de 220 mots du composeur de
@@ -9225,12 +9235,13 @@ Non fait : les règles retirées ne sont redites ni dans les Repères ni dans la
 visite (coût accepté ci-dessus) — la consigne du lot excluait tout texte de
 remplacement ; à trancher, les Repères étant lus aussi par les postes.
 
-**Vérifié.** Tests : branches sur le rôle, notices du tutorat présentes,
-mentions exigées (correspondance, ancienneté, explication du verdict) toujours
+**Vérifié.** Tests : branches sur le rôle, ~~notices du tutorat présentes~~
+(retirées depuis, question 143), mentions exigées (correspondance, ancienneté, explication du verdict) toujours
 écrites, notice de purge retirée et avertissement gardé, aucun repli « Aide »
 ajouté. Parcours de bout en bout : Personnel, fiche de l'agent, Rapports,
 fiche d'un rapport, Pilotage et Codes d'accès sans les notices pour
-l'administration ; Personnel, Rapports et Pilotage du tutorat avec les leurs.
+l'administration ; ~~Personnel, Rapports et Pilotage du tutorat avec les
+leurs~~ (sans, depuis la question 143).
 
 ## Empreinte : complète une fois en page 1, 12 caractères ailleurs (08/12/2026, question 124, choix a)
 
@@ -9598,7 +9609,8 @@ quand restent sur la fiche du rapport et dans le registre CSV.
 ou le CSV. Le verdict retenu après arbitrage (`rapportRetenu`) doit être
 calculable en SQL : à vérifier à la réalisation.
 
-**Fait (09/12/2026, lot 4).** Pour l'administration (question 105) :
+**Fait (09/12/2026, lot 4).** Pour l'administration (question 105 ; pour le
+tutorat aussi depuis la question 143) :
 `pageRapports` (`lib/rapports.ts`) lit une page de 100 rapports, des plus
 récents aux plus anciens, sous tous les filtres en base — module, recherche,
 période, et l'étape fine et le verdict retenu, qui portent donc sur tous les
@@ -9609,8 +9621,9 @@ puis passé en paramètres ; un curseur mal formé vaut la première page. Taill
 bornée entre 1 et 100. Le compte retenu et les nombres du filtre Statut
 (`comptesParEtape`) sortent de la même requête. Index ajouté de façon
 idempotente dans `lib/schema.ts` : `CREATE INDEX IF NOT EXISTS rapports_emis
-ON rapports (emis_le DESC, id DESC)`, sans réécriture de ligne. Le tutorat
-garde sa liste des 300 plus récents.
+ON rapports (emis_le DESC, id DESC)`, sans réécriture de ligne. ~~Le tutorat
+garde sa liste des 300 plus récents.~~ Correction (09/12/2026) : la question
+143 (choix b) donne la liste paginée au tutorat aussi.
 
 « Calculable en SQL » vérifié : le verdict retenu que la page affiche
 (`decisionEnregistree`) recalcule `decider` sur le détail scellé moins les
@@ -10016,6 +10029,73 @@ tient pour lui.
 
 **Coût accepté.** Les écrans du tutorat changent, ce que la question 105
 évitait ; le tuteur perd les notices qui expliquaient ces écrans.
+
+**Fait (09/12/2026).** Les branches « notice du tutorat » du lot 4 sont
+retirées, sans texte de remplacement :
+- Personnel (`app/admin/personnel/page.tsx`) : l'introduction ; sous
+  « Identifiants d'agents », une seule phrase pour les deux rôles, celle de la
+  correspondance tenue hors du site. Les onglets restent à l'administration.
+- Fiche de l'agent (`app/admin/personnel/[id]/page.tsx`) : l'introduction et
+  l'aide du composeur de parcours ; restent les codes reliés, la phrase de
+  supervision d'un tuteur et l'encart qui dit au tutorat qu'il lit sans
+  toucher le parcours d'un tuteur (un refus).
+- Rapports (`app/admin/rapports/page.tsx`) : l'introduction et l'encart de
+  la page « conservation non activée » ; la liste lit `pageRapports` et
+  `comptesParEtape` pour les deux rôles, curseur `lireCurseur` /
+  `ecrireCurseur` compris. La liste des 300 plus récents (`listerRapports`,
+  `PLAFOND_RAPPORTS`, `lib/rapports.ts`) et le filtrage après lecture
+  (`statutDeLEtape`, `rapportRetenu`, `content/filtres-listes.ts`) ne servaient
+  qu'au tutorat : retirés. Le chargement de `rapportsEnAttente` sur cet écran
+  ne servait qu'à compter les rapports « à arbitrer » du filtre Statut :
+  `comptesParEtape`, qui sort de la même requête que la liste, le remplace. La
+  purge reste à l'administration : section, compte des rapports purgeables et
+  action (`sessionRequise("admin")`).
+- Fiche d'un rapport (`app/admin/rapports/[id]/page.tsx`) : la variable
+  `notices` disparaît avec les sept textes qu'elle gardait au tutorat ; restent
+  l'explication du verdict, « Reportez-vous à la correspondance… »,
+  l'avertissement « Vérifiez que l'identifiant … » au visa du tuteur, les
+  verrous et les refus (dont « Le visa du pharmacien responsable demande un
+  code d'administration »).
+- Pilotage (`app/admin/pilotage/page.tsx`) : l'introduction (et son lien vers
+  les Statistiques), la phrase « Lu sur les rapports émis… », l'encart du mode
+  sans conservation, la ligne de fin (dont « La purge et le journal sont
+  réservés à l'administration »). Le tutorat garde ses sections « Questions
+  les plus manquées », « En attente d'un acte » et « Ancienneté des quiz
+  validés », avec leurs légendes : elles relèvent de la question 132, que la
+  question 143 laisse à l'administration seule.
+- Codes d'accès (`app/admin/page.tsx`) : l'introduction et les cinq aides ;
+  reste, au tutorat, « Les codes d'administration et de tutorat ne vous sont
+  pas accessibles » (un refus).
+Aucune restriction de rôle ni de périmètre dans `listerRapports` : la page
+reste gardée par `app/admin/layout.tsx` (tutorat ou administration),
+`pageRapports` ne reçoit pas la session et lit les mêmes rapports sous les
+mêmes filtres. Tests : `test/administration-lot4.test.ts` (trois tests, et
+dans la preuve sur base locale l'ancienne requête comparée aux pages),
+`test/filtres.test.ts` ; parcours : étape « question 143 » de
+`e2e/parcours.e2e.js`.
+
+**Vérifié (09/12/2026).** `npm run verifier` : 586 tests, 586 réussis (583
+avant ; trois tests ajoutés : notices retirées écran par écran pour les deux
+rôles, mentions gardées, liste paginée pour les deux rôles et purge réservée).
+Sur la base locale, l'ancienne requête de la liste des 300 et les pages de
+`pageRapports` retiennent les mêmes rapports sous cinq combinaisons de filtres
+(statut, module, recherche, période) ; sans filtre, les pages lisent les 400
+rapports et gardent les 300 que lisait le tutorat. Chaîne complète (verifier,
+build, deux passes du parcours sur base vide) : fin 0, 130 étapes par passe
+(129 avant), aucune « ERREUR PAGE », les trois mêmes lignes de console (deux
+403 attendus, un frame-ancestors). L'étape « question 143 », en session de
+tutorat : six écrans sans leurs notices, mentions et refus gardés ; 105
+rapports d'essai insérés dans la base locale puis retirés : page 1 de cent,
+page 2 jusqu'au plus ancien, retour aux plus récents, quatre curseurs forgés
+ramenés à la page 1, étape et verdict filtrés en base ; fiches à viser (avec
+« Vérifiez que l'identifiant… »), à arbitrer et visée (refus du visa du
+pharmacien) ; Tests, Grille et Ancienneté toujours refusés, aucun formulaire
+de purge. Sonde d'affichage (1366 à 320 px, avec et sans mode zone) : écrans de
+l'administration identiques à la sonde de la revue du lot 4 ; en session de
+tutorat, Rapports pages 1 et 2, Personnel, fiche de l'agent, fiches d'un
+rapport, Pilotage et Codes d'accès ne montrent que les écarts déjà connus
+(fiche de l'agent, fiche d'un rapport, Personnel à 390 et 320 px), ligne pour
+ligne, aucun débord de page.
 
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 

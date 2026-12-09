@@ -497,7 +497,8 @@ répertoire par identifiant et par critère (export CSV).
 
 **Administration** (lot 4, 09/12/2026, questions 105, 110, 113, 118, 123,
 128, 132 et 133) : une variante propre aux codes d'administration ; le tutorat
-garde ses écrans. Le pharmacien arrive sur « Visas et résultats » : les
+garde ses écrans, sauf les notices retirées et la liste des rapports paginée,
+qui valent pour lui aussi (question 143). Le pharmacien arrive sur « Visas et résultats » : les
 rapports qui attendent son visa, quatre chiffres sur 30 jours au verdict
 retenu, le lien « Tous les tests », le circuit replié. Personnel porte quatre
 onglets — Répertoire, Grille (agents × modules en pastilles, filière ou bloc
