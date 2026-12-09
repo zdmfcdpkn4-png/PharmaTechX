@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+164. **Rapport de session : la ligne des questions réservées** — posée le
+    09/12/2026, confirmation d'un choix d'interprétation du lot 3.
+
+    Le rapport individuel donne en page 1 le nombre de réservées (et celles
+    déjà vues) ; le rapport de session, à plusieurs critères, la renvoie en
+    tête d'annexe.
+    - **a (recommandé)** : En tête d'annexe. Contre : absente de la page 1.
+    - **b** : En page 1, une ligne par critère. Contre : la page 1 s'allonge
+      avec le nombre de critères.
+    - **c** : En page 1 si une réservée a déjà été vue. Contre : une règle de
+      plus, information incomplète.
+
+    Tranchée le même jour (choix b, réponse « B »), contre la
+    recommandation. Le rapport de session porte en page 1 la ligne des
+    réservées de chaque critère ; la règle de repli du lot 3 s'applique si
+    la page 1 déborde. À réaliser.
+
 163. **Annexe du rapport : quels logos dans l'en-tête ?** — posée le
     09/12/2026, confirmation d'un choix d'interprétation du lot 3.
 
