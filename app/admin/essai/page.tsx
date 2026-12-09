@@ -24,7 +24,8 @@ export default async function Essai() {
       </section>
 
       {/* Profil facultatif (24/09/2026) : le programme s'ouvre dessus et le
-          niveau devient le niveau cible des évaluations, comme avec un code de poste. */}
+          niveau devient le niveau cible des évaluations, comme avec un code de poste.
+          Depuis la question 142, le test montre la vue de l'agent : plus de choix à l'écran. */}
       <section className="carte" aria-labelledby="t-essai">
         <h2 id="t-essai">Tester le parcours apprenant</h2>
         <form action={actionDemarrerEssai}>
@@ -32,7 +33,7 @@ export default async function Essai() {
             <label className="champ">
               <span>Filière</span>
               <select name="essaiFiliere" defaultValue="">
-                <option value="">Au choix, à l&apos;écran</option>
+                <option value="">Aucune — socle transversal seul</option>
                 {filieres
                   .filter((f) => f.id !== "socle")
                   .map((f) => (
@@ -45,7 +46,7 @@ export default async function Essai() {
             <label className="champ">
               <span>Niveau (niveau cible des évaluations)</span>
               <select name="essaiNiveau" defaultValue="">
-                <option value="">Au choix, à l&apos;écran</option>
+                <option value="">Non précisé — tous niveaux</option>
                 {niveaux.map((n) => (
                   <option key={n.code} value={n.code}>
                     {n.libelle}
@@ -55,8 +56,8 @@ export default async function Essai() {
             </label>
           </div>
           <p className="legende">
-            Un profil choisi ouvre directement son programme ; ses évaluations tirent au niveau choisi, comme pour un
-            agent muni d&apos;un code de poste. Sans choix, l&apos;apprenant test les choisit à l&apos;écran.
+            Le test montre ce que voit l&apos;agent muni d&apos;un code de poste de ce profil : ses modules en pastilles,
+            ses évaluations au niveau choisi. Pour un autre profil, terminez le test et relancez-le.
           </p>
           <button type="submit" className="bouton">Démarrer un test</button>
           {/* Sous le bouton (question 91) : la règle utile au moment de lancer le test. */}

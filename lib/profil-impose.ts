@@ -154,6 +154,25 @@ export function profilImpose(session: SessionProfil | null, base: boolean): Prof
 }
 
 /**
+ * Vue de l'agent (lot 2 et question 142, choix a, 09/12/2026) : la PRÉSENTATION
+ * de l'agent — accueil en pastilles, réglage en un bouton et trois pastilles,
+ * corrigé en pastilles, « Mes résultats », menu réduit, textes de l'agent. Elle
+ * vaut pour toute session de poste avec base : code de poste, tuteur en
+ * formation, et le mode test du tutorat et de l'administration, qui montre ce
+ * que voit l'agent. Le site sans base garde les anciens écrans.
+ *
+ * À ne pas confondre avec `profilImpose`, qui porte les CONTRÔLES d'accès
+ * (programme du code, filière et niveau imposés, parcours, rattachement,
+ * permission d'entraînement, refus du serveur) et reste nul en mode test : la
+ * vue ne donne ni ne retire aucun accès. Une condition d'affichage lit
+ * `vueDeLAgent` ; un refus, un filtre servi ou une valeur imposée lit
+ * `profilImpose`.
+ */
+export function vueDeLAgent(session: SessionProfil | null, base: boolean): boolean {
+  return base && session?.role === "poste";
+}
+
+/**
  * Profil d'une page de module ou d'évaluation (questions 55 et 62) : celui de
  * l'adresse pour qui choisit ; pour un poste, celui du code, l'adresse ne
  * gardant que le parcours. null sans filière ou sans niveau.

@@ -15,6 +15,8 @@ import {
   profilDeLaPage,
   profilImpose,
   programmeVise,
+  vueDeLAgent,
+  type SessionProfil,
 } from "../lib/profil-impose";
 
 const poste = { role: "poste" as const, filiere: "chimiotherapie", niveau: "N2R" };
@@ -31,6 +33,43 @@ test("profil imposé : la gestion, le mode test et le site sans base choisissent
   assert.equal(profilImpose({ ...poste, essai: { role: "admin" } }, true), null, "mode test");
   assert.equal(profilImpose(poste, false), null, "sans base, le site est ouvert");
   assert.equal(profilImpose(null, true), null);
+});
+
+test("vue de l'agent (question 142) : toute session de poste avec base, mode test compris", () => {
+  assert.equal(vueDeLAgent(poste, true), true, "code de poste");
+  assert.equal(vueDeLAgent({ role: "poste", filiere: null, niveau: null }, true), true, "code sans profil");
+  assert.equal(vueDeLAgent({ ...poste, essai: { role: "admin" } }, true), true, "mode test de l'administration");
+  assert.equal(vueDeLAgent({ ...poste, essai: { role: "tuteur" } }, true), true, "mode test du tutorat");
+  assert.equal(vueDeLAgent({ ...poste, role: "tuteur" }, true), false, "tutorat");
+  assert.equal(vueDeLAgent({ ...poste, role: "admin" }, true), false, "administration");
+  assert.equal(vueDeLAgent(poste, false), false, "site sans base : les anciens écrans");
+  assert.equal(vueDeLAgent(null, true), false, "sans session");
+});
+
+test("vue de l'agent et profil imposé : la vue couvre le profil imposé, le mode test n'en reçoit aucun contrôle", () => {
+  const sessions: (SessionProfil | null)[] = [
+    poste,
+    { role: "poste" as const, filiere: null, niveau: null },
+    { ...poste, essai: { role: "admin" } },
+    { ...poste, essai: { role: "tuteur" } },
+    { ...poste, role: "tuteur" as const },
+    { ...poste, role: "admin" as const },
+    null,
+  ];
+  for (const base of [true, false]) {
+    for (const s of sessions) {
+      const impose = profilImpose(s, base);
+      // Tout profil imposé a la vue de l'agent : la question 142 ne retire aucun écran à l'agent.
+      if (impose) assert.equal(vueDeLAgent(s, base), true);
+      // Le mode test a la vue, jamais les contrôles : ni programme du code, ni entraînement refusé.
+      if (s?.essai) {
+        assert.equal(impose, null);
+        assert.equal(entrainementPermis(Boolean(impose), null, "m1"), true, "mode test : entraînement inchangé");
+        assert.equal(fermetureDeLaPage(impose, { libre: accesLibre(s), moduleId: "m1", nbQuestions: 2 }), null);
+        assert.equal(fermetureDeLaPage(impose, { libre: accesLibre(s), moduleId: "m1", nbQuestions: 0 }), "sans-question");
+      }
+    }
+  }
 });
 
 test("page de module : le profil de l'adresse pour qui choisit, celui du code pour un poste", () => {

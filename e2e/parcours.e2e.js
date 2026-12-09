@@ -5467,23 +5467,38 @@ Justification : cf. procédure interne.`,
   await sectionEssai.locator("select[name=essaiFiliere]").selectOption("chimiotherapie");
   await sectionEssai.locator("select[name=essaiNiveau]").selectOption("N2");
   await page.click("button:has-text('Démarrer un test')");
-  await page.waitForURL((u) => u.pathname === "/");
+  // Question 142 (choix a) : le mode test montre la vue de l'agent ; il s'ouvre, comme elle, sur l'accueil en
+  // pastilles, au profil choisi, avec le menu réduit de l'agent et sa sortie dans le bandeau.
+  await page.waitForURL((u) => u.pathname === "/accueil");
   await fermerVisite();
   await page.waitForSelector(".bandeau-essai:has-text('Mode test')");
+  await page.waitForSelector("h2#t-mes-modules:has-text('Mes modules')");
+  assert.match((await page.locator(".accueil-titre .sur-titre").textContent()).trim(), /· N2$/, "mode test : l'accueil s'ouvre sur le profil choisi");
+  const pastillesEssai = page.locator("ul.grille-pastilles li.pastille-module");
+  assert.ok((await pastillesEssai.count()) >= 1, "mode test : les modules du profil, en pastilles");
+  const liensEssai = await page.locator("ul.grille-pastilles a").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
+  assert.ok(liensEssai.every((h) => /^\/module\/[^/]+\/evaluation$/.test(h)), "mode test : une pastille ouverte mène au quiz, comme chez l'agent");
+  assert.equal(await page.locator(".chemin-agent, .chemin").count(), 0, "mode test : plus le chemin en six étapes");
+  assert.equal(await page.locator("p.encart:has-text('Mode test sans filière')").count(), 0, "profil choisi : pas d'avis de profil");
   assert.deepEqual(
-    [await page.locator("#composer select").nth(0).inputValue(), await page.locator("#composer select").nth(1).inputValue()],
-    ["chimiotherapie", "N2"],
-    "le programme s'ouvre sur le profil choisi",
+    await page.locator("#volet-principal a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))),
+    ["/accueil", "/", "/reperes", "/donnees-personnelles"],
+    "mode test : menu de l'agent, quatre entrées",
   );
+  assert.equal(await page.locator(".recherche-entete").count(), 0, "mode test : pas de barre de recherche");
+  assert.ok(await page.locator(".bandeau-essai button:has-text('Terminer le test')").isVisible(), "mode test : la sortie reste visible");
   await capture("15-mode-test-bandeau", page.locator(".entete"));
   assert.equal(
     await page.locator("button[aria-label='Utilisateur test — quitter']").count(),
     1,
     "le site est parcouru sous « Utilisateur test »",
   );
+  await page.goto(BASE + "/");
+  await page.waitForSelector("h1:has-text('Mes résultats')");
+  assert.equal(await page.locator("#composer, #modules").count(), 0, "mode test : « Mes résultats », sans composition ni modules");
   await page.waitForSelector("#progression .encart:has-text('Mode test')");
   assert.equal(await page.locator("#progression code:has-text('AG-002')").count(), 0, "rattachement du poste ignoré");
-  assert.equal(await page.locator("a[href='/#progression']:has-text('AG-002')").count(), 0, "volet : aucun identifiant rattaché");
+  assert.equal(await page.locator("#volet-principal a[href='/']:has-text('AG-002')").count(), 0, "volet : aucun identifiant rattaché");
   await page.goto(BASE + "/admin");
   assert.ok(!new URL(page.url()).pathname.startsWith("/admin"), "administration fermée pendant le test");
   await page.waitForSelector(".bandeau-essai");
@@ -5498,19 +5513,40 @@ Justification : cf. procédure interne.`,
   }
   // évaluation complète, corrigée par le serveur, puis signalement retenu
   await page.goto(BASE + "/module/comportement-zac/evaluation");
-  assert.equal(await page.locator("select[name=niveauCible]").inputValue(), "N2", "niveau cible : celui du profil choisi");
-  await page.check("input[name=difficulte] >> nth=2"); // Complet
-  await page.check("input[name=mode] >> nth=0"); // évaluation
-  await page.click("button:has-text('Commencer')");
+  // Réglage de l'agent (questions 115 et 142) : trois pastilles, « M'évaluer », le reste dans « Détails ». Le mode
+  // test garde l'entraînement (question 140 : `entrainementPermis` hors profil imposé), donc « M'entraîner ».
+  const reglageEssai = page.locator("section.reglage-agent");
+  await reglageEssai.waitFor();
+  assert.equal(await reglageEssai.locator(".reglage-pastilles li").count(), 3, "mode test : réglage en trois pastilles");
+  assert.equal(await page.locator("input[name=difficulte], input[name=mode], select[name=niveauCible]").count(), 0, "mode test : aucun choix de tirage ni de mode");
+  await reglageEssai.locator("button:text-is(\"M'évaluer\")").waitFor();
+  assert.equal(await reglageEssai.locator("button:text-is(\"M'entraîner\")").count(), 1, "mode test : l'entraînement reste permis");
+  assert.doesNotMatch(await page.locator("article .panneau-titre").innerText(), /ne vaut pas habilitation/, "mode test : en-tête de l'agent");
+  await capture("15d-mode-test-reglage", reglageEssai);
+  await reglageEssai.locator("details summary:has-text('Détails')").click();
+  assert.doesNotMatch(await reglageEssai.locator(".choix-niveau").innerText(), /Non précisé/, "niveau cible : celui du profil choisi");
+  await reglageEssai.locator("button:has-text(\"M'évaluer sur toute la banque\")").click(); // Complet
   await page.waitForSelector("fieldset.question");
   // une réponse au moins : sans elle, « Valider l'évaluation » reste inactif
   await page.locator("fieldset.question").filter({ has: page.locator("label.option") }).first()
     .locator("label.option input").first().check();
   await validerEvaluation();
   await page.waitForSelector(".resultat-entete");
-  await page.locator("details.signaler summary").first().click();
-  await page.locator("details.signaler select").first().selectOption("Ambigu");
-  await page.locator("details.signaler button:has-text('Transmettre')").first().click();
+  // Corrigé de l'agent (questions 117 et 142) : pastilles, ni « Nouveau tirage » ni « Revoir le module ».
+  await page.waitForSelector(".resultat-entete--agent");
+  assert.equal(
+    await page.locator(".corrige-pastilles a.corrige-pastille").count(),
+    await page.locator(".corrige-question").count(),
+    "mode test : une pastille par question",
+  );
+  assert.equal(await page.locator("button:has-text('Nouveau tirage'), .actions a:has-text('Revoir le module')").count(), 0, "mode test : corrigé réduit");
+  assert.equal(await page.locator(".actions a:has-text('Mes modules')").getAttribute("href"), "/accueil");
+  await page.waitForSelector(".encart:has-text('Ce résultat ne vaut pas habilitation')");
+  await capture("15e-mode-test-corrige", page.locator("article"));
+  const signalerEssai = page.locator("details.corrige-question[open] details.signaler").first();
+  await signalerEssai.locator("summary").click();
+  await signalerEssai.locator("select").selectOption("Ambigu");
+  await signalerEssai.locator("button:has-text('Transmettre')").click();
   await page.waitForSelector("text=le signalement n'est pas transmis");
   // émission : mêmes contrôles qu'en vrai, numéro ESSAI hors séquence, rien d'enregistré
   await page.click("a:has-text('Rapport de session')");
@@ -5544,7 +5580,7 @@ Justification : cf. procédure interne.`,
   // l'empreinte de la base, comme le test : la bascule n'écrit rien, journal compris.
   const interrupteur = page.locator("#volet-principal").getByRole("switch", { name: "Vue apprenant" });
   const vueApprenantActive = () => page.locator(".bandeau-essai:has-text('Mode test')").count();
-  const profilAffiche = async () => [await page.locator("#composer select").nth(0).inputValue(), await page.locator("#composer select").nth(1).inputValue()];
+  const profilAccueil = async () => (await page.locator(".accueil-titre .sur-titre").textContent()).trim();
   assert.equal(await interrupteur.getAttribute("aria-checked"), "false", "interrupteur éteint dans la vue d'administration");
   await page.goto(BASE + "/admin/questions?q=habillage");
   await fermerVisite();
@@ -5553,7 +5589,7 @@ Justification : cf. procédure interne.`,
   await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
   assert.ok((await page.evaluate(() => window.scrollY)) > 0, "page d'administration défilée avant la bascule");
   await interrupteur.click();
-  await page.waitForURL((u) => u.pathname === "/" && u.search === "");
+  await page.waitForURL((u) => u.pathname === "/accueil" && u.search === "");
   await page.waitForSelector(".bandeau-essai:has-text('Mode test')");
   await fermerVisite();
   assert.equal(await interrupteur.getAttribute("aria-checked"), "true", "interrupteur allumé dans la vue apprenant");
@@ -5561,10 +5597,17 @@ Justification : cf. procédure interne.`,
   assert.equal(await page.locator("#volet-principal summary:has-text('Administration')").count(), 0, "volet de l'apprenant");
   assert.equal(await page.locator("button[aria-label='Utilisateur test — quitter']").count(), 1, "vue apprenant sous « Utilisateur test »");
   await capture("15b-interrupteur-vue-apprenant", page.locator("#volet-principal"));
-  // Premier passage : rien de gardé, le profil se choisit à l'écran ; il est gardé au retour.
-  assert.deepEqual(await profilAffiche(), ["", ""], "premier passage : profil à choisir à l'écran");
-  await page.locator("#composer select").nth(0).selectOption("chimiotherapie");
-  await page.locator("#composer select").nth(1).selectOption("N1b");
+  // Premier passage : rien de gardé ; la vue de l'agent (question 142) n'a plus de profil à choisir à l'écran :
+  // celui d'un code qui n'en porte pas, et l'accueil le dit. Une adresse qui porte un profil le fait garder.
+  assert.equal(await profilAccueil(), "Poste de travail", "premier passage : aucun profil");
+  await page.waitForSelector("p.encart:has-text('Mode test sans filière ou sans niveau')");
+  assert.deepEqual(
+    await page.locator("#volet-principal a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))),
+    ["/accueil", "/", "/reperes", "/donnees-personnelles"],
+    "vue apprenant de l'administration : menu de l'agent, l'interrupteur en tête du volet",
+  );
+  await page.goto(BASE + "/module/comportement-zac?parcours=integration&filiere=chimiotherapie&niveau=N1b");
+  await fermerVisite();
   await interrupteur.focus();
   await page.keyboard.press("Space");
   await page.waitForURL((u) => u.pathname === "/admin/questions" && u.searchParams.get("q") === "habillage");
@@ -5572,10 +5615,11 @@ Justification : cf. procédure interne.`,
   assert.equal(await interrupteur.getAttribute("aria-checked"), "false", "retour à l'administration, à la page quittée");
   assert.ok(await interrupteur.evaluate((b) => b === document.activeElement), "le focus reste sur l'interrupteur");
   await interrupteur.click();
-  await page.waitForURL((u) => u.pathname === "/");
+  await page.waitForURL((u) => u.pathname === "/module/comportement-zac");
   await page.waitForSelector(".bandeau-essai");
   await fermerVisite();
-  assert.deepEqual(await profilAffiche(), ["chimiotherapie", "N1b"], "la vue apprenant reprend son profil, choisi une fois");
+  await page.goto(BASE + "/accueil");
+  assert.match(await profilAccueil(), /· N1b$/, "la vue apprenant reprend son profil, gardé une fois");
   // Une page sans profil dans l'adresse : reprise telle quelle.
   await page.goto(BASE + "/reperes#niveaux");
   await fermerVisite();
@@ -5646,7 +5690,7 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + "/admin/essai");
   assert.equal(await page.getByRole("switch", { name: "Vue apprenant" }).count(), 0, "tutorat : pas d'interrupteur dans sa vue");
   await page.click("button:has-text('Démarrer un test')");
-  await page.waitForURL((u) => u.pathname === "/");
+  await page.waitForURL((u) => u.pathname === "/accueil");
   await fermerVisite();
   await page.waitForSelector(".bandeau-essai:has-text('Mode test')");
   assert.equal(await page.locator("button[aria-label='Utilisateur test — quitter']").count(), 1, "tutorat : vue apprenant");
@@ -5663,10 +5707,11 @@ Justification : cf. procédure interne.`,
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
   await ok(
-    `utilisateur test : profil choisi au départ (programme et niveau cible), lien au menu ; parcours apprenant jusqu'au rapport ${numeroTest} (filigrane), signalement retenu, ` +
+    `utilisateur test : profil choisi au départ (accueil de l'agent en pastilles et niveau cible, question 142), lien au menu ; menu réduit de l'agent, sortie visible ; ` +
+      `réglage en trois pastilles avec « M'entraîner » (entraînement gardé), corrigé réduit ; parcours apprenant jusqu'au rapport ${numeroTest} (filigrane), signalement retenu, ` +
       "rattachement du poste ignoré, administration fermée pendant le test, tutorat compris ; " +
       "interrupteur de la vue apprenant (volet sur poste, Accès rapide sur téléphone, sans hausser sa ligne) : chaque vue reprend sa page depuis le haut, " +
-      "le profil choisi une fois à l'écran, le focus reste, un double clic ne bascule qu'une fois, tutorat sans interrupteur ; " +
+      "le profil gardé depuis l'adresse, avis sans profil, le focus reste, un double clic ne bascule qu'une fois, tutorat sans interrupteur ; " +
       (baseAvant ? "base identique avant et après, table par table et séquence par séquence" : "base NON comparée (DATABASE_URL absente)"),
   );
 
@@ -6758,14 +6803,18 @@ Source : Procédure statistiques — section 5`;
   await sectionTest.locator("select[name=essaiFiliere]").selectOption("chimiotherapie");
   await sectionTest.locator("select[name=essaiNiveau]").selectOption("N1a");
   await page.click("button:has-text('Démarrer un test')");
-  await page.waitForURL((u) => u.pathname === "/");
+  await page.waitForURL((u) => u.pathname === "/accueil");
   await fermerVisite();
   await page.waitForSelector(".bandeau-essai:has-text('Mode test')");
-  assert.equal(await page.locator("#modules article.carte--module:has(h3:has-text('Module sans question test'))").count(), 1, "mode test : la carte se voit");
+  // Accueil de l'agent (question 142) : le module sans question du profil se voit, grisé, sans lien.
+  const pastilleSansQuestion = page.locator("li.pastille-module:has(.pastille-module-titre:text-is('Module sans question test'))");
+  assert.equal(await pastilleSansQuestion.count(), 1, "mode test : la pastille se voit");
+  assert.equal(await pastilleSansQuestion.evaluate((li) => li.classList.contains("est-ferme")), true, "mode test : grisée");
+  assert.equal(await pastilleSansQuestion.locator("a").count(), 0, "mode test : la pastille du module sans question ne s'ouvre pas");
   assert.equal(
-    await page.locator("#modules a.carte-lien:has(h3:has-text('Module sans question test'))").count(),
-    0,
-    "mode test : la carte du module sans question ne s'ouvre pas",
+    await page.locator("ul.grille-pastilles a[href='/module/comportement-zac/evaluation']").count(),
+    1,
+    "mode test : la pastille d'un module ouvert du profil mène à son quiz",
   );
   await page.goto(BASE + "/module/" + idSansQuestion);
   await page.waitForSelector("h1:has-text(\"Ce module n'est pas encore ouvert\")");

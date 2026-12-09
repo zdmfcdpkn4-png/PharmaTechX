@@ -90,10 +90,10 @@ test("interrupteur : une adresse du site seulement ; trop longue, son seul chemi
 });
 
 test("interrupteur : aller-retour, chaque vue reprend sa page, le profil choisi une fois", () => {
-  // Premier passage : rien de gardé, le programme s'ouvre, profil à choisir à l'écran.
+  // Premier passage : rien de gardé, l'accueil de l'agent s'ouvre (question 142), sans profil.
   const aller = basculerVue(admin, { ici: "/admin/questions?q=habillage#liste" }, connus);
   assert.ok(aller);
-  assert.equal(aller.cible, "/");
+  assert.equal(aller.cible, "/accueil");
   assert.equal(aller.session.role, "poste");
   assert.equal(aller.session.libelle, LIBELLE_ESSAI);
   assert.deepEqual([aller.session.filiere, aller.session.niveau], [null, null]);
@@ -143,7 +143,7 @@ test("interrupteur : sans le programme à l'écran, le profil de l'adresse, sino
 test("interrupteur : profil gardé disparu, adresses refusées ; ni le tutorat ni un poste", () => {
   const garde: typeof admin = { ...admin, vues: { apprenant: "//exemple.org", filiere: "supprimee", niveau: "N2" } };
   const r = basculerVue(garde, { ici: "https://exemple.org" }, connus)!;
-  assert.equal(r.cible, "/", "adresse gardée refusée : le programme");
+  assert.equal(r.cible, "/accueil", "adresse gardée refusée : l'accueil de l'agent (question 142)");
   assert.deepEqual([r.session.filiere, r.session.niveau], [null, "N2"], "filière disparue : à choisir à l'écran");
   assert.equal(r.session.vues?.admin, undefined, "adresse d'administration refusée : rien de gardé");
   assert.equal(basculerVue(r.session, { ici: "/" }, connus)!.cible, "/accueil", "sans page d'administration gardée : l'accueil");

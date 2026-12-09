@@ -12,7 +12,7 @@ import {
 } from "@/content/store";
 import { lireIdProgramme } from "@/content/programmes";
 import { requeteProfil } from "@/content/ordres";
-import { accesLibre, fermetureDeLaPage, profilDeLaPage, profilImpose } from "@/lib/profil-impose";
+import { accesLibre, fermetureDeLaPage, profilDeLaPage, profilImpose, vueDeLAgent } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 import { HorsProgramme } from "@/components/HorsProgramme";
 import { getCritere } from "@/content/habilitation";
@@ -55,12 +55,14 @@ export default async function PageModule({
   // (question 103, choix a). Un apprenant — code de poste, mode test, site sans base — n'ouvre qu'un module
   // qui a des questions (05/10/2026, demande directe). La page dit pourquoi, sans rien servir du module.
   const impose = profilImpose(session, baseConfiguree());
+  // Vue de l'agent (question 142) : ses liens et ses textes, mode test compris ; les contrôles suivent `impose`.
+  const vue = vueDeLAgent(session, baseConfiguree());
   const duPoste = impose && session ? await programmeDuPoste(session, impose) : null;
   const libre = accesLibre(session);
   const nbQuestions = mod.questions.length + mod.misesEnSituation.reduce((s, x) => s + x.questions.length, 0);
   const ferme = fermetureDeLaPage(duPoste, { libre, moduleId: mod.id, nbQuestions });
   // Pour l'agent, ses modules sont sur l'accueil (questions 109 et 127).
-  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} retour={impose ? "/accueil" : "/#modules"} />;
+  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} retour={vue ? "/accueil" : "/#modules"} />;
   const depose = mod.origine === "base";
 
   const critere = typeof mod.critereId === "string" ? getCritere(mod.critereId) : undefined;
@@ -232,7 +234,7 @@ export default async function PageModule({
               {mod.misesEnSituation.length > 0 ? ` et ${mod.misesEnSituation.length} mise${mod.misesEnSituation.length > 1 ? "s" : ""} en situation` : ""}
               {nbElim > 0 ? ` — ${nbElim} question${nbElim > 1 ? "s" : ""} éliminatoire${nbElim > 1 ? "s" : ""}` : ""}.
               {/* Question 122 (choix b) : la phrase quitte l'encart du module dans la vue de l'agent. */}
-              {impose ? null : <> Réussir cette évaluation ne vaut pas habilitation : elle constitue la preuve de l&apos;étape 2 sur 6.</>}
+              {vue ? null : <> Réussir cette évaluation ne vaut pas habilitation : elle constitue la preuve de l&apos;étape 2 sur 6.</>}
             </>
           ) : (
             <>
@@ -260,8 +262,8 @@ export default async function PageModule({
             </Link>
           )}
           {/* Pour l'agent, / est « Mes résultats » et ses modules sont sur l'accueil (question 127). */}
-          <Link href={impose ? "/accueil" : `/${requete}`} className="bouton bouton--secondaire">
-            {impose ? "Mes modules" : "Retour au programme"}
+          <Link href={vue ? "/accueil" : `/${requete}`} className="bouton bouton--secondaire">
+            {vue ? "Mes modules" : "Retour au programme"}
           </Link>
         </div>
       </section>
@@ -293,7 +295,7 @@ export default async function PageModule({
     <article>
       <NoterConsultation module={mod.id} titre={mod.titre} />
       <p className="fil">
-        {impose ? <Link href="/accueil">Mes modules</Link> : <Link href={`/${requete}`}>Programme</Link>} › {typeof mod.critereId === "string" && mod.critereId !== A_PRECISER ? mod.critereId : mod.titre}
+        {vue ? <Link href="/accueil">Mes modules</Link> : <Link href={`/${requete}`}>Programme</Link>} › {typeof mod.critereId === "string" && mod.critereId !== A_PRECISER ? mod.critereId : mod.titre}
       </p>
 
       <section className="panneau-titre">

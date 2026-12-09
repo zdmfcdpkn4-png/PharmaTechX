@@ -14,7 +14,7 @@ import { getReferentiel } from "@/content/referentiel-db";
 import { Badge } from "@/components/Badge";
 import { CheminAgent } from "@/components/CheminAgent";
 import { GrilleModules } from "@/components/GrilleModules";
-import { profilImpose } from "@/lib/profil-impose";
+import { vueDeLAgent } from "@/lib/profil-impose";
 import { exigerRattachement, rattachement } from "@/lib/progression";
 
 export const dynamic = "force-dynamic";
@@ -29,8 +29,9 @@ export const dynamic = "force-dynamic";
  *
  * Pour l'agent — code de poste, tuteur en formation —, l'accueil est la grille
  * de ses modules en pastilles (question 109, choix a, 08/12/2026) ; le chemin
- * se réduit à une ligne. Le mode test et le site sans base gardent le chemin :
- * le tutorat et l'administration ne changent pas.
+ * se réduit à une ligne. Le mode test montre la même grille, sur le profil
+ * choisi au départ du test (question 142, choix a, 09/12/2026). Le site sans
+ * base garde le chemin ; le tutorat et l'administration, leur circuit.
  */
 export default async function Accueil({
   searchParams,
@@ -66,8 +67,10 @@ async function AccueilPoste({
       conservés sous cet identifiant.
     </p>
   );
-  // L'agent (question 109) : ses modules en pastilles, dans l'ordre de son parcours ; le chemin en une ligne.
-  if (profilImpose(session, baseConfiguree())) {
+  // L'agent (question 109) : ses modules en pastilles, dans l'ordre de son parcours ; le chemin en une ligne. Le
+  // mode test aussi (question 142) : la présentation de l'agent, sans ses contrôles (`vueDeLAgent`).
+  if (vueDeLAgent(session, baseConfiguree())) {
+    const essaiSansProfil = Boolean(session?.essai) && !(session?.filiere && session?.niveau);
     return (
       <>
         <section className="panneau-titre accueil-titre">
@@ -79,6 +82,12 @@ async function AccueilPoste({
           </p>
         </section>
         {confirmation}
+        {essaiSansProfil && (
+          <p className="encart" role="note">
+            Mode test sans filière ou sans niveau : le programme est celui d&apos;un code qui n&apos;en porte pas. Pour un
+            autre profil, terminez le test et choisissez-le au départ.
+          </p>
+        )}
         <section className="carte accueil-carte" aria-labelledby="t-mes-modules">
           <h2 id="t-mes-modules">Mes modules</h2>
           {programme.length > 0 ? (

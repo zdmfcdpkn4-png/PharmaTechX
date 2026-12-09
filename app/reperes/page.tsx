@@ -26,7 +26,7 @@ import { LienModule } from "@/components/LienModule";
 import { PastilleEtat } from "@/components/PastilleEtat";
 import { getSession } from "@/lib/auth";
 import { baseConfiguree } from "@/lib/db";
-import { profilImpose } from "@/lib/profil-impose";
+import { vueDeLAgent } from "@/lib/profil-impose";
 import { BarreFiltres } from "@/components/BarreFiltres";
 import { critereProgrammeRetenu, lireFiltreProgrammeComplet } from "@/content/filtres-listes";
 
@@ -138,8 +138,9 @@ export default async function Reperes({
     getSession(),
   ]);
   // Question 101 (choix b) : pour un code de poste, le programme complet reste lisible, sans liens — un
-  // module hors de son programme lui est fermé.
-  const sansLiens = Boolean(profilImpose(session, baseConfiguree()));
+  // module hors de son programme lui est fermé. Le mode test le lit de même, dans la vue de l'agent (question
+  // 142) : présentation seule, les pages des modules lui restent ouvertes comme avant.
+  const sansLiens = vueDeLAgent(session, baseConfiguree());
   const obligatoires = criteres.filter((x) => x.obligatoire).length;
   // Filtres du programme complet (question 91, choix a, lot 3) : un code ou un mot, un bloc, les
   // obligatoires. Un bloc sans critère retenu disparaît ; les blocs restent repliés, comme l'arbre de la banque.

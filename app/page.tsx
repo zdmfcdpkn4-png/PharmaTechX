@@ -25,7 +25,7 @@ import { listerProgrammes, programmeDuCode } from "@/content/programmes-db";
 import { MENTION_DEGRADE, lireIdProgramme, modulesDuProgramme, type Programme } from "@/content/programmes";
 import { auNiveau as proposeAuNiveau, chronologie, cleProfil, lireProfilDemande, ordreApplicable, requeteProfil } from "@/content/ordres";
 import { ordresDeLAgent, ordresDuParcours } from "@/content/ordres-db";
-import { accesLibre, documentDuProfil, profilImpose, programmeVise } from "@/lib/profil-impose";
+import { accesLibre, documentDuProfil, profilImpose, programmeVise, vueDeLAgent } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 
 function resumer(m: Module, enBase: Record<string, number>): ModuleResume {
@@ -89,6 +89,9 @@ export default async function Accueil({
   // Profil imposé (05/10/2026, demande directe) : un code de poste ne compose pas son programme ; filière,
   // niveau et programme à la carte sont ceux de son code, et l'adresse ne les change pas (`lib/profil-impose.ts`).
   const impose = profilImpose(session, baseConfiguree());
+  // Vue de l'agent (question 142, choix a) : la présentation de l'agent — « Mes résultats » —, mode test compris ;
+  // les contrôles restent ceux d'`impose`.
+  const vue = vueDeLAgent(session, baseConfiguree());
   // Programme du code, parcours de l'agent compris (questions 101 et 103) : lu une fois, pour l'évaluation
   // laissée en plan et pour le parcours affiché.
   const duPoste = impose && session ? await programmeDuPoste(session, impose).catch(() => null) : null;
@@ -168,9 +171,10 @@ export default async function Accueil({
   // Documents généraux, proposés par profil (filières, niveaux) — question 10 ;
   // réservés aux sessions ouvertes par un code — question 13, choix b.
   const generaux = baseConfiguree() ? await depotsGeneraux().catch(() => []) : [];
-  // Un poste ne reçoit que les documents de son profil, même hors de l'écran.
+  // Un poste ne reçoit que les documents de son profil, même hors de l'écran. Le mode test, dans la vue de l'agent
+  // (question 142), ne montre que ceux-là aussi ; le serveur lui sert les autres comme avant (`api/fichiers`).
   const documents: DocumentResume[] = session
-    ? generaux.filter((d) => !impose || documentDuProfil(d, filiereInitiale, niveauInitial)).map((d) => ({
+    ? generaux.filter((d) => !vue || documentDuProfil(d, filiereInitiale, niveauInitial)).map((d) => ({
         id: d.id,
         titre: d.titre,
         nature: d.nature,
@@ -259,7 +263,8 @@ export default async function Accueil({
         >
           Maintien d&apos;habilitation
         </Link>
-        {(impose ? [] : programmesValides).map((x) => (
+        {/* La vue de l'agent (question 142) ne propose pas les programmes à la carte des autres codes. */}
+        {(vue ? [] : programmesValides).map((x) => (
           <Link
             key={x.id}
             href={`/?programme=${x.id}`}
@@ -287,7 +292,7 @@ export default async function Accueil({
       premiere={params.premiere}
       minutes={params.minutes}
       essai={Boolean(session?.essai)}
-      agent={Boolean(impose)}
+      agent={vue}
     />
   );
   const tableau = (extra: { vueResultats?: boolean; apres?: React.ReactNode } = {}) => (
@@ -334,8 +339,9 @@ export default async function Accueil({
   // « Mes résultats » (question 127, choix a, 08/12/2026) : pour l'agent, / montre le rapport à télécharger ou à
   // émettre, « Ma progression » et les documents de son profil ; ses modules sont sur l'accueil (question 109). Le
   // choix Intégration ou Maintien reste tant que le tutorat n'a pas fixé de parcours ; la mention « parcours
-  // dégradé » reste pour un programme à la carte. Le tutorat, l'administration et le mode test gardent la page.
-  if (impose) {
+  // dégradé » reste pour un programme à la carte. Le mode test aussi (question 142, choix a) ; le tutorat et
+  // l'administration gardent la page.
+  if (vue) {
     return (
       <>
         <section className="panneau-titre">

@@ -552,8 +552,10 @@ export function Evaluation({
    */
   entrainementPermis?: boolean;
   /**
-   * Vue de l'agent — code de poste, tuteur en formation (questions 115, 117 et 122) : réglage en un bouton et
-   * trois pastilles, corrigé en pastilles. Le tutorat, l'administration et le mode test gardent leurs écrans.
+   * Vue de l'agent — code de poste, tuteur en formation, mode test (questions 115, 117, 122 et 142 ;
+   * `vueDeLAgent`) : réglage en un bouton et trois pastilles, corrigé en pastilles. Présentation seule : la
+   * permission d'entraînement et le niveau imposé ont leurs propres propriétés. Le tutorat et l'administration
+   * hors mode test, et le site sans base, gardent leurs écrans.
    */
   vueAgent?: boolean;
 }) {

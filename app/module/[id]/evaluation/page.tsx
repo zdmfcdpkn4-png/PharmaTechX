@@ -12,7 +12,7 @@ import {
 } from "@/content/store";
 import { lireIdProgramme } from "@/content/programmes";
 import { requeteProfil } from "@/content/ordres";
-import { accesLibre, entrainementPermis, fermetureDeLaPage, profilDeLaPage, profilImpose } from "@/lib/profil-impose";
+import { accesLibre, entrainementPermis, fermetureDeLaPage, profilDeLaPage, profilImpose, vueDeLAgent } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 import { HorsProgramme } from "@/components/HorsProgramme";
 import { syntheseDuModule } from "@/lib/synthese";
@@ -49,6 +49,8 @@ export default async function PageEvaluation({
   // le module (question 101, choix b), ni hors du parcours que le tutorat lui a fixé, ni un module qu'il tient
   // fermé (question 103, choix a) ; un apprenant n'évalue qu'un module qui a des questions (05/10/2026).
   const impose = profilImpose(session, baseConfiguree());
+  // Vue de l'agent (question 142) : ses liens et ses textes, mode test compris ; les contrôles suivent `impose`.
+  const vue = vueDeLAgent(session, baseConfiguree());
   const duPoste = impose && session ? await programmeDuPoste(session, impose) : null;
   // Les bonnes réponses et les justifications sont retirées ici : elles ne
   // quittent le serveur qu'après soumission, via la route de correction.
@@ -56,7 +58,7 @@ export default async function PageEvaluation({
   const libre = accesLibre(session);
   const ferme = fermetureDeLaPage(duPoste, { libre, moduleId: mod.id, nbQuestions: banque.length });
   // Pour l'agent, ses modules sont sur l'accueil (questions 109 et 127).
-  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} retour={impose ? "/accueil" : "/#modules"} />;
+  if (ferme) return <HorsProgramme titre={mod.titre} motif={ferme} retour={vue ? "/accueil" : "/#modules"} />;
   if (banque.length === 0) notFound();
   const idProgramme = duPoste ? duPoste.idProgramme : lireIdProgramme(sp.programme);
   // Le module suivant d'un apprenant saute ceux qui ne lui sont pas ouverts.
@@ -116,7 +118,7 @@ export default async function PageEvaluation({
     <article>
       <NoterConsultation module={mod.id} titre={mod.titre} />
       <p className="fil">
-        {impose ? <Link href="/accueil">Mes modules</Link> : <Link href={requete ? `/${requete}` : "/"}>Programme</Link>} ›{" "}
+        {vue ? <Link href="/accueil">Mes modules</Link> : <Link href={requete ? `/${requete}` : "/"}>Programme</Link>} ›{" "}
         <Link href={`/module/${mod.id}${requete}`}>{typeof mod.critereId === "string" && mod.critereId !== A_PRECISER ? mod.critereId : mod.titre}</Link> › Évaluation
       </p>
 
@@ -127,7 +129,7 @@ export default async function PageEvaluation({
           score.
           {/* Question 122 (choix b) : la phrase d'habilitation quitte l'en-tête de l'évaluation de l'agent ; il la lit
               au corrigé, sur l'accueil et en pied de page. */}
-          {impose ? null : <> Ce résultat ne vaut pas habilitation : c&apos;est la preuve de l&apos;étape 2 sur 6.</>}
+          {vue ? null : <> Ce résultat ne vaut pas habilitation : c&apos;est la preuve de l&apos;étape 2 sur 6.</>}
         </p>
       </section>
 
@@ -152,7 +154,7 @@ export default async function PageEvaluation({
         libellesNiveaux={libellesDe(nomsNiveaux)}
         niveauImpose={Boolean(impose)}
         entrainementPermis={entrainement}
-        vueAgent={Boolean(impose)}
+        vueAgent={vue}
       />
     </article>
   );

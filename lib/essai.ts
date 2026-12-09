@@ -152,8 +152,10 @@ export interface DemandeBascule {
  * le tutorat teste par la page « Tester en apprenant ».
  *
  * - Vers l'apprenant : la page d'administration quittée est gardée ; le test
- *   s'ouvre sur le profil gardé, à la page gardée, sinon sur le programme
- *   (« / »), profil à choisir à l'écran.
+ *   s'ouvre sur le profil gardé, à la page gardée, sinon sur l'accueil de
+ *   l'agent (« /accueil », question 142, choix a). Sans profil gardé, aucun :
+ *   celui d'un code qui n'en porte pas (le socle) ; la vue de l'agent n'a plus
+ *   de « Composer le programme » où le choisir.
  * - Vers l'administration : sont gardés la page de l'apprenant et le profil
  *   qu'elle affichait — celui du programme s'il est à l'écran (l'adresse perd
  *   alors le sien, qui pourrait le contredire), sinon celui de l'adresse,
@@ -187,7 +189,7 @@ export function basculerVue<S extends SessionMinimale>(
   }
   if (s.role !== "admin") return null;
   const essai = sessionDEssai({ ...s, vues: { ...vues, admin: ici ?? vues.admin } }, profilConnu(vues.filiere, vues.niveau, connus));
-  return essai ? { session: essai, cible: adresseDuSite(vues.apprenant) ?? "/" } : null;
+  return essai ? { session: essai, cible: adresseDuSite(vues.apprenant) ?? "/accueil" } : null;
 }
 
 /**

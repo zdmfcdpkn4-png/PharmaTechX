@@ -25,7 +25,8 @@ export async function actionDemarrerEssai(formData?: FormData) {
   // L'interrupteur de la vue apprenant (question 94) ramènera là d'où le test est parti : cette page.
   const essai = sessionDEssai({ ...s, vues: { ...s.vues, admin: "/admin/essai" } }, { filiere, niveau });
   if (essai) await remplacerSession(essai);
-  redirect("/");
+  // Le test montre la vue de l'agent (question 142, choix a) : il s'ouvre, comme elle, sur l'accueil en pastilles.
+  redirect("/accueil");
 }
 
 export async function actionTerminerEssai() {

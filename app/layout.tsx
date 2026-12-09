@@ -36,7 +36,7 @@ import { actionTerminerEssai } from "@/app/actions-essai";
 import { actionBasculerFormation } from "@/app/actions-formation";
 import { etatBascule } from "@/lib/formation";
 import { LIBELLE_ESSAI } from "@/lib/essai";
-import { accesLibre, profilImpose } from "@/lib/profil-impose";
+import { accesLibre, profilImpose, vueDeLAgent } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 import "./globals.css";
 
@@ -124,7 +124,10 @@ export default async function RootLayout({
   // Menu du poste (question 129, choix a, 08/12/2026) : ce qui sert au quiz. L'accueil (ses modules en pastilles,
   // question 109), « Mes résultats » (/, qui réunit « Ma progression » et « Mes évaluations », question 127),
   // les Repères en une entrée, et « Vos données », à un geste de chaque écran (décision RGPD du 22/09/2026). Pas de
-  // barre de recherche ; Mode zone et Quitter restent. Le tutorat, l'administration et le mode test gardent le leur.
+  // barre de recherche ; Mode zone et Quitter restent. Le mode test a le même menu (question 142, choix a) : sa
+  // sortie, « Terminer le test », est dans le bandeau de chaque page, et l'interrupteur de l'administration en
+  // tête du volet. Le tutorat et l'administration gardent le leur.
+  const vue = vueDeLAgent(session, baseConfiguree());
   const groupesPoste: GroupeRail[] = [
     { id: "accueil", titre: "Accueil", tete: true, liens: [{ href: "/accueil", libelle: "Mon habilitation" }] },
     {
@@ -136,7 +139,7 @@ export default async function RootLayout({
     { id: "reperes", titre: "Repères", tete: true, liens: [{ href: "/reperes", libelle: "Dispositif, barème, questions" }] },
     { id: "rgpd", titre: "RGPD", onglet: true, liens: [{ href: "/donnees-personnelles", libelle: "Vos données et vos droits" }] },
   ];
-  const groupes: GroupeRail[] = impose ? groupesPoste : [
+  const groupes: GroupeRail[] = vue ? groupesPoste : [
     // Accueil en tête du menu (question 91, choix a) : le chemin de l'agent, le circuit de la gestion.
     {
       id: "accueil",
@@ -149,7 +152,8 @@ export default async function RootLayout({
       titre: "Formation",
       liens: [
         { href: "/#modules", libelle: "Mes modules" },
-        ...(impose ? [] : [{ href: "/#composer", libelle: "Composer le programme" }]),
+        // Hors de la vue de l'agent, la session compose son programme.
+        { href: "/#composer", libelle: "Composer le programme" },
         ...(progressionVisible
           ? [{ href: "/#progression", libelle: "Ma progression", indice: ratt?.identifiant }]
           : []),
@@ -456,7 +460,7 @@ export default async function RootLayout({
               {/* La recherche de l'accès rapide, mise en vue (question 93, choix b) : après la
                   connexion seulement — avant, le panneau ne mène à aucun écran. */}
               {/* Pas de barre de recherche pour le poste (question 129, choix a). */}
-              {avantConnexion || impose ? null : <BarreRecherche />}
+              {avantConnexion || vue ? null : <BarreRecherche />}
 
               {/* Second logo d'unité, à l'opposé du premier (19/09/2026) : le
                   mandala et le logo HdV tiennent la gauche, le monogramme P

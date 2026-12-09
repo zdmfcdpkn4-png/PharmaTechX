@@ -14,8 +14,8 @@ import { ordresDeLAgent, ordresDuParcours } from "@/content/ordres-db";
 import type { Module } from "@/content/types";
 import type { EtapeReprise } from "@/components/Reprendre";
 import { badgeEffectif } from "@/content/badges";
-import { accesLibre, profilImpose } from "./profil-impose";
-import { programmeDuPoste } from "./programme-poste";
+import { accesLibre, profilImpose, vueDeLAgent } from "./profil-impose";
+import { programmeDuCodeDePoste, programmeDuPoste } from "./programme-poste";
 
 /**
  * Programme d'arrivée d'un poste, pour l'accueil (question 91, choix a) : le
@@ -24,7 +24,8 @@ import { programmeDuPoste } from "./programme-poste";
  * fiche, du profil (question 55) ou de l'apprenant rattaché (question 56).
  * Pour l'agent, c'est la grille de ses modules en pastilles (question 109) :
  * depuis la question 127, `/` lui montre « Mes résultats » et plus ses
- * modules. Le programme de `/` (tutorat, administration, mode test) suit la
+ * modules. Le mode test montre la même grille (question 142) : sans parcours ni
+ * programme de code, celle d'un agent au profil choisi pour le test. Le programme de `/` (tutorat, administration, mode test) suit la
  * même règle sans paramètre d'adresse, pour son « Reprendre » : une règle
  * changée ici se change aussi dans `app/page.tsx`, et réciproquement.
  */
@@ -114,8 +115,15 @@ export async function arriveeDuPoste(session: Session | null): Promise<{
   // Accueil de l'agent (question 109) : une pastille par module qu'il peut ouvrir. Sans parcours fixé, son code lui
   // ouvre les deux parcours de la fiche (question 101) : les modules du seul maintien suivent ceux de l'intégration,
   // faute de quoi ils ne seraient plus nulle part depuis que / montre « Mes résultats » (question 127).
+  // Le mode test (question 142) prend la fiche du profil choisi pour le test, comme un code de poste qui le porterait :
+  // présentation seule, ses accès restent ceux du mode test (`vueDeLAgent`, `lib/profil-impose.ts`).
   const dejaLa = new Set(integration.map((m) => m.id));
-  const maintienSeul = duPoste ? duPoste.modules.filter((m) => !dejaLa.has(m.id)) : [];
+  const fiche = duPoste
+    ? duPoste.modules
+    : session?.essai && vueDeLAgent(session, baseConfiguree())
+      ? (await programmeDuCodeDePoste(null, session.filiere, session.niveau).catch(() => null))?.modules ?? []
+      : [];
+  const maintienSeul = fiche.filter((m) => !dejaLa.has(m.id));
   return {
     programme: [...integration, ...maintienSeul].map(etape),
     evaluation,
