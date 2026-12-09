@@ -377,6 +377,25 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+160. **Rapport imprimé : la note sous les visas** — posée le 09/12/2026,
+    confirmation d'un choix d'interprétation du lot 3.
+
+    Le lot 3 a retiré la note « Le visa du pharmacien responsable ne
+    prononce pas l'habilitation : il accuse réception de la preuve de
+    l'étape 2. L'habilitation finale se prononce au chapitre IV de la fiche
+    d'habilitation. » ; restent la phrase de statut et l'objet « Réception
+    de la preuve ».
+    - **c (recommandé)** : Objet imprimé « Réception de la preuve, sans
+      habilitation ». Contre : plus de 3 ou 4 mots (question 119).
+    - **a** : Laisser retirée. Contre : rien à l'endroit de la signature.
+    - **b** : Remettre la note entière. Contre : 30 mots sur une page 1
+      pleine.
+
+    Tranchée le même jour (choix b, réponse « B »), contre la
+    recommandation. La note revient en entier sous les visas du rapport
+    imprimé ; la règle de repli du lot 3 (rien n'est tronqué, visas et
+    empreinte jamais séparés) s'applique. À réaliser.
+
 159. **Rapport : la phrase d'explication du verdict** — posée le
     09/12/2026, confirmation d'un choix d'interprétation du lot 3.
 
