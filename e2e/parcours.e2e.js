@@ -6882,7 +6882,7 @@ Source : Procédure statistiques — section 5`;
   assert.match(pastillesReglage[0], /^\d+ questions?$/, "pastille : le nombre de questions");
   assert.match(pastillesReglage[1], /^\d+ % seuil de réussite$/, "pastille : le seuil");
   assert.match(pastillesReglage[2], /^\d+ éliminatoires?$/, "pastille : le nombre d'éliminatoires");
-  assert.match(await reglage.locator(".reglage-regles").innerText(), /Réussite à \d+ %\. Une erreur à une éliminatoire = non acquis ; sous \d+ questions, non concluant\./);
+  assert.match(await reglage.locator(".reglage-regles").innerText(), /Réussite à \d+\s%\. Une erreur à une éliminatoire = non acquis ; sous \d+ questions, non concluant\./);
   assert.equal(await reglage.locator("button:text-is(\"M'évaluer\")").isEnabled(), true, "« M'évaluer » ouvert");
   assert.equal(await reglage.locator("input[name=difficulte], input[name=mode]").count(), 0, "ni tirage ni mode à choisir");
   const details = reglage.locator("details.aide-repliee");
