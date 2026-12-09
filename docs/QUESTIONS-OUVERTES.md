@@ -377,6 +377,20 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+161. **Registre CSV et JSON du paquet : le statut essai / en service** —
+    posée le 09/12/2026, confirmation d'un choix d'interprétation du lot 3.
+
+    Depuis la question 136, le statut est scellé à l'émission et imprimé ;
+    le registre CSV et le JSON du paquet ne le portent pas.
+    - **b (recommandé)** : Une colonne « Statut » au CSV et un champ au
+      JSON, lus sur la valeur scellée. Contre : format du CSV changé.
+    - **a** : Inchangé. Contre : essais et preuves mêlés sans distinction.
+    - **c** : Exclure les essais du CSV. Contre : la trace des essais quitte
+      l'export.
+
+    Tranchée le même jour (choix b, réponse « B »). À réaliser ; l'empreinte
+    n'est pas touchée.
+
 160. **Rapport imprimé : la note sous les visas** — posée le 09/12/2026,
     confirmation d'un choix d'interprétation du lot 3.
 
