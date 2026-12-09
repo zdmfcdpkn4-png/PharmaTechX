@@ -6862,7 +6862,7 @@ Source : Procédure statistiques — section 5`;
   }
   assert.equal(await pi.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0, "poste : le programme d'un autre code n'est pas proposé");
   // Sans parcours fixé ni programme à la carte, le choix Intégration ou Maintien reste (question 103).
-  await pi.locator(".nav-sections a:text-is('Maintien d\'habilitation')").waitFor();
+  await pi.locator(".nav-sections a", { hasText: "Maintien d'habilitation" }).waitFor();
   await capture("mes-resultats", pi.locator("main, .cadre").first());
   // L'adresse ne change rien : ni un autre niveau, ni le programme à la carte d'un autre code.
   await pi.goto(BASE + "/?parcours=integration&filiere=chimiotherapie&niveau=N2");
