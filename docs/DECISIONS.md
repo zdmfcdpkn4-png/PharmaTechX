@@ -9039,7 +9039,9 @@ la forme canonique et ne change pas.
 **Fait (09/12/2026).** Phrase de statut imprimée une fois, en page 1, telle
 que décidée, suivie de la procédure. L'encadré « Ce rapport ne vaut pas
 habilitation » et la note sous les visas sont retirés : la phrase de statut
-dit l'une et l'autre (renvoi au chapitre IV). Objets imprimés : tuteur
+dit l'une et l'autre (renvoi au chapitre IV). Corrigé (09/12/2026, question
+160, choix b) : la note sous les visas est revenue entière, en page 1 ;
+l'encadré reste retiré. Objets imprimés : tuteur
 « Prend connaissance du résultat », pharmacien « Réception de la preuve » ;
 l'attestation de l'apprenant telle qu'elle est enregistrée. L'écran de
 l'administration garde les objets entiers (`objet` et `objetImprime` de
@@ -9295,9 +9297,10 @@ pied, porteur du statut, y est toujours imprimé.
 
 **Fait (09/12/2026).** En-tête complet en page 1 seulement, hors de toute
 répétition ; la référence passe à la ligne (numéro, puis date d'édition).
-L'annexe a son en-tête d'une ligne, répété par `thead` : logo des Hôpitaux de
+L'annexe a son en-tête d'une ligne, répété par `thead` : ~~logo des Hôpitaux de
 Vendée en 14 px, logo de l'unité en 22 px (le second logo d'unité n'y est
-pas), « Annexe — RAP-… » (le critère quand le rapport n'a pas de numéro), date
+pas)~~ les trois logos de la page 1 à 22 px chacun depuis la question 163
+(choix b, 09/12/2026), « Annexe — RAP-… » (le critère quand le rapport n'a pas de numéro), date
 d'édition. Le pied (`tfoot`, en page 1 comme en annexe) porte le statut court
 (Document qualité, Phase d'essai ou ESSAI), le numéro et les 12 caractères de
 l'empreinte ; ce qu'il portait d'autre passe en fin d'annexe (question 119).
@@ -9541,14 +9544,20 @@ critère (A, B, C…), son titre, son tirage et sa date, son verdict, son score,
 ses points, son seuil et sa bande, s'il y a lieu arbitrage, échec
 éliminatoire et exclusions, sa rangée de pastilles ; une seule légende, une
 seule zone de visas. Suivent les annexes « Annexe A — critère … », chacune
-sur une page neuve ; les réservées de chaque critère passent en tête de son
-annexe. Un seul critère : la page 1 individuelle. Les rapports émis restent
+sur une page neuve ; ~~les réservées de chaque critère passent en tête de son
+annexe~~ les réservées de chaque critère sont en page 1, sur la ligne de son
+critère, depuis la question 164 (choix b, 09/12/2026). Un seul critère : la
+page 1 individuelle. Les rapports émis restent
 une pièce par critère, sans changement.
 
 **Vérifié.** PDF A4 d'un rapport de session à trois critères (10, 12 et 15
 questions, sans conservation, visas à signer à la main) : synthèse commune et
 zone de visas sur la page 1, annexes dès la page 2, 16 pages. Tests : trois
 blocs, trois rangées, une zone de visas, trois annexes titrées dans l'ordre.
+Corrigé (09/12/2026) : avec la ligne des réservées par critère (question 164)
+et la note sous les visas (question 160), ce même rapport déborde ; la règle
+de repli joue (visas, note et pied en page 2, annexes dès la page 3, 17
+pages).
 
 ## Pilotage resserré pour l'administration (08/12/2026, question 132, choix a)
 
@@ -9747,9 +9756,13 @@ COLUMN IF NOT EXISTS mise_en_service TEXT DEFAULT NULL`. Comme
 service, une chaîne vide en phase d'essai, NULL pour un rapport émis avant.
 Le défaut est NULL, et non une valeur, à dessein : aucune ligne n'est
 réécrite, et un rapport déjà émis reste reconnaissable pour la règle de
-repli. À l'émission (`emettreRapport`), la valeur est calculée en SQL sur
+repli. À l'émission (`emettreRapport`), ~~la valeur est calculée en SQL sur
 `NOW()`, l'instant même d'`emis_le` : `MISE_EN_SERVICE` si le jour
-d'émission, à l'heure de Paris, est ce jour-là ou après, sinon vide. Le rendu
+d'émission, à l'heure de Paris, est ce jour-là ou après, sinon vide~~ la
+valeur scellée est, depuis la question 158 (choix c, 09/12/2026),
+`MISE_EN_SERVICE` dès qu'elle est renseignée, quel que soit le jour
+d'émission, sinon vide (`statutScelleAEmission`), sans comparaison de dates
+ni conversion en date. Le rendu
 (`app/admin/rapports/[id]/rendu.ts`, impression et paquet), la mention de
 preuve de la fiche et de la liste des rapports lisent
 `miseEnServiceDuRapport` (`lib/statut.ts`) : la valeur scellée, ou, pour NULL,
@@ -9759,8 +9772,9 @@ d'essai est une colonne, hors du contenu scellé : l'empreinte n'est pas
 touchée, et les rapports déjà émis restent vérifiables par le chemin de la
 question 48. Restent sur la valeur du moment, hors du champ de la décision :
 le rapport de session téléchargé, qui n'est pas émis, et le mode test, qui
-porte toujours « ESSAI ». Le registre CSV et le JSON du paquet ne portent pas
-le statut (inchangés). Aucune écriture dans la base de production : la
+porte toujours « ESSAI ». ~~Le registre CSV et le JSON du paquet ne portent pas
+le statut (inchangés).~~ Le registre CSV et le JSON du paquet portent le
+statut depuis la question 161 (choix b, 09/12/2026). Aucune écriture dans la base de production : la
 colonne y sera ajoutée par la migration au premier démarrage, à valider avant
 tout déploiement.
 
@@ -9940,6 +9954,19 @@ hors du périmètre du lot, sur la fiche de l'agent (dès 1 024 px), la fiche
 d'un rapport (année du numéro à 1 024 px ; empreinte, coupable par nature) et
 le Personnel à 390 et 320 px : laissés en l'état, signalés.
 
+**Vérifié (questions 156 à 165, 09/12/2026).** Après les questions 156, 158,
+160, 161, 163 et 164 : `chaine.sh` — `npm run verifier` (607 tests verts,
+dont 12 nouveaux et une preuve sur base locale), `npm run build`, deux passes
+du parcours de bout en bout sur base vide, 133 étapes chacune (une de plus :
+les documents du mode test, question 156), garde-fous actifs, 0 erreur de
+page, les trois mêmes lignes de console (deux 403 attendus, un refus
+d'encadrement attendu) ; « fin 0 ». Sonde d'affichage (celle de la question
+149, base locale vidée, 1 366 à 320 px, avec et sans mode zone) : aucun
+débord ; seule différence avec le journal de référence, la liste des mots
+coupés de la fiche de l'agent à 320 px, plafonnée à quatre, où « 2026 » cède
+la place à « indéterminé » — page non touchée par ces questions, sonde jouée
+après minuit à Paris, quand la date affichée change de largeur.
+
 ## Mode test : la vue de l'agent (09/12/2026, question 142, choix a)
 
 **Question.** Le lot 2 réserve la vue de l'agent à une session de poste hors
@@ -9963,7 +9990,8 @@ parcours, rattachement, permission d'entraînement, refus 403) et reste nul en
 mode test. Toute session à profil imposé a la vue ; le mode test a la vue sans
 aucun contrôle de plus ni de moins. Passent à `vueDeLAgent` :
 `app/accueil/page.tsx` (grille en pastilles), `app/page.tsx` (« Mes
-résultats », documents montrés filtrés au profil, pas de liens vers les
+résultats », ~~documents montrés filtrés au profil~~ tous les documents
+depuis la question 156 (choix b, 09/12/2026), pas de liens vers les
 programmes à la carte des autres codes), `app/layout.tsx` (menu en quatre
 entrées, pas de barre de recherche), `app/module/[id]/page.tsx` et
 `app/module/[id]/evaluation/page.tsx` (fil d'Ariane et retour « Mes modules »,
@@ -10343,6 +10371,297 @@ test pour choisir un profil.
 **Décidé.** Réponse « À » : socle et avis gardés. Inchangé.
 
 **Coût accepté.** Une ligne de plus en mode test.
+
+## Mode test : tous les documents dans « Mes résultats » (09/12/2026, question 156, choix b)
+
+**Question.** Confirmation d'un choix d'interprétation de la question 142 :
+en mode test, « Mes résultats » ne montrait que les documents qualité du
+profil choisi au départ du test, comme pour un agent de ce profil.
+
+**Décidé.** Réponse « B », contre la recommandation (a) : en mode test,
+« Mes résultats » montre tous les documents ; une session de poste réelle
+reste filtrée à son profil.
+
+**Coût accepté.** Sur ce point, le mode test ne montre plus la vue de
+l'agent : on n'y vérifie plus qu'un agent de ce profil trouve les siens, et
+seulement les siens.
+
+**Fait (09/12/2026).** `lib/profil-impose.ts` : `filtreDocuments(session,
+base)` dit qui filtre les documents généraux — `profil` pour une vraie
+session de poste (profil imposé : le serveur ne sert que ceux du profil du
+code, comme avant), `tous` pour le mode test (vue de l'agent sans profil
+imposé : ni le serveur ni l'écran ne filtrent), `choisi` pour la gestion et
+le site sans base (tout est servi, l'écran filtre sur la filière et le
+niveau choisis, comme avant). `app/page.tsx` filtre au serveur pour `profil`
+seulement et passe `documentsTous` à `components/TableauDeBord.tsx`, qui ne
+filtre plus à l'écran dans ce cas et titre la liste « Tous les documents »
+au lieu de « Documents du profil ». Le reste du mode test ne change pas :
+accueil au profil choisi, menu de l'agent, pas de liens vers les programmes à
+la carte des autres codes, aucun contrôle d'accès de plus ni de moins.
+
+**Vérifié (09/12/2026).** Test : les trois cas de `filtreDocuments` (poste
+réel et code sans profil filtrés, mode test de l'administration et du
+tutorat non filtrés, gestion et site sans base inchangés), la vue de l'agent
+et l'absence de profil imposé en mode test gardées. Parcours de bout en
+bout : en mode test ouvert au profil Chimiothérapie · N2, « Mes résultats »
+titre « Tous les documents » et montre le document des profils
+Chimiothérapie · N1c ; la session du code de poste Chimiothérapie · N1a ne
+le montre pas et ne le reçoit pas même dans la page servie. Chaîne complète : voir la question 139.
+
+## Repères : le programme sans liens dans la vue de l'agent (09/12/2026, question 157, choix a)
+
+**Question.** Confirmation d'un choix d'interprétation de la question 142 :
+dans la vue de l'agent (mode test compris), les Repères montrent le programme
+complet sans lien vers les modules, avec un retour à l'accueil.
+
+**Décidé.** Réponse « À » : sans liens. Inchangé.
+
+**Coût accepté.** Revenir à l'accueil pour ouvrir un module.
+
+## Mise en service : renseigner la date vaut mise en service (09/12/2026, question 158, choix c)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3 : la question
+136 scellait « phase d'essai » sur un rapport émis avant la date de
+`MISE_EN_SERVICE`.
+
+**Décidé.** Réponse « C », contre la recommandation (a) : dès que
+`MISE_EN_SERVICE` est renseignée, un rapport émis est scellé « en service »,
+quel que soit le jour d'émission ; sans date, il reste « phase d'essai ».
+Renseigner la date vaut mise en service ; la phase d'essai se fait sans date.
+Les rapports émis avant le lot 3 gardent leur règle (question 165). Le mode
+test garde « ESSAI ».
+
+**Coût accepté.** Des rapports d'essai auraient valeur opposable si la date
+était posée trop tôt : elle ne se pose qu'au jour de la mise en service. Une
+date à venir est imprimée telle quelle (« en service depuis le … » d'une date
+future). Deux règles coexistent avec la question 165.
+
+**Fait (09/12/2026).** `lib/statut.ts` : `statutScelleAEmission(enVigueur)`
+rend la date renseignée telle quelle, sinon une chaîne vide.
+`lib/rapports.ts` (`emettreRapport`) la passe en paramètre : le `CASE` SQL
+qui comparait le jour d'émission (`NOW()` à l'heure de Paris) à
+`MISE_EN_SERVICE` est supprimé, et avec lui la conversion `::date` qui faisait
+échouer toute émission sous une valeur conforme au format mais impossible
+(« 2026-13-45 ») ; une telle valeur est désormais scellée et imprimée telle
+quelle. Aucune autre requête ne convertit la mise en service en date (la
+règle de repli compare des chaînes ; les autres `::date` du site portent sur
+les filtres de période). `miseEnServiceAEmission` ne sert plus qu'au repli
+des rapports anciens. Textes mis à jour : section de la question 136
+ci-dessus, `docs/DEPLOIEMENT.md` (variable et étape 9 de la mise en
+service), `docs/A-COMPLETER.md` (A2), `README.md`, `.env.example`,
+commentaires de `lib/config.ts`, `lib/statut.ts` et `lib/rapports.ts`. Le mode
+test ne change pas : il n'émet rien et porte « ESSAI ». L'empreinte n'est pas
+touchée : le statut est une colonne, hors du contenu scellé.
+
+**Vérifié (09/12/2026).** Tests : date renseignée, future ou impossible
+scellée telle quelle et lue « en service » ; sans date, chaîne vide lue
+« phase d'essai » ; l'émission ne contient plus ni `CASE`, ni `NOW()`, ni
+`::date`, et aucun fichier de `lib`, `app`, `components` et `content` ne
+convertit la mise en service en date ; sous « 2026-13-45 », rendu, mention,
+ligne de registre et JSON se construisent sans erreur. Sur la base locale,
+dans un schéma jetable, l'instruction `INSERT` de `emettreRapport`, lue dans
+le source et jouée telle quelle : « 2099-01-01 » scellé, chaîne vide sans
+date, « 2026-13-45 » scellé sans erreur. Parcours de bout en bout : le
+rapport émis porte la date de mise en service (la chaîne de vérification la
+pose au 01/10/2026 ; une date à venir ne se rejoue pas sans redémarrer le
+serveur, d'où la preuve sur base ci-dessus). Chaîne complète : voir la question 139.
+
+## Rapport : la phrase d'explication du verdict non imprimée (09/12/2026, question 159, choix a)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3 : la page 1
+montre la bande de garde et nomme l'échec éliminatoire, l'annexe explique la
+bande au barème ; l'écran de résultat garde `expliquerVerdict`.
+
+**Décidé.** Réponse « À » : ne plus l'imprimer. Inchangé.
+
+**Coût accepté.** Le lecteur relie lui-même score et bande.
+
+## Rapport imprimé : la note entière sous les visas (09/12/2026, question 160, choix b)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3, qui avait
+retiré la note « Le visa du pharmacien responsable ne prononce pas
+l'habilitation : il accuse réception de la preuve de l'étape 2.
+L'habilitation finale se prononce au chapitre IV de la fiche
+d'habilitation. » (question 119).
+
+**Décidé.** Réponse « B », contre la recommandation (c) : la note revient en
+entier sous les visas du rapport imprimé ; la règle de repli du lot 3
+s'applique.
+
+**Coût accepté.** Trente mots sur une page 1 pleine : un rapport de session
+à trois critères qui tenait sur une page déborde désormais (voir la question
+164).
+
+**Fait (09/12/2026).** `lib/rapport.ts` : `NOTE_VISAS`, le texte d'avant le
+lot 3 mot pour mot, est imprimé sous le tableau des visas et au-dessus de
+l'empreinte complète, dans le bloc des visas, qui ne se coupe pas : visas,
+note et empreinte restent ensemble ; si la page 1 déborde, ils passent
+ensemble sur la page suivante, sous le pied, et l'annexe commence toujours
+sur une page neuve. Corps en 8,5 pt, gris. Tous les rapports la portent :
+enregistré, de session, de mode test. L'objet imprimé du visa du pharmacien
+reste « Réception de la preuve » (question 119). `lib/sceau.ts` n'est pas
+touché.
+
+**Vérifié (09/12/2026).** Tests : texte identique à celui d'avant le lot 3,
+une fois, en page 1, entre le tableau des visas et l'empreinte, dans le bloc
+qui ne se coupe pas, sans hauteur bornée ; rapport de session compris.
+Empreinte : le calcul du dépôt (`lib/sceau.ts`, chargé tel quel) donne pour
+le résultat d'essai la même empreinte qu'avant le lot
+(`7a2ceeb6…e9869`), et aucun rendu ne modifie le résultat. Parcours de bout
+en bout : la note une fois, entre les visas et l'empreinte, sur le rapport
+A4 servi. PDF A4 : voir la question 164. Chaîne complète : voir la question 139.
+
+## Registre CSV et JSON du paquet : le statut essai / en service (09/12/2026, question 161, choix b)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3 : le statut,
+scellé à l'émission et imprimé depuis la question 136, n'était ni dans le
+registre CSV ni dans le JSON du paquet.
+
+**Décidé.** Réponse « B » : une colonne au CSV et un champ au JSON, lus sur
+la valeur scellée ; l'empreinte n'est pas touchée.
+
+**Coût accepté.** Le format du CSV change (une colonne de plus).
+
+**Fait (09/12/2026).** `lib/registre.ts` : `statutServiceDuRapport` lit
+`miseEnServiceDuRapport` (valeur scellée, ou repli pour une colonne vide,
+question 165) et rend « en service » ou « phase d'essai ». Registre CSV
+(`/admin/rapports/registre.csv`, et la ligne CSV du paquet) : colonne
+`statut_service` **en dernière position**, après `empreinte`, pour ne décaler
+aucune colonne des imports existants ; nommée `statut_service` et non
+« Statut » parce que la colonne `statut` existe déjà (étape du circuit :
+émis, visé tuteur, clos, annulé) et qu'un second en-tête identique rendrait
+les imports par nom ambigus ; les en-têtes du registre sont tous en
+minuscules sans espace. L'échappement existant (`champCsv`) s'applique ;
+« phase d'essai » n'a rien à protéger. JSON du paquet : champ de premier
+niveau `statut_service`, à côté de `statut`. Ce JSON n'est pas couvert par
+l'empreinte, qui porte sur la forme canonique du résultat corrigé (sans son
+jeton) et de l'identifiant d'agent (`app/actions-rapports.ts`,
+`lib/sceau.ts`) : le champ est hors de `resultat`, et le format reste
+« rapport/2 ». `MISE_EN_SERVICE` du moment n'est lue que par la règle de
+repli.
+
+**Vérifié (09/12/2026).** Tests : colonne en dernière position, `empreinte`
+à sa place, un seul `statut` ; valeur scellée en service, scellée en essai
+malgré la date du moment, repli avant et après le jour ; lignes CSV qui
+finissent par l'empreinte puis le statut, autant de champs que de colonnes ;
+JSON : champ au premier niveau, absent de `resultat`, résultat et empreinte
+tels qu'émis ; paquet et registre passent par ces fonctions. Parcours de bout
+en bout : registre téléchargé dont l'en-tête finit par
+`;empreinte;statut_service` et la ligne du rapport par l'empreinte du rapport
+imprimé puis `en service` ; paquet dont le JSON porte `"statut_service": "en
+service"` après `"statut": "clos"` et dont le CSV porte la colonne ; rapport
+ramené à une colonne vide et daté de la veille de la mise en service :
+`phase d'essai` au registre. Chaîne complète : voir la question 139.
+
+## Annexe du rapport : le détail coupé entre deux pages (09/12/2026, question 162, choix a)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3 : un bloc de
+détail peut continuer sur la page suivante ; rien n'est tronqué, visas et
+empreinte jamais séparés.
+
+**Décidé.** Réponse « À » : la coupure reste autorisée. Inchangé.
+
+**Coût accepté.** Une question à cheval sur deux pages.
+
+## Annexe du rapport : les trois logos dans l'en-tête (09/12/2026, question 163, choix b)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3 : l'en-tête
+d'une ligne des pages d'annexe portait le logo des Hôpitaux de Vendée
+(14 px) et celui de l'unité (22 px), sans le second logo d'unité.
+
+**Décidé.** Réponse « B », contre la recommandation (a) : les trois logos de
+la page 1 reviennent dans l'en-tête de chaque page d'annexe, à une hauteur
+réduite commune.
+
+**Coût accepté.** Un en-tête plus chargé sur chaque page d'annexe. À 22 px,
+le second logo d'unité, disque à large marge dont la signature ne se lit qu'à
+partir de 72 px, n'est qu'une marque.
+
+**Fait (09/12/2026).** `lib/rapport.ts` : l'en-tête d'annexe (`thead`, répété
+sur chaque page) porte, dans l'ordre de la page 1, le logo des Hôpitaux de
+Vendée, le logo de l'unité, « Annexe — RAP-… », la date d'édition, puis le
+second logo d'unité à l'extrémité droite ; les trois incorporés en `data:`
+comme en page 1 (question 20), sinon à l'adresse du site. Hauteur commune :
+**22 px**, celle qu'avait déjà le logo de l'unité, si bien que l'en-tête ne
+grandit pas (27 px avant comme après) ; le logo des Hôpitaux de Vendée passe
+de 14 à 22 px (58 px de large). En A4, l'en-tête tient sur une ligne :
+mesuré à la largeur utile de l'impression, logos, numéro (ou titre du
+rapport de session) et date sur une même ligne, pour les quatre rapports
+imprimés. Reste à faire : la validation de ces logos réduits sous la charte
+des Hôpitaux de Vendée (questions 41 et 125).
+
+**Vérifié (09/12/2026).** Tests : trois logos dans l'en-tête d'annexe, dans
+l'ordre, les mêmes qu'en page 1, une seule règle de hauteur à 22 px, aucune
+hauteur propre à un logo, adresses du site sans logos incorporés. Parcours de
+bout en bout : les trois logos incorporés dans l'en-tête d'annexe du rapport
+A4 servi. PDF A4 : trois images de logo sur chaque page d'annexe (relevé
+`pdfimages`), en-tête sur une ligne (images des pages regardées). Chaîne complète : voir la question 139.
+
+## Rapport de session : les réservées de chaque critère en page 1 (09/12/2026, question 164, choix b)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3 : le rapport
+individuel donne en page 1 le nombre de réservées (et celles déjà vues) ; le
+rapport de session, à plusieurs critères, la renvoyait en tête d'annexe.
+
+**Décidé.** Réponse « B », contre la recommandation (a) : le rapport de
+session porte en page 1 la ligne des réservées de chaque critère ; la règle
+de repli du lot 3 s'applique si la page 1 déborde.
+
+**Coût accepté.** La page 1 s'allonge avec le nombre de critères.
+
+**Fait (09/12/2026).** `lib/rapport.ts` : dans la synthèse commune, la ligne
+de contexte de chaque critère (tirage, date de passation) porte ses
+réservées, avec le texte du rapport individuel (« 2 questions réservées à
+l'évaluation sur 5, dont 1 déjà vue par l'agent ») ; un critère sans réservée
+posée ni vue n'a pas de ligne, comme au rapport individuel. La tête d'annexe
+ne la reprend plus : elle n'y portait rien d'autre que ce nombre, ajouté en
+fin de la ligne de passation, et la question 119 ne répète pas une mention ;
+la ligne de passation (horloge du serveur, tentative) y reste. Le rapport
+individuel ne change pas.
+
+**Vérifié (09/12/2026).** Tests : chaque critère porte sa ligne sur sa ligne
+de contexte, avant son cadre de décision ; rien pour un critère sans
+réservée ; rien en tête d'annexe ; rapport individuel inchangé. PDF A4 sur
+données fictives (Chromium), avant et après les questions 160, 163 et 164 :
+rapport individuel de 12 questions, arbitré, trois visas dont une signature
+incrustée, 6 pages avant comme après, page 1 entière (visas, note, empreinte
+et pied en bas), annexe dès la page 2 ; mode test, 5 pages avant comme après,
+même structure ; rapport de session à trois critères (10, 12 et 15
+questions, 2 réservées sur 5 dont 1 vue, 1 sur 3, 3 sur 6 dont 2 vues,
+visas à signer à la main) : 16 pages avant, 17 après — la synthèse et les
+trois lignes des réservées tiennent en page 1, sous son pied en bas de page ;
+la règle de repli joue : visas et note ensemble en page 2, sous le pied
+repris, annexes dès la page 3 ; pire cas (phase d'essai, motif d'arbitrage de
+1 000 caractères, nom long porté hors sceau, 40 questions, trois visas
+signés) : 17 pages avant comme après, visas, note et empreinte ensemble en
+page 2, annexe dès la page 3. Rien n'est tronqué ; l'annexe commence chaque
+fois sur une page neuve, l'en-tête d'annexe sur une ligne avec ses trois
+logos. Sur une page de repli, le pied suit les visas au lieu de tomber en bas
+de la page : comportement du lot 3, inchangé. Chaîne complète : voir la question 139.
+
+## Rapports émis avant le lot 3 : la comparaison de dates gardée (09/12/2026, question 165, choix a)
+
+**Question.** Confirmation d'un choix d'interprétation du lot 3, sous la
+question 158 : les rapports antérieurs au lot 3 n'ont pas de statut scellé
+(colonne vide) ; il est recalculé à l'affichage en comparant leur date
+d'émission à `MISE_EN_SERVICE`.
+
+**Décidé.** Réponse « À » : les anciens gardent la comparaison de dates ;
+seules les émissions nouvelles suivent la question 158. Inchangé : c'est une
+contrainte pour la question 158.
+
+**Coût accepté.** Deux règles coexistent.
+
+**Vérifié (09/12/2026).** Rien n'est changé pour eux : `miseEnServiceDuRapport`
+applique au seul NULL la règle de repli `miseEnServiceAEmission`, aucune
+migration ne remplit la colonne. Tests : sous une date à venir, une émission
+nouvelle est « en service » et un rapport ancien émis avant ce jour reste en
+phase d'essai ; émis le jour même à Paris, en service ; rendu imprimé
+identique à l'octet à celui de l'ancienne règle, sur quatre cas. Parcours de
+bout en bout : le rapport ramené à une colonne vide et daté de la veille de
+la mise en service s'imprime « Phase d'essai », sans « Document qualité », et
+figure en `phase d'essai` au registre ; daté du jour, en service ; empreinte
+inchangée ; sa date d'émission et sa valeur scellée sont rétablies ensuite. Chaîne complète : voir la question 139.
 
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 

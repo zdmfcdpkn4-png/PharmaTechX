@@ -54,7 +54,8 @@ Depuis le 02/10/2026, chaque rapport garde la procédure en vigueur à son
 
 À ne pas poser avant que A1, A3 et A4 soient réglés : la date transforme tous
 les rapports en pièces opposables, y compris ceux qui n'ont pas de procédure
-de rattachement.
+de rattachement. Une date à venir ne retarde rien (question 158, choix c) :
+dès qu'elle est posée, tout rapport émis est scellé « en service ».
 
 ### A3. Durée de conservation annoncée
 

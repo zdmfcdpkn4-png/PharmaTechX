@@ -480,10 +480,14 @@ référence de la procédure interne (`PROCEDURE_HABILITATION`, sinon
 `[à compléter]`) et des dates à l'horloge du serveur ; `/api/sante` expose
 cette horloge pour contrôler la source de temps de l'hébergeur. Tant que
 `MISE_EN_SERVICE` (date) n'est pas posée, le site est en phase d'essai :
-écrans et rapports portent « Phase d'essai — ne vaut pas preuve ». Le statut
-d'un rapport émis est scellé à son émission (`rapports.mise_en_service`,
-question 136) : émis en phase d'essai, il le reste à toute réimpression ; un
-rapport émis avant ce scellement le déduit de sa date d'émission.
+écrans et rapports portent « Phase d'essai — ne vaut pas preuve ».
+Renseigner la date vaut mise en service (question 158) : dès qu'elle est
+posée, même à venir, tout rapport émis est « en service » ; la phase d'essai
+se fait sans date. Le statut d'un rapport émis est scellé à son émission
+(`rapports.mise_en_service`, question 136) et porté au registre CSV et au JSON
+du paquet (question 161) : émis en phase d'essai, il le reste à toute
+réimpression ; un rapport émis avant ce scellement le déduit de sa date
+d'émission comparée au jour de mise en service (question 165).
 
 **Signature** : le pharmacien dépose une image depuis `/admin/signature`
 (réduite à 600 px par le navigateur, rattachée à son code admin) ; elle est

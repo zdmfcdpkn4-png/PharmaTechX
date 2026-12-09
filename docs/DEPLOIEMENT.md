@@ -40,7 +40,7 @@ preuve.
 | `CONSERVATION_RAPPORTS` | non | `aucune` (défaut du code) ou `pseudonyme` (rapports enregistrés sous le seul numéro d'anonymisation, sans nom). **`pseudonyme` en production depuis le 19/09/2026**, vu avec le DPO ; `aucune` désactive rapports, visas et identifiants d'agents — voir `docs/RGPD.md` |
 | `RAPPORTS_CONSERVATION_MOIS` | non | durée annoncée sur les rapports enregistrés |
 | `PROCEDURE_HABILITATION` | non | référence de la procédure interne portée sur les écrans et les rapports (preuve opposable de l'étape 2) ; vide = marqueur `[à compléter]` |
-| `MISE_EN_SERVICE` | non | date (AAAA-MM-JJ) de mise en service comme preuve ; absente = phase d'essai, mention « Phase d'essai — ne vaut pas preuve » sur les écrans et les rapports |
+| `MISE_EN_SERVICE` | non | date (AAAA-MM-JJ) de mise en service comme preuve ; absente = phase d'essai, mention « Phase d'essai — ne vaut pas preuve » sur les écrans et les rapports ; renseignée, même à venir, tout rapport émis est scellé « en service » (question 158) |
 
 Changer `AUTH_SECRET` déconnecte toutes les sessions et invalide les sceaux
 des résultats non encore émis (ceux tenus en mémoire des onglets ouverts) ;
@@ -463,14 +463,21 @@ commit déployé (`commit` dans `/api/sante`, ou `git rev-parse HEAD`) :
    manuelle, la conservation, et le classement au dossier d'habilitation du
    rapport A4 **avec son paquet d'archivage** (question 33, choix b).
 9. **Mise en service prononcée** : poser `MISE_EN_SERVICE` à sa date
-   (AAAA-MM-JJ). La mention « Phase d'essai — ne vaut pas preuve » disparaît
-   des écrans et des rapports, remplacée par « en service depuis le … » ;
-   `/api/sante` renvoie la date. Les rapports émis avant cette date restent
-   marqués « phase d'essai » à l'impression : ils ne valent pas preuve.
-   Depuis le 09/12/2026 (question 136), ce statut est scellé à l'émission
-   dans la colonne `rapports.mise_en_service`, ajoutée par la migration au
-   démarrage ; un rapport émis avant se le voit déduire de sa date
-   d'émission, sans écriture en base.
+   (AAAA-MM-JJ). **Renseigner la date vaut mise en service** (question 158,
+   choix c, 09/12/2026) : dès qu'elle est posée, tout rapport émis est scellé
+   « en service », quel que soit le jour d'émission, même si la date est à
+   venir ; la phase d'essai se fait donc **sans date renseignée**, et la date
+   ne se pose qu'au jour de la mise en service. La mention « Phase d'essai —
+   ne vaut pas preuve » disparaît des écrans et des rapports, remplacée par
+   « en service depuis le … » ; `/api/sante` renvoie la date. Les rapports
+   émis pendant la phase d'essai restent marqués « phase d'essai » à
+   l'impression : ils ne valent pas preuve. Ce statut est scellé à l'émission
+   dans la colonne `rapports.mise_en_service` (question 136), ajoutée par la
+   migration au démarrage, et le registre CSV et le JSON du paquet le portent
+   (question 161). Un rapport émis avant ce scellement (colonne vide) garde la
+   règle d'alors (question 165, choix a) : son statut se déduit au rendu de sa
+   date d'émission comparée au jour de `MISE_EN_SERVICE`, sans écriture en
+   base.
    Le lot 4 (09/12/2026, question 133) ajoute de même, au démarrage, l'index
    `rapports_emis` (`CREATE INDEX IF NOT EXISTS`, aucune ligne réécrite), qui
    sert les pages de la liste des rapports.
