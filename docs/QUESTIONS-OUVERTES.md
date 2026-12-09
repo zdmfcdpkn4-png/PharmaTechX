@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+163. **Annexe du rapport : quels logos dans l'en-tête ?** — posée le
+    09/12/2026, confirmation d'un choix d'interprétation du lot 3.
+
+    L'en-tête d'une ligne des pages d'annexe porte le logo des Hôpitaux de
+    Vendée (14 px) et celui de l'unité (22 px), sans le second logo
+    d'unité.
+    - **a (recommandé)** : Les deux logos réduits. Contre : 14 px, à valider
+      sous la charte.
+    - **b** : Les trois logos, comme en page 1. Contre : un en-tête plus
+      haut sur chaque page d'annexe.
+    - **c** : Aucun logo. Contre : une page isolée n'est plus identifiable.
+
+    Tranchée le même jour (choix b, réponse « B »), contre la
+    recommandation. Les trois logos de la page 1 reviennent dans l'en-tête
+    de chaque page d'annexe, à une hauteur réduite commune. À réaliser.
+
 162. **Annexe du rapport : le détail d'une question coupé entre deux
     pages ?** — posée le 09/12/2026, confirmation d'un choix
     d'interprétation du lot 3.
