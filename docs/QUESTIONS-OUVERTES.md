@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+143. **Notices supprimées et liste des rapports paginée : aussi pour le
+    tutorat ?** — posée le 09/12/2026, à la relecture du lot 4.
+
+    Le lot 4 applique les questions 123 (notices supprimées) et 133 (liste
+    des rapports paginée, filtres verdict et étape en base) à
+    l'administration seule, au titre de la question 105. Le tutorat garde ses
+    notices et sa liste des 300 rapports les plus récents, dont les filtres
+    ne voient pas les plus anciens.
+    - **a (recommandé)** : Garder l'administration seule. Contre : la liste
+      du tutorat reste limitée aux 300 plus récents.
+    - **b** : Étendre les deux au tutorat. Contre : les écrans du tutorat
+      changent, à rebours de la question 105.
+    - **c** : Pagination pour le tutorat, notices gardées. Contre : une règle
+      mixte, à documenter à part.
+
+    Tranchée le même jour (choix b, réponse « B »). Les notices retirées par
+    la question 123 et la liste paginée de la question 133 valent aussi pour
+    le tutorat. Le reste du chantier administration (questions 110, 113,
+    118, 128, 132) reste à l'administration seule.
+
 142. **Mode test : montrer exactement la vue de l'agent ?** — posée le
     09/12/2026, à la relecture du lot 2.
 

@@ -9997,6 +9997,26 @@ accueil avec et sans profil, réglage (Détails fermés et ouverts), corrigé,
 « Mes résultats » et Repères du mode test sans aucun débord ; « Terminer le
 test » dans l'écran à 390 et 320 px.
 
+## Notices supprimées et liste des rapports paginée : aussi pour le tutorat (09/12/2026, question 143, choix b)
+
+**Question.** Le lot 4 applique les questions 123 et 133 à l'administration
+seule, au titre de la question 105 : le tutorat garde ses notices et sa liste
+des 300 rapports les plus récents, dont les filtres verdict et étape ne voient
+pas les plus anciens.
+
+**Décidé.** Les deux valent aussi pour le tutorat : les notices retirées par
+la question 123 (Personnel, fiche de l'agent, Rapports, fiche d'un rapport,
+Pilotage, Codes d'accès) le sont pour les deux rôles, avec les mêmes
+exceptions (correspondance tenue hors du site, phrase d'ancienneté,
+explication du verdict, avertissements des purges et des visas, refus) ; la
+liste des rapports est paginée par 100, filtres étape et verdict retenu en
+base, pour les deux rôles. Le reste du chantier administration (questions
+110, 113, 118, 128, 132) reste à l'administration seule : la question 105
+tient pour lui.
+
+**Coût accepté.** Les écrans du tutorat changent, ce que la question 105
+évitait ; le tuteur perd les notices qui expliquaient ces écrans.
+
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
 Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-
