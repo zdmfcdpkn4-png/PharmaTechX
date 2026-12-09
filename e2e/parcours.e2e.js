@@ -6837,7 +6837,7 @@ Source : Procédure statistiques — section 5`;
   // L'évaluation : le niveau cible du code, montré sans choix, même sous une adresse forgée…
   // Écran « Régler l'évaluation » de l'agent (question 115) : trois pastilles, une phrase de règles, « M'évaluer » ;
   // le reste, niveau cible compris, dans « Détails », replié.
-  await pi.goto(BASE + "/module/critere-b1-02/evaluation?parcours=integration&filiere=chimiotherapie&niveau=N2");
+  await pi.goto(BASE + "/module/comportement-zac/evaluation?parcours=integration&filiere=chimiotherapie&niveau=N2");
   const reglage = pi.locator("section.reglage-agent");
   await reglage.waitFor();
   const pastillesReglage = await reglage.locator(".reglage-pastilles li").evaluateAll((l) => l.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
@@ -6864,15 +6864,15 @@ Source : Procédure statistiques — section 5`;
   await pi.goto(BASE + "/module/comportement-zac");
   assert.doesNotMatch(await pi.locator("article").innerText(), /ne vaut pas habilitation/, "page du module sans la phrase");
   await pi.waitForSelector("footer.pied:has-text('ne vaut pas habilitation')");
-  // … et le serveur reprend celui du code, quoi qu'envoie la page. Les évaluations de cette étape portent sur B1-02 :
-  // rattaché, l'agent les voit conservées, et la fiche lit plus loin la seule lecture laissée sur le socle B1-04.
+  // … et le serveur reprend celui du code, quoi qu'envoie la page. Rattaché (question 121), l'agent voit ses
+  // évaluations conservées : la fiche lit plus loin la lecture laissée sur B1-02, module sans évaluation.
   const forgee = await pi.request.post(BASE + "/api/evaluation", {
-    data: { moduleId: "critere-b1-02", reponses: {}, mode: "evaluation", difficulte: "complet", niveauCible: "N3", filiere: "chimiotherapie" },
+    data: { moduleId: "comportement-zac", reponses: {}, mode: "evaluation", difficulte: "complet", niveauCible: "N3", filiere: "chimiotherapie" },
   });
   assert.equal(forgee.status(), 200, "correction servie");
   assert.equal((await forgee.json()).cible.niveau, "N1a", "poste : niveau cible du code, pas celui de la requête");
   // Rattaché sous son code relié : un rapport ne s'émet que sous l'identifiant du code (question 99), sans le saisir.
-  await pi.goto(BASE + "/module/critere-b1-02/evaluation");
+  await pi.goto(BASE + "/module/comportement-zac/evaluation");
   await pi.click("button:text-is(\"M'évaluer\")");
   await pi.waitForSelector("fieldset.question");
   assert.equal(
@@ -6951,7 +6951,7 @@ Source : Procédure statistiques — section 5`;
   // Rattaché, l'agent ne laisse de trace que dans son programme.
   const trace = (moduleId) => pi.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId } });
   assert.equal((await trace(idModule)).status(), 403, "poste : aucune trace sur un module fermé");
-  assert.deepEqual(await (await trace("comportement-zac")).json(), { ok: true }, "poste : trace de lecture dans son programme");
+  assert.deepEqual(await (await trace("critere-b1-02")).json(), { ok: true }, "poste : trace de lecture dans son programme");
   // Module sans question (05/10/2026) : à son programme, visible sur l'accueil, grisé et sans lien (vérifié plus haut) ;
   // page, évaluation, document et trace fermés, avec leur motif.
   assert.equal(await pi.locator(`.grille-pastilles > li[data-module='${idSansQuestion}']`).count(), 1, "poste : le module sans question reste visible");
@@ -7032,7 +7032,7 @@ Source : Procédure statistiques — section 5`;
   // module N1c, hors du programme du code, n'est pas dans la liste tant qu'il n'y est pas ajouté.
   // Pastille d'état commune (question 106, choix a) : le libellé daté en est le détail écrit.
   const avancementDe = (id) => lirePastille(ligneParcours(id));
-  const avancementLu = await avancementDe("comportement-zac");
+  const avancementLu = await avancementDe("critere-b1-02");
   assert.equal(avancementLu.mot, "En cours", "avancement : une lecture, « En cours »");
   assert.match(avancementLu.detail, /^lu le \d{2}\/\d{2}\/\d{4}$/, "avancement : la lecture conservée, datée");
   const avancementVierge = await avancementDe(idSansQuestion);
