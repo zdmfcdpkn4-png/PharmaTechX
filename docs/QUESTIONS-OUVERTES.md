@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+147. **Accueil du pharmacien : quels quatre chiffres ?** — posée le
+    09/12/2026, à la relecture du lot 4.
+
+    La question 113 fixe quatre chiffres sur 30 jours ; le lot 4 a retenu
+    rapports émis, critères acquis (après arbitrage), score moyen, agents
+    évalués.
+    - **b (recommandé)** : Remplacer « Score moyen » par « Non acquis ».
+      Contre : un chiffre négatif en tête, une reprise de plus.
+    - **a** : Garder les quatre. Contre : la moyenne n'éclaire aucune
+      décision et peut rassurer à tort.
+    - **c** : Remplacer « Agents évalués » par « Non acquis ». Contre : on
+      perd l'étendue.
+
+    Tranchée le même jour (choix a, réponse « À »), contre la
+    recommandation. Les quatre chiffres restent.
+
 146. **Pilotage : liens chiffrés sous un filtre filière, niveau ou bloc** —
     posée le 09/12/2026, à la relecture du lot 4.
 
