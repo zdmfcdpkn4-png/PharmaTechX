@@ -9482,6 +9482,21 @@ de bout en bout sur base vide, 123 étapes chacune, garde-fous actifs, 0 erreur
 de page, les trois mêmes lignes de console (deux 403 attendus, un refus
 d'encadrement attendu) ; « fin 0 ».
 
+## Mode test : la vue de l'agent (09/12/2026, question 142, choix a)
+
+**Question.** Le lot 2 réserve la vue de l'agent à une session de poste hors
+mode test ; le mode test du tutorat et de l'administration garde les anciens
+écrans et ne montre donc plus ce que voit l'agent.
+
+**Décidé.** Le mode test bascule sur la vue de l'agent : accueil en
+pastilles, réglage et corrigé réduits, « Mes résultats », menu réduit, textes
+de l'agent. Les contrôles d'accès propres au poste (programme du code,
+rattachement, permission d'entraînement) ne changent pas.
+
+**Coût accepté.** En mode test, le tuteur n'a plus d'accès direct au
+programme complet ni aux boutons « Nouveau tirage » et « Revoir le module » ;
+il quitte le mode test pour les retrouver.
+
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
 Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-

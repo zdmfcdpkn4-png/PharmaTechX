@@ -377,6 +377,25 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+142. **Mode test : montrer exactement la vue de l'agent ?** — posée le
+    09/12/2026, à la relecture du lot 2.
+
+    Le lot 2 réserve la vue de l'agent (accueil en pastilles, réglage et
+    corrigé réduits, « Mes résultats », menu réduit) à une session de poste
+    hors mode test. Le mode test du tutorat et de l'administration garde les
+    anciens écrans.
+    - **a (recommandé)** : Le mode test bascule sur la vue de l'agent.
+      Contre : en mode test, le tuteur perd l'accès direct au programme
+      complet et aux boutons du corrigé ; il quitte le mode test pour les
+      retrouver.
+    - **b** : Garder l'état actuel. Contre : le tuteur valide un écran que
+      l'agent ne verra jamais.
+    - **c** : Un sélecteur « vue agent / vue complète » en mode test.
+      Contre : un réglage et du code en plus, à rebours de la simplification.
+
+    Tranchée le même jour (choix a, réponse « 142a »). Le mode test montre
+    la vue de l'agent.
+
 139. **Garde-fous automatiques : cibles et taille minimale** — posée le
     08/12/2026, trente-cinquième et dernière question de l'audit des quatre
     chantiers, chantier design ; suit les questions 116 et 126.
