@@ -9475,6 +9475,13 @@ sur base vide, 123 étapes chacune, garde-fous actifs à chaque étape, 0 erreur
 de page, les trois mêmes lignes de console qu'avant le lot (deux 403
 attendus, un refus d'encadrement attendu) ; « fin 0 ».
 
+**Vérifié (fin du lot 2, 09/12/2026).** Après les questions 121, 140-141,
+109, 112, 115, 117, 122, 127, 129 et 134 et la relecture : `chaine.sh` —
+`npm run verifier` (552 tests verts), `npm run build`, deux passes du parcours
+de bout en bout sur base vide, 123 étapes chacune, garde-fous actifs, 0 erreur
+de page, les trois mêmes lignes de console (deux 403 attendus, un refus
+d'encadrement attendu) ; « fin 0 ».
+
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
 Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-
