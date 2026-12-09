@@ -430,9 +430,18 @@ puis au corrigé (depuis le 06/10/2026 pour les formats autres que le schéma).
 
 ## 8. Rapports et visas
 
-Sans conservation : le rapport A4 (verdict, identification à compléter,
-synthèse par question, tableau de visas, détail sourcé) est construit sur le
-poste de l'apprenant et téléchargé ; il se signe sur papier.
+Sans conservation : le rapport A4 est construit sur le poste de l'apprenant et
+téléchargé ; il se signe sur papier.
+
+**Mise en page du rapport A4** (lot 3, 09/12/2026, questions 111, 114, 119,
+124, 125, 131 et 135) : une page 1 de synthèse — en-tête complet, phrase de
+statut, verdict, score, seuil et bande, identification sur deux lignes, une
+pastille par question avec sa légende, les trois visas et l'empreinte
+complète ; puis, sur une page neuve, l'annexe sous un en-tête d'une ligne :
+synthèse par question, détail compact, barème, sources numérotées. Au pied de
+chaque page : statut, numéro, 12 caractères de l'empreinte. Un rapport de
+session à plusieurs critères les réunit sur une synthèse commune, avec une
+seule zone de visas, puis une annexe par critère.
 
 Avec `CONSERVATION_RAPPORTS=pseudonyme` : l'apprenant **émet** son rapport
 sous l'identifiant d'agent que son tuteur lui a remis ; le serveur vérifie
@@ -469,7 +478,10 @@ référence de la procédure interne (`PROCEDURE_HABILITATION`, sinon
 `[à compléter]`) et des dates à l'horloge du serveur ; `/api/sante` expose
 cette horloge pour contrôler la source de temps de l'hébergeur. Tant que
 `MISE_EN_SERVICE` (date) n'est pas posée, le site est en phase d'essai :
-écrans et rapports portent « Phase d'essai — ne vaut pas preuve ».
+écrans et rapports portent « Phase d'essai — ne vaut pas preuve ». Le statut
+d'un rapport émis est scellé à son émission (`rapports.mise_en_service`,
+question 136) : émis en phase d'essai, il le reste à toute réimpression ; un
+rapport émis avant ce scellement le déduit de sa date d'émission.
 
 **Signature** : le pharmacien dépose une image depuis `/admin/signature`
 (réduite à 600 px par le navigateur, rattachée à son code admin) ; elle est
@@ -559,7 +571,9 @@ pastilles « correct » / « incorrect » au corrigé,
 à 80 % (verdict indéterminé), signalement qui verrouille les visas, émission
 d'un rapport sous identifiant (identifiant inconnu refusé), arbitrage, visas
 tuteur et pharmacien avec signature incrustée sans nom saisi, rapport A4
-pseudonyme puis avec le nom porté à l'édition, paquet d'archivage, registre et
+pseudonyme puis avec le nom porté à l'édition (page 1 de synthèse, annexe,
+empreinte entière une fois), statut d'essai scellé à l'émission, paquet
+d'archivage, registre et
 répertoire CSV sans nom, journal sans nom, purge, clôture de l'identifiant,
 dépôt de document, module déposé (brouillon invisible, publié au programme
 d'une filière et d'un niveau, sans niveau coché proposé à tous les niveaux,

@@ -8564,6 +8564,42 @@ caractères, bandeau d'essai, nom porté hors sceau) : une règle de repli est
 à définir à la réalisation. L'empreinte, portée par la forme canonique, ne
 change pas avec la mise en page.
 
+**Fait (09/12/2026).** `lib/rapport.ts` : la page 1 est un tableau à part
+(`table.page1`), sans en-tête répété : bandeaux d'essai et de test, en-tête
+complet, « Étape 2 sur 6 », titre du module, ligne de contexte (critère,
+tirage, date de passation, seuil, réservées de la question 71), phrase de
+statut et procédure (question 119), cadre de la décision — verdict à gauche ;
+score, points, seuil et bande de garde à droite ; dessous, sur toute la
+largeur et seulement s'il y a lieu : arbitrage et verdict brut, « Échec sur
+une question éliminatoire : n° … », tirage non concluant, une ligne pour les
+exclusions et les retraits (questions 4, 19, 26) —, identification sur deux
+lignes (identifiant et nom ; fonction, unité et parcours), une pastille
+numérotée par question (« ✓ juste », « ½ partiel », « ✗ faux », « ✗ élim. »,
+« exclue » barrée ; marques E, R, O en exposant pour éliminatoire, réservée,
+obligatoire) avec sa légende, les trois visas avec signature, l'empreinte
+complète. La passation à l'horloge du serveur (ISO 8601, tentative) et les
+lignes scellées des fiches remises, du niveau cible et du jugement des caches
+ouvrent l'annexe. L'annexe commence sur une page neuve : tableau de synthèse,
+détail, barème, sources. **Règle de repli** (à définir à la réalisation) : à
+l'impression, la page 1 a la hauteur d'une page et son pied, porteur du
+statut, tombe en bas ; si elle déborde, la synthèse continue sur la page
+suivante sous le même pied, les visas et l'empreinte ne se séparent jamais,
+l'annexe commence toujours sur une page neuve ; rien n'est tronqué. La phrase
+d'explication du verdict brut (`expliquerVerdict`) n'est plus imprimée : la
+bande de garde est rappelée dans le cadre et expliquée au barème de l'annexe,
+l'échec éliminatoire est nommé dans le cadre ; l'écran de résultat la garde.
+Le calcul du verdict et l'empreinte ne changent pas.
+
+**Vérifié.** Impression A4 par Chromium (données fictives) : rapport
+individuel de 12 questions, arbitré, avec un retrait postérieur, trois visas
+et une signature incrustée — page 1 entière (visas et empreinte compris), pied
+en bas de page, annexe dès la page 2, 6 pages ; mode test, même structure,
+5 pages. Pire cas (phase d'essai, motif d'arbitrage de 1 000 caractères, nom
+porté hors sceau, 40 questions, une exclusion, un retrait) : la page 1
+déborde, la règle de repli joue (visas et empreinte ensemble en page 2 sous
+le pied, annexe en page 3). `test/rapport-lot3.test.ts` fige l'ordre de la
+page 1, le contenu déplacé en annexe et le saut de page.
+
 ## Entraînement fermé par défaut, permis module par module par le tutorat (08/12/2026, question 140, choix a)
 
 **Question.** Demande de l'utilisateur : « Supprime les entraînements sauf si
@@ -8670,6 +8706,23 @@ de 11 à 9,5 pt. Les métadonnées des questions s'affichent sur deux colonnes.
 se lit moins bien sur une photocopie classée en GED : à vérifier sur une
 impression réelle à la réalisation. La page 1 (question 111) garde sa taille
 de texte.
+
+**Fait (09/12/2026).** Tout reste : énoncé, mise en situation, réponse
+donnée et attendue, légendes et caches des schémas, justification de chaque
+proposition avec « (attendue) » ou « (vraie) », justification, exclusion.
+Chaque critère a sa liste « Sources citées », numérotée dans l'ordre
+d'apparition ; sous chaque question, « Source : [n] ». Corps de l'annexe en
+9,5 pt (`.annexe`), tableaux en 9 pt ; métadonnées (format et marques,
+source, réponse donnée, attendu, exclusion) sur deux colonnes, une seule sous
+600 px à l'écran. Choix de réalisation contre les fins de page vides : un
+bloc de détail peut se couper entre deux pages ; son en-tête et son énoncé
+restent avec la suite, chaque justification par proposition reste entière.
+La page 1 garde son texte en 11 pt.
+
+**Vérifié.** 12 questions avec justifications par proposition : annexe de
+5 pages. Tests : un détail par question, renvois [1] et [2], chaque source
+une fois dans la liste finale. L'impression réelle en 9,5 pt sur une
+photocopie classée en GED reste à faire sur les postes.
 
 ## Écran « Régler l'évaluation » : un bouton et trois pastilles (08/12/2026, question 115, choix a)
 
@@ -8858,6 +8911,26 @@ la forme canonique et ne change pas.
 
 **Coût accepté.** Trois tests de `test/rapport.test.ts` à adapter.
 
+**Fait (09/12/2026).** Phrase de statut imprimée une fois, en page 1, telle
+que décidée, suivie de la procédure. L'encadré « Ce rapport ne vaut pas
+habilitation » et la note sous les visas sont retirés : la phrase de statut
+dit l'une et l'autre (renvoi au chapitre IV). Objets imprimés : tuteur
+« Prend connaissance du résultat », pharmacien « Réception de la preuve » ;
+l'attestation de l'apprenant telle qu'elle est enregistrée. L'écran de
+l'administration garde les objets entiers (`objet` et `objetImprime` de
+`QUALITES_VISA`). La notice du détail est remplacée par la légende des
+pastilles, qui explique « éliminatoire », « réservée » et « obligatoire ».
+La phrase de conservation est imprimée une fois, en fin d'annexe, avec le
+statut complet (« en service depuis le … »), la procédure et « Dates à
+l'horloge du serveur, heure de Paris » ; elle ne reprend plus le numéro. Le
+numéro est écrit une fois en tête de page 1 (retiré de la ligne de
+contexte) ; il reste au pied et sur la ligne d'annexe (question 125).
+
+**Vérifié.** `test/rapport.test.ts` adapté (encadré, pied du mode test,
+phrase de conservation) ; tests du lot : phrase de statut une fois, encadré,
+note et notice absents, objets courts, légende, conservation une fois en
+annexe, numéro une fois en tête.
+
 ## Quiz accessibles : propositions de QIM groupées, touche « suivant » (08/12/2026, question 120, choix a)
 
 **Question.** Les boutons Vrai / Faux / Je ne sais pas d'une QIM ne sont pas
@@ -9027,6 +9100,18 @@ jeu d'essai de `test/rapport.test.ts`, qui utilise une empreinte de 16
 caractères, est à adapter. 12 caractères hexadécimaux font 48 bits : assez
 pour repérer une pièce, la preuve d'intégrité étant le recalcul complet.
 
+**Fait (09/12/2026).** `empreinteCourte` (12 caractères,
+`LONGUEUR_EMPREINTE_COURTE`) dans chaque visa signé et au pied de chaque
+page ; l'empreinte entière (64 caractères hexadécimaux, chasse fixe, 8 pt)
+une fois, en page 1, sous les visas. Seul l'affichage change : le calcul
+(`lib/sceau.ts`, SHA-256 de la forme canonique du résultat et de
+l'identifiant) est intact, et les rapports déjà émis gardent leur empreinte.
+
+**Vérifié.** Tests : empreinte entière une seule fois, sous les visas ;
+toute autre occurrence fait 12 caractères, jamais 13. Parcours de bout en
+bout : la même chose sur le rapport A4 servi, ses trois visas à 12
+caractères.
+
 ## Rapport imprimé : en-tête complet en page 1, une ligne en annexe (08/12/2026, question 125, choix a)
 
 **Question.** L'en-tête (28 mots) et le pied (51 mots) se répètent sur
@@ -9043,6 +9128,20 @@ statut (Document qualité, Phase d'essai ou Mode test) reste sur chaque page
 sous la charte des Hôpitaux de Vendée (question 41). La page 1 sortant de la
 structure `thead`/`tfoot`, il faut vérifier à l'impression réelle que le
 pied, porteur du statut, y est toujours imprimé.
+
+**Fait (09/12/2026).** En-tête complet en page 1 seulement, hors de toute
+répétition ; la référence passe à la ligne (numéro, puis date d'édition).
+L'annexe a son en-tête d'une ligne, répété par `thead` : logo des Hôpitaux de
+Vendée en 14 px, logo de l'unité en 22 px (le second logo d'unité n'y est
+pas), « Annexe — RAP-… » (le critère quand le rapport n'a pas de numéro), date
+d'édition. Le pied (`tfoot`, en page 1 comme en annexe) porte le statut court
+(Document qualité, Phase d'essai ou ESSAI), le numéro et les 12 caractères de
+l'empreinte ; ce qu'il portait d'autre passe en fin d'annexe (question 119).
+À l'impression, la page 1 a la hauteur d'une page : son pied tombe en bas.
+
+**Vérifié.** PDF A4 : statut et numéro en bas de la page 1 et de chaque
+page d'annexe, ligne d'annexe en tête de chacune. Les logos réduits restent à
+vérifier sous la charte des Hôpitaux de Vendée (question 41).
 
 ## Une échelle de cinq tailles et un plancher à 14 px (08/12/2026, question 126, choix a)
 
@@ -9252,6 +9351,21 @@ une signature vaut pour tous les critères de la session ; un critère à
 reprendre ne peut pas être signé à part. Une synthèse à beaucoup de critères
 peut déborder la page : la règle de repli de la question 111 s'applique.
 
+**Fait (09/12/2026).** Plusieurs critères : la page 1 porte « Rapport de
+session — N critères », la phrase de statut, l'identification, puis, par
+critère (A, B, C…), son titre, son tirage et sa date, son verdict, son score,
+ses points, son seuil et sa bande, s'il y a lieu arbitrage, échec
+éliminatoire et exclusions, sa rangée de pastilles ; une seule légende, une
+seule zone de visas. Suivent les annexes « Annexe A — critère … », chacune
+sur une page neuve ; les réservées de chaque critère passent en tête de son
+annexe. Un seul critère : la page 1 individuelle. Les rapports émis restent
+une pièce par critère, sans changement.
+
+**Vérifié.** PDF A4 d'un rapport de session à trois critères (10, 12 et 15
+questions, sans conservation, visas à signer à la main) : synthèse commune et
+zone de visas sur la page 1, annexes dès la page 2, 16 pages. Tests : trois
+blocs, trois rangées, une zone de visas, trois annexes titrées dans l'ordre.
+
 ## Pilotage resserré pour l'administration (08/12/2026, question 132, choix a)
 
 **Question.** Le Pilotage compte 8 chiffres-clés et 7 sections, dont trois
@@ -9344,6 +9458,16 @@ numéro, la même empreinte et les mêmes visas permettent de les rapprocher ;
 la procédure qualité devra le dire. Un paquet reproduit contient un HTML
 différent du paquet classé pour la même empreinte (question 33).
 
+**Fait (09/12/2026).** Rien à retirer : le rapport n'a jamais porté de
+version de modèle ; il n'en porte pas. Un seul constructeur
+(`construireRapport`) rend tous les rapports, émis avant comme après ; aucun
+chemin de rendu ne dépend de la date d'émission. Le JSON garde « rapport/2 ».
+
+**Vérifié.** Tests : ni « modèle de rapport », ni « version », ni
+« rapport/2 » dans le rendu d'un rapport actuel ni dans celui d'un rapport
+ancien, qui sort au même modèle ; parcours de bout en bout : de même sur le
+rapport A4 servi.
+
 ## Statut d'essai scellé à l'émission (08/12/2026, question 136, choix b)
 
 **Question.** La procédure est scellée à l'émission depuis le 02/10/2026,
@@ -9368,6 +9492,45 @@ production, qui exige « fais-le dans la base ».
 au démarrage, à valider avant tout déploiement en production). Le repli
 garde, pour l'existant seulement, la faiblesse d'une variable modifiable sans
 trace.
+
+**Fait (09/12/2026).** Colonne `rapports.mise_en_service` (TEXT), ajoutée
+par la migration idempotente de `lib/schema.ts` : `ALTER TABLE rapports ADD
+COLUMN IF NOT EXISTS mise_en_service TEXT DEFAULT NULL`. Comme
+`procedure_reference` : la date de mise en service si le rapport est émis en
+service, une chaîne vide en phase d'essai, NULL pour un rapport émis avant.
+Le défaut est NULL, et non une valeur, à dessein : aucune ligne n'est
+réécrite, et un rapport déjà émis reste reconnaissable pour la règle de
+repli. À l'émission (`emettreRapport`), la valeur est calculée en SQL sur
+`NOW()`, l'instant même d'`emis_le` : `MISE_EN_SERVICE` si le jour
+d'émission, à l'heure de Paris, est ce jour-là ou après, sinon vide. Le rendu
+(`app/admin/rapports/[id]/rendu.ts`, impression et paquet), la mention de
+preuve de la fiche et de la liste des rapports lisent
+`miseEnServiceDuRapport` (`lib/statut.ts`) : la valeur scellée, ou, pour NULL,
+la règle de repli au rendu (`miseEnServiceAEmission` : date d'émission
+comparée au jour de `MISE_EN_SERVICE`), sans écriture en base. Le statut
+d'essai est une colonne, hors du contenu scellé : l'empreinte n'est pas
+touchée, et les rapports déjà émis restent vérifiables par le chemin de la
+question 48. Restent sur la valeur du moment, hors du champ de la décision :
+le rapport de session téléchargé, qui n'est pas émis, et le mode test, qui
+porte toujours « ESSAI ». Le registre CSV et le JSON du paquet ne portent pas
+le statut (inchangés). Aucune écriture dans la base de production : la
+colonne y sera ajoutée par la migration au premier démarrage, à valider avant
+tout déploiement.
+
+**Vérifié.** Tests : règle d'émission et de repli à l'heure de Paris (heures
+d'été et d'hiver, émission le jour même), valeur scellée prioritaire sur
+`MISE_EN_SERVICE` dans les deux sens, rapport et mention lisant la même
+valeur, rendu et écrans de l'administration sans lecture du moment, migration
+présente une fois avant la sécurité au niveau des lignes. Sur la base locale,
+dans un schéma jetable : un rapport inséré avant la migration, puis le schéma
+rejoué deux fois — même emplacement de ligne, même fichier de table (pas de
+réécriture), valeur NULL, empreinte intacte, une seule colonne ; la règle SQL
+de l'émission, lue dans `lib/rapports.ts`, donne le même statut que la règle
+du rendu sur cinq cas. Parcours de bout en bout : le rapport émis porte la
+date de mise en service ; scellé vide, il s'imprime « Phase d'essai » et sa
+mention commence par « Phase d'essai — ne vaut pas preuve » malgré
+`MISE_EN_SERVICE` ; sans valeur, il se déduit de sa date d'émission ;
+l'empreinte ne bouge pas.
 
 ## Étiquettes d'information : cinq rôles, une seule définition (08/12/2026, question 137, choix a)
 
@@ -9488,6 +9651,13 @@ de bout en bout sur base vide, 123 étapes chacune, garde-fous actifs, 0 erreur
 de page, les trois mêmes lignes de console (deux 403 attendus, un refus
 d'encadrement attendu) ; « fin 0 ».
 
+**Vérifié (fin du lot 3, 09/12/2026).** Après les questions 111, 114, 119,
+124, 125, 131, 135 et 136 : `chaine.sh` — `npm run verifier` (566 tests
+verts), `npm run build`, deux passes du parcours de bout en bout sur base
+vide, 124 étapes chacune (une de plus : le statut scellé de la question
+136), garde-fous actifs, 0 erreur de page, les trois mêmes lignes de console
+(deux 403 attendus, un refus d'encadrement attendu) ; « fin 0 ».
+
 ## Mode test : la vue de l'agent (09/12/2026, question 142, choix a)
 
 **Question.** Le lot 2 réserve la vue de l'agent à une session de poste hors
@@ -9569,10 +9739,14 @@ test » dans l'écran à 390 et 320 px.
 Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-
 CHANTIERS.md`) et les deux questions ajoutées sur l'entraînement (140, 141)
 sont tranchées le même jour. Réalisée : la question 106 (pastille d'état), et
-le correctif du débord du tableau « Identifiants d'agents ». Restent à
-réaliser toutes les autres ; plusieurs exigent une modification du schéma de
+le correctif du débord du tableau « Identifiants d'agents ». ~~Restent à
+réaliser toutes les autres~~ ; plusieurs exigent une modification du schéma de
 la base (questions 136 et 140), à valider avant tout déploiement en
 production, et des avis extérieurs (DPO : questions 110 et 141).
+Correction (09/12/2026) : les lots 1, 2 et 3 en ont réalisé depuis la
+plupart (voir « Fait » sous chaque question) ; les colonnes des questions
+140 et 136 sont ajoutées par la migration, toujours à valider avant tout
+déploiement en production.
 
 ## Non fait
 

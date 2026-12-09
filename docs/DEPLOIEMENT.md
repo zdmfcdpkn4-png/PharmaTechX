@@ -463,6 +463,10 @@ commit déployé (`commit` dans `/api/sante`, ou `git rev-parse HEAD`) :
    des écrans et des rapports, remplacée par « en service depuis le … » ;
    `/api/sante` renvoie la date. Les rapports émis avant cette date restent
    marqués « phase d'essai » à l'impression : ils ne valent pas preuve.
+   Depuis le 09/12/2026 (question 136), ce statut est scellé à l'émission
+   dans la colonne `rapports.mise_en_service`, ajoutée par la migration au
+   démarrage ; un rapport émis avant se le voit déduire de sa date
+   d'émission, sans écriture en base.
 
 ## Vercel (repli, non retenu)
 
