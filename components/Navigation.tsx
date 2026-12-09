@@ -139,7 +139,11 @@ export function Navigation({
           <PictoMenu theme={g.id} taille={15} />
           {g.titre}
         </span>
-        <span className="rail-onglet-detail">{l.libelle}</span>
+        <span className="rail-onglet-detail">
+          {l.libelle}
+          {/* L'identifiant rattaché, sur « Mes résultats » du poste (question 129). */}
+          {l.indice ? <> · <span className="indice">{l.indice}</span></> : null}
+        </span>
       </Link>
     );
   };
