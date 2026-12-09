@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+154. **Visite guidée corrigée : la remontrer aux agents qui l'ont vue ?** —
+    posée le 09/12/2026, confirmation d'un choix d'interprétation du lot 2.
+
+    Le lot 2 a corrigé quatre étapes de la visite du poste sans changer sa
+    version : un agent qui l'a déjà vue ne la revoit pas.
+    - **b (recommandé)** : Changer la version ; la visite corrigée revient
+      une fois pour chaque agent. Contre : une interruption à la prochaine
+      connexion.
+    - **a** : Garder la version. Contre : les agents formés gardent
+      l'ancienne visite, dont une phrase devenue fausse.
+    - **c** : La remontrer à ceux qui l'ont vue avant le lot 2. Contre :
+      la même population que b, avec du code de plus.
+
+    Tranchée le même jour (choix b, réponse « B »). À réaliser.
+
 153. **Retraits de la question 122 hors de la vue de l'agent** — posée le
     09/12/2026, confirmation d'un choix d'interprétation du lot 2.
 
