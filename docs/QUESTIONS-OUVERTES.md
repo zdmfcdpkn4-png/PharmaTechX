@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+148. **« Il ne prononce pas l'habilitation » au visa du pharmacien** —
+    posée le 09/12/2026, à la relecture du lot 4.
+
+    Le lot 4 a retiré cette phrase de l'aide du visa du pharmacien (fiche
+    d'un rapport), comme une notice. Elle dit la portée du geste au moment
+    où le pharmacien clôt le rapport.
+    - **a (recommandé)** : La remettre, en une ligne, près du bouton du visa
+      du pharmacien. Contre : une ligne de texte de plus.
+    - **b** : La laisser retirée. Contre : le pied de page n'est pas lu au
+      moment du visa.
+    - **c** : La remettre dans la seule confirmation du visa. Contre : une
+      confirmation à ajouter s'il n'y en a pas.
+
+    Tranchée le même jour (choix a, réponse « À »). La phrase revient, en
+    une ligne, près du bouton du visa du pharmacien, pour les deux rôles. À
+    réaliser après la question 143.
+
 147. **Accueil du pharmacien : quels quatre chiffres ?** — posée le
     09/12/2026, à la relecture du lot 4.
 
