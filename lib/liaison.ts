@@ -66,3 +66,19 @@ export function identifiantARattacher(
 export function rattachementAdmis(agentDuCode: number | null, agentRattache: number): boolean {
   return agentDuCode === null || agentDuCode === agentRattache;
 }
+
+/**
+ * Pas d'agent non rattaché (question 121, 08/12/2026) : quand la conservation
+ * est active, un apprenant — session de poste, tuteur en formation compris —
+ * n'ouvre ni module, ni quiz, ni lecture sans être rattaché à son identifiant.
+ * Hors du champ : la conservation « aucune », où il n'existe pas
+ * d'identifiant, le mode test du tutorat et de l'administration, et le
+ * tutorat et l'administration eux-mêmes.
+ */
+export function rattachementExige(
+  session: { role: "admin" | "tuteur" | "poste"; essai?: unknown } | null,
+  base: boolean,
+  conservation: boolean,
+): boolean {
+  return base && conservation && session?.role === "poste" && !session.essai;
+}

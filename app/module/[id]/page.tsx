@@ -20,7 +20,7 @@ import { listeBlocs } from "@/content/blocs-db";
 import { A_PRECISER, libelleNature } from "@/content/types";
 import { baseConfiguree, compterDepotsDuModule, depotsDuModule } from "@/lib/db";
 import { getSession } from "@/lib/auth";
-import { rattachement } from "@/lib/progression";
+import { exigerRattachement, rattachement } from "@/lib/progression";
 import { STATUTS_MODULE } from "@/content/modules-db";
 import { Corps } from "@/components/Corps";
 import { VignetteTitre } from "@/components/VignetteTitre";
@@ -44,6 +44,8 @@ export default async function PageModule({
   searchParams: Promise<{ programme?: string; parcours?: string; filiere?: string; niveau?: string }>;
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
+  // Pas d'agent non rattaché (question 121) : sans son identifiant, l'apprenant n'ouvre aucun module.
+  await exigerRattachement();
   // Un module déposé non publié n'est lisible qu'en tutorat ou en administration.
   const session = await getSession();
   const mod = await getModuleComplet(id, { inclureBrouillons: session?.role === "tuteur" || session?.role === "admin" });

@@ -1,7 +1,9 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { agentRelieDeLaSession, decoderJeton, encoderJeton, getSession, hacherCode, lireActivite, nouveauSid, verifierCode } from "./auth";
-import { rattachementAdmis } from "./liaison";
+import { rattachementAdmis, rattachementExige } from "./liaison";
+import { conservationActive } from "./config";
 import { inactif } from "./inactivite";
 import { baseConfiguree, requete, sql } from "./db";
 import type { ResultatEvaluation } from "@/app/api/evaluation/route";
@@ -61,6 +63,23 @@ export async function rattachement(): Promise<Rattachement | null> {
   const relie = await agentRelieDeLaSession();
   if (!rattachementAdmis(relie?.id ?? null, r.agentId)) return null;
   return r;
+}
+
+/**
+ * Pas d'agent non rattaché (question 121) : vrai quand la session doit être
+ * rattachée — apprenant, conservation active, hors mode test — et ne l'est
+ * pas. Les pages de l'apprenant mènent alors à l'écran de rattachement
+ * (`exigerRattachement`) ; les routes d'évaluation, de traces et de documents
+ * refusent.
+ */
+export async function rattachementManquant(): Promise<boolean> {
+  if (!rattachementExige(await getSession(), baseConfiguree(), conservationActive())) return false;
+  return (await rattachement()) === null;
+}
+
+/** Page de l'apprenant : sans le rattachement exigé, l'écran de rattachement d'abord. */
+export async function exigerRattachement(): Promise<void> {
+  if (await rattachementManquant()) redirect("/rattachement");
 }
 
 export async function rattacher(agent: { id: number; identifiant: string }): Promise<void> {

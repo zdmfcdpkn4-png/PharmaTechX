@@ -103,8 +103,13 @@ l'évaluation en cours sont conservés sous l'identifiant, relus à chaque
 ouverture, et l'émission se fait sous cet identifiant. Un tuteur réinitialise
 un code oublié ; l'administrateur purge une progression, journalisé. Un code
 de poste peut être relié à un identifiant (question 99, choix a) : connecté
-par ce code, l'agent ne saisit plus que son code personnel, dès l'accueil, et
-aucun autre identifiant ne s'y rattache. Un code de tutorat se relie de même
+par ce code, l'agent ne saisit plus que son code personnel, et aucun autre
+identifiant ne s'y rattache. **Pas d'agent non rattaché** (question 121) : en
+mode `pseudonyme`, une session de poste passe d'abord par l'écran de
+rattachement (`/rattachement`) ; sans rattachement, elle n'ouvre ni module, ni
+quiz, ni lecture, et le serveur refuse évaluation, entraînement, trace, document
+et émission. « Ce n'est pas moi : me détacher » y ramène. Le tutorat,
+l'administration, le mode test et la conservation « aucune » ne changent pas. Un code de tutorat se relie de même
 (question 104, choix b) : le tuteur bascule « En formation » vers une session
 de son identifiant, où tout se conserve sous lui, et revient à son tutorat ;
 le parcours, le code personnel et les rapports d'un tuteur relèvent des
@@ -560,8 +565,10 @@ code (décision du 18/09/2026, question 10).
   code ferme ses sessions à la requête suivante, réactiver ne rouvre pas
   celles d'avant. Pas d'interrupteur global ; changer `AUTH_SECRET` en tient
   lieu.
-- Sans rattachement à un identifiant d'agent, la progression vit dans
-  l'onglet : ni reprise ni historique. Rattachée, elle se conserve en base ;
+- Sans rattachement à un identifiant d'agent (gestion, mode test, conservation
+  « aucune »), la progression vit dans l'onglet : ni reprise ni historique ;
+  un code de poste, en mode `pseudonyme`, ne fait rien sans rattachement
+  (question 121). Rattachée, elle se conserve en base ;
   courbes d'évolution non faites.
 - Les logos sont incorporés dans chaque rendu du rapport, téléchargé, imprimé
   ou archivé (décision du 18/09/2026, question 20, choix c) : le fichier

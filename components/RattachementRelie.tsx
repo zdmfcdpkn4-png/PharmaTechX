@@ -1,11 +1,13 @@
 import { actionDefinirCode, actionRattacher } from "@/app/actions-progression";
 import { BoutonEnvoi } from "./BoutonEnvoi";
+import type { DepuisRattachement } from "./FormulaireRattachement";
 
 /**
  * Rattachement sous un code de poste relié (question 99, choix a, 05/10/2026) :
  * l'identifiant est celui du code, l'agent ne saisit que son code personnel —
- * ou le choisit, la première fois. Posé sur l'accueil et dans « Ma
- * progression » ; le serveur déduit l'identifiant du code et refuse tout autre.
+ * ou le choisit, la première fois. Posé sur l'écran de rattachement de
+ * l'apprenant (question 121) ; le serveur déduit l'identifiant du code et
+ * refuse tout autre.
  */
 export function RattachementRelie({
   identifiant,
@@ -19,12 +21,12 @@ export function RattachementRelie({
   actif: boolean;
   codeDefini: boolean;
   /** Page qui pose le formulaire : la réponse y revient. */
-  depuis: "accueil" | "programme";
+  depuis: DepuisRattachement;
   texte?: string | null;
   classe?: string;
 }) {
   return (
-    <section className="carte" id={depuis === "accueil" ? "rattachement" : undefined} aria-label="Rattacher ma progression">
+    <section className="carte" id={depuis === "rattachement" ? "rattachement" : undefined} aria-label="Rattacher ma progression">
       {texte && (
         <p className={classe} role="status">
           {texte}

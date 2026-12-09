@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { identifiantARattacher, lireChoixAgent, rattachementAdmis, refusLiaison } from "../lib/liaison";
+import { identifiantARattacher, lireChoixAgent, rattachementAdmis, rattachementExige, refusLiaison } from "../lib/liaison";
 
 test("liaison : un code de poste ou de tutorat se relie, à un identifiant actif ; jamais un code d'administration", () => {
   assert.equal(refusLiaison("poste", { actif: true }), null);
@@ -41,4 +41,16 @@ test("rattachement : un rattachement posé pour un autre agent ne vaut plus sous
   assert.equal(rattachementAdmis(null, 2), true, "code partagé : tout rattachement vaut");
   assert.equal(rattachementAdmis(4, 4), true);
   assert.equal(rattachementAdmis(4, 2), false);
+});
+
+test("pas d'agent non rattaché (question 121) : exigé de l'apprenant seul, conservation active, hors mode test", () => {
+  const poste = { role: "poste" as const };
+  assert.equal(rattachementExige(poste, true, true), true, "apprenant, conservation pseudonyme");
+  assert.equal(rattachementExige({ role: "poste", formation: {} } as never, true, true), true, "tuteur en formation : une session de poste");
+  assert.equal(rattachementExige(poste, true, false), false, "conservation « aucune » : pas d'identifiant");
+  assert.equal(rattachementExige(poste, false, true), false, "site sans base");
+  assert.equal(rattachementExige({ role: "poste", essai: { role: "tuteur" } }, true, true), false, "mode test du tutorat");
+  assert.equal(rattachementExige({ role: "tuteur" }, true, true), false, "tutorat");
+  assert.equal(rattachementExige({ role: "admin" }, true, true), false, "administration");
+  assert.equal(rattachementExige(null, true, true), false, "sans session");
 });

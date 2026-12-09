@@ -16,7 +16,7 @@ import { accesLibre, fermetureDeLaPage, profilDeLaPage, profilImpose } from "@/l
 import { programmeDuPoste } from "@/lib/programme-poste";
 import { HorsProgramme } from "@/components/HorsProgramme";
 import { syntheseDuModule } from "@/lib/synthese";
-import { lireEnCours, rattachement, reserveesDejaVues } from "@/lib/progression";
+import { exigerRattachement, lireEnCours, rattachement, reserveesDejaVues } from "@/lib/progression";
 import { A_PRECISER, banquePublique } from "@/content/types";
 import { baseConfiguree } from "@/lib/db";
 import { getSession } from "@/lib/auth";
@@ -38,6 +38,8 @@ export default async function PageEvaluation({
   searchParams: Promise<{ programme?: string; parcours?: string; filiere?: string; niveau?: string }>;
 }) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
+  // Pas d'agent non rattaché (question 121) : sans son identifiant, l'apprenant n'ouvre aucun quiz.
+  await exigerRattachement();
   // Un module déposé non publié ne s'évalue qu'en tutorat ou en administration.
   const session = await getSession();
   const mod = await getModuleComplet(id, { inclureBrouillons: session?.role === "tuteur" || session?.role === "admin" });

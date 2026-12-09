@@ -34,7 +34,7 @@ import {
   verdictDuJugement,
   type JugementScelle,
 } from "@/content/jugement";
-import { enregistrerEvaluation, rattachement, reserveesDejaVues } from "@/lib/progression";
+import { enregistrerEvaluation, rattachement, rattachementManquant, reserveesDejaVues } from "@/lib/progression";
 import type { Bareme } from "@/content/bareme";
 import { identifiantsConnus, listeFilieres, referentielDuModule } from "@/content/referentiel-db";
 import { syntheseDuModule } from "@/lib/synthese";
@@ -275,9 +275,17 @@ function dictionnaireDeChaines(brut: unknown): Record<string, Record<string, str
   return out;
 }
 
+/** Ce que répond la correction à un apprenant non rattaché (question 121). */
+const REFUS_SANS_RATTACHEMENT =
+  "Rattachez-vous à votre identifiant d'agent avant toute évaluation ou tout entraînement.";
+
 export async function POST(request: Request) {
   const refus = await refusApiSansSession();
   if (refus) return refus;
+  // Pas d'agent non rattaché (question 121) : ni évaluation ni entraînement sans identifiant.
+  if (await rattachementManquant()) {
+    return NextResponse.json({ erreur: REFUS_SANS_RATTACHEMENT }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
   let corps: CorpsRequete;
   try {
     corps = await request.json();

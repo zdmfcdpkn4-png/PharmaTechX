@@ -9,6 +9,7 @@ import {
   enregistrerEntrainement,
   enregistrerLecture,
   rattachement,
+  rattachementManquant,
   sauverEnCours,
 } from "@/lib/progression";
 
@@ -18,12 +19,20 @@ export const dynamic = "force-dynamic";
  * Traces de progression envoyées par le navigateur quand l'apprenant est
  * rattaché à son identifiant (question 11, choix c) : fin d'un entraînement,
  * lecture d'un module, sauvegarde ou effacement de l'évaluation en cours.
- * Sans rattachement, rien n'est écrit et la réponse le dit. Les évaluations,
- * elles, sont conservées par la route de correction, avec leur sceau.
+ * Sans rattachement, rien n'est écrit et la réponse le dit ; pour un apprenant,
+ * à qui le rattachement est exigé (question 121), c'est un refus. Les
+ * évaluations, elles, sont conservées par la route de correction, avec leur
+ * sceau.
  */
 export async function POST(request: Request) {
   const refus = await refusApiSansSession();
   if (refus) return refus;
+  if (await rattachementManquant()) {
+    return NextResponse.json(
+      { erreur: "Rattachez-vous à votre identifiant d'agent : rien ne s'enregistre sans lui.", raison: "non-rattache" },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
   const r = await rattachement();
   if (!r) return NextResponse.json({ ok: false, raison: "non-rattache" }, { headers: { "Cache-Control": "no-store" } });
   let corps: { nature?: unknown; moduleId?: unknown; etat?: unknown; justes?: unknown; total?: unknown; points?: unknown; tirage?: unknown };

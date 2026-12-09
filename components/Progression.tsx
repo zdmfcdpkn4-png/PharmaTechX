@@ -1,11 +1,9 @@
-import Link from "next/link";
-import { actionDefinirCode, actionDetacher, actionRattacher } from "@/app/actions-progression";
+import { actionDetacher } from "@/app/actions-progression";
 import { LIBELLES_COURTS_VERDICT, type Verdict } from "@/lib/decision";
 import { historique, statistiquesAgent, type LigneProgression, type Rattachement, type ResumeEntrainement } from "@/lib/progression";
 import { getTousModulesAvecDeposes } from "@/content/store";
-import { BoutonEnvoi } from "./BoutonEnvoi";
 import { LienModule } from "./LienModule";
-import { RattachementRelie } from "./RattachementRelie";
+import { FormulaireIdentifiant, FormulairePremiere } from "./FormulaireRattachement";
 
 /**
  * « Ma progression » (décision du 18/09/2026, question 11, choix c) :
@@ -51,7 +49,6 @@ export async function Progression({
   premiere,
   minutes,
   essai = false,
-  relie = null,
 }: {
   rattache: Rattachement | null;
   message?: string;
@@ -59,8 +56,6 @@ export async function Progression({
   minutes?: string;
   /** Mode test (23/09/2026) : ni rattachement ni trace, le formulaire n'est pas proposé. */
   essai?: boolean;
-  /** Code de poste relié à un identifiant (question 99, choix a) : seul le code personnel est demandé. */
-  relie?: { identifiant: string; actif: boolean; codeDefini: boolean } | null;
 }) {
   const texte = texteProgression(message, minutes);
   const classe = message === "ok" ? "encart encart--ok" : "encart encart--attention";
@@ -143,22 +138,6 @@ export async function Progression({
     );
   }
 
-  if (relie) {
-    return (
-      <section id="progression" className="section">
-        <h2>Ma progression</h2>
-        <RattachementRelie
-          identifiant={relie.identifiant}
-          actif={relie.actif}
-          codeDefini={relie.codeDefini}
-          depuis="programme"
-          texte={texte}
-          classe={classe}
-        />
-      </section>
-    );
-  }
-
   if (premiere) {
     return (
       <section id="progression" className="section">
@@ -169,23 +148,7 @@ export async function Progression({
             <strong>Première fois pour {premiere}</strong> : choisissez un code personnel de 4 à 8 chiffres. Il protège votre
             progression sur un poste partagé ; ne le confiez à personne. Oublié, votre tuteur le réinitialise.
           </p>
-          <form action={actionDefinirCode}>
-            <input type="hidden" name="identifiant" value={premiere} />
-            <div className="rangee">
-              <label className="champ">
-                <span>Code personnel (4 à 8 chiffres)</span>
-                <input type="password" name="nouveauCode" inputMode="numeric" pattern="[0-9]{4,8}" minLength={4} maxLength={8} required autoComplete="new-password" />
-              </label>
-              <label className="champ">
-                <span>Confirmez le code</span>
-                <input type="password" name="confirmation" inputMode="numeric" pattern="[0-9]{4,8}" minLength={4} maxLength={8} required autoComplete="new-password" />
-              </label>
-            </div>
-            <div className="actions">
-              <button type="submit" className="bouton">Choisir ce code et rattacher ma progression</button>
-              <Link href="/#progression" className="bouton bouton--secondaire">Annuler</Link>
-            </div>
-          </form>
+          <FormulairePremiere identifiant={premiere} depuis="programme" />
         </section>
       </section>
     );
@@ -200,21 +163,7 @@ export async function Progression({
           Rattachez vos évaluations à votre identifiant pour les retrouver d&apos;une session à l&apos;autre. Première
           fois : saisissez-le, puis choisissez un code personnel.
         </p>
-        <form action={actionRattacher}>
-          <div className="rangee">
-            <label className="champ">
-              <span>Identifiant d&apos;agent</span>
-              <input type="text" name="identifiant" placeholder="AG-001" required autoComplete="off" maxLength={20} />
-            </label>
-            <label className="champ">
-              <span>Code personnel</span>
-              <input type="password" name="code" inputMode="numeric" pattern="[0-9]{4,8}" maxLength={8} autoComplete="current-password" placeholder="Vide la première fois" />
-            </label>
-          </div>
-          <div className="actions">
-            <BoutonEnvoi>Reprendre ma progression</BoutonEnvoi>
-          </div>
-        </form>
+        <FormulaireIdentifiant depuis="programme" />
       </section>
     </section>
   );

@@ -3149,6 +3149,11 @@ Justification : cf. procédure interne.`,
   const codeInterimaire = new URL(page.url()).searchParams.get("nouveau");
   assert.equal(new URL(page.url()).searchParams.get("libelle"), "PREPARATEUR-1", "second code du même type : numéro suivant");
   await page.waitForSelector("text=programme à la carte « Intérimaire test » — parcours dégradé");
+  // Pas d'agent non rattaché (question 121) : l'intérimaire se rattache avant tout. AG-001, clos plus haut, est
+  // rouvert le temps de l'étape, puis clos de nouveau.
+  await page.goto(BASE + "/admin/personnel");
+  await page.locator("table.tableau").first().locator("tr", { hasText: "AG-001" }).locator("button:has-text('Rouvrir')").click();
+  await page.waitForURL(/ok=rouvert&identifiant=AG-001/);
   await page.goto(BASE + "/");
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
@@ -3156,8 +3161,30 @@ Justification : cf. procédure interne.`,
   await page.waitForURL(/\/connexion/);
   await page.fill("input[name=code]", codeInterimaire);
   await page.click("button:has-text('Entrer')");
-  await page.waitForURL((u) => new URL(u).pathname === "/accueil");
+  // La session de poste mène d'abord à l'écran de rattachement : ni accueil, ni programme, ni module, ni quiz avant.
+  await page.waitForURL((u) => new URL(u).pathname === "/rattachement");
   await fermerVisite();
+  await page.waitForSelector("h1:has-text('Qui êtes-vous ?')");
+  for (const chemin of ["/accueil", "/", "/module/comportement-zac", "/module/comportement-zac/evaluation"]) {
+    await page.goto(BASE + chemin);
+    assert.equal(new URL(page.url()).pathname, "/rattachement", "sans rattachement, " + chemin + " mène au rattachement");
+  }
+  for (const mode of ["evaluation", "entrainement"]) {
+    const r = await page.request.post(BASE + "/api/evaluation", { data: { moduleId: "comportement-zac", reponses: {}, mode, difficulte: "decouverte" } });
+    assert.equal(r.status(), 403, "sans rattachement, " + mode + " refusé par le serveur");
+    assert.match((await r.json()).erreur, /Rattachez-vous à votre identifiant d'agent/);
+  }
+  const lectureSansRattachement = await page.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId: "comportement-zac" } });
+  assert.equal(lectureSansRattachement.status(), 403, "sans rattachement, lecture refusée par le serveur");
+  // Identifiant puis, la première fois, le code personnel choisi : l'accueil confirme le rattachement.
+  await page.fill("#rattachement input[name=identifiant]", "ag 1");
+  await page.click("#rattachement button:has-text('Reprendre ma progression')");
+  await page.waitForURL(/\/rattachement\?premiere=AG-001/);
+  await page.fill("#rattachement input[name=nouveauCode]", "1357");
+  await page.fill("#rattachement input[name=confirmation]", "1357");
+  await page.click("#rattachement button:has-text('Choisir ce code')");
+  await page.waitForURL(/\/accueil\?progression=ok/);
+  await page.waitForSelector("#rattachement:has-text('Progression rattachée à AG-001')");
   // Accueil de l'agent (question 91, choix a) : six étapes, les quatre hors du site grisées, une seule courante.
   await page.waitForSelector("h1:has-text('Mon habilitation')");
   assert.equal(await page.locator(".chemin-etape").count(), 6, "six étapes");
@@ -3186,7 +3213,10 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("[role=status]:has-text('pas validé')");
   assert.equal(await page.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0);
   await rebrancher(codeAdmin);
-  await ok("programme à la carte : brouillon invisible, validé par le tuteur, proposé marqué « dégradé », ordre du programme et module suivant tenus, code de poste ouvert d'office, modifié il repasse en brouillon");
+  await page.goto(BASE + "/admin/personnel");
+  await page.locator("table.tableau").first().locator("tr", { hasText: "AG-001" }).locator("button:has-text('Clore')").click();
+  await page.waitForURL(/ok=clos&identifiant=AG-001/);
+  await ok("programme à la carte : brouillon invisible, validé par le tuteur, proposé marqué « dégradé », ordre du programme et module suivant tenus, code de poste ouvert d'office après le rattachement (question 121 : accueil, programme, module, quiz et serveur fermés avant), modifié il repasse en brouillon");
 
   // 12j ter bis. ordonnancement par profil de poste et niveau cible (question 55, choix a) :
   //              seuls les modules du profil, rangés au numéro, à la flèche et au glisser ;
@@ -5058,8 +5088,9 @@ Justification : cf. procédure interne.`,
     await page2.goto(BASE + "/connexion");
     await page2.fill("input[name=code]", codeJetable);
     await page2.click("button:has-text('Entrer')");
-    // Accueil après la connexion, pour tous les profils (question 91, choix a).
-    await page2.waitForURL(/\/accueil$/);
+    // Accueil après la connexion, pour tous les profils (question 91, choix a) ; un code de poste passe d'abord
+    // par l'écran de rattachement (question 121).
+    await page2.waitForURL(/\/rattachement$/);
   };
   const apiJetable = async () => (await page2.request.get(BASE + "/api/images/inconnu")).status();
   await entrerJetable();
@@ -6505,7 +6536,8 @@ Source : Procédure statistiques — section 5`;
     await pr.goto(BASE + "/connexion");
     await pr.fill("input[name=code]", codeRelie);
     await pr.click("button:has-text('Entrer')");
-    await pr.waitForURL(/\/accueil$/);
+    // Pas d'agent non rattaché (question 121) : l'écran de rattachement d'abord.
+    await pr.waitForURL(/\/rattachement$/);
     // Première connexion de ce profil : sa visite guidée s'ouvre, et son voile intercepterait les clics.
     if (await pr.waitForSelector(".visite", { timeout: 2500 }).then(() => true, () => false)) {
       await pr.keyboard.press("Escape");
@@ -6513,7 +6545,7 @@ Source : Procédure statistiques — section 5`;
     }
   };
   await entrerRelie();
-  // L'accueil nomme l'identifiant du code et fait choisir le code personnel : rien d'autre à saisir.
+  // L'écran de rattachement nomme l'identifiant du code et fait choisir le code personnel : rien d'autre à saisir.
   await pr.waitForSelector(`#rattachement:has-text("Première connexion de ${agentRelie}")`);
   assert.equal(await pr.locator("#rattachement input[name=identifiant]").count(), 0, "aucun identifiant à saisir sous un code relié");
   await pr.fill("#rattachement input[name=nouveauCode]", "3579");
@@ -6521,31 +6553,35 @@ Source : Procédure statistiques — section 5`;
   await pr.click("#rattachement button:has-text('Choisir ce code')");
   await pr.waitForURL(/\/accueil\?progression=ok/);
   await pr.waitForSelector(`#rattachement:has-text("Progression rattachée à ${agentRelie}")`);
-  // Détaché, l'agent se rattache dans « Ma progression » par son seul code personnel ; un autre
-  // identifiant glissé dans le formulaire est refusé par le serveur, avant toute vérification de code.
+  // Détaché depuis « Ma progression », l'agent revient à l'écran de rattachement, où il se rattache par son seul
+  // code personnel ; un autre identifiant glissé dans le formulaire est refusé par le serveur, avant toute
+  // vérification de code.
   await pr.goto(BASE + "/#progression");
   await pr.click("#progression button:has-text('Se détacher')");
-  await pr.waitForSelector(`#progression:has-text("Ce code de poste est relié à ${agentRelie}")`);
-  assert.equal(await pr.locator("#progression input[name=identifiant]").count(), 0, "« Ma progression » : pas d'identifiant à saisir");
-  await pr.locator("#progression form").evaluate((f) => {
+  await pr.waitForURL(/\/rattachement$/);
+  await pr.waitForSelector(`#rattachement:has-text("Ce code de poste est relié à ${agentRelie}")`);
+  assert.equal(await pr.locator("#rattachement input[name=identifiant]").count(), 0, "rattachement : pas d'identifiant à saisir");
+  await pr.locator("#rattachement form").evaluate((f) => {
     const i = document.createElement("input");
     i.type = "hidden";
     i.name = "identifiant";
     i.value = "AG-002";
     f.append(i);
   });
-  await pr.fill("#progression input[name=code]", "1234");
-  await pr.click("#progression button:has-text('Rattacher ma progression')");
-  await pr.waitForURL(/progression=autre-agent/);
-  await pr.waitForSelector("#progression [role=status]:has-text('relié à un autre identifiant')");
+  await pr.fill("#rattachement input[name=code]", "1234");
+  await pr.click("#rattachement button:has-text('Rattacher ma progression')");
+  await pr.waitForURL(/\/rattachement\?progression=autre-agent/);
+  await pr.waitForSelector("#rattachement [role=status]:has-text('relié à un autre identifiant')");
   // Le champ glissé survit à la navigation de l'action : la page est rechargée avant la bonne saisie.
+  await pr.goto(BASE + "/rattachement");
+  await pr.waitForSelector(`#rattachement:has-text("Ce code de poste est relié à ${agentRelie}")`);
+  await pr.fill("#rattachement input[name=code]", "3579");
+  await pr.click("#rattachement button:has-text('Rattacher ma progression')");
+  await pr.waitForURL(/\/accueil\?progression=ok/);
+  await pr.waitForSelector(`#rattachement:has-text("Progression rattachée à ${agentRelie}")`);
   await pr.goto(BASE + "/#progression");
-  await pr.waitForSelector(`#progression:has-text("Ce code de poste est relié à ${agentRelie}")`);
-  await pr.fill("#progression input[name=code]", "3579");
-  await pr.click("#progression button:has-text('Rattacher ma progression')");
-  await pr.waitForURL(/progression=ok/);
   await pr.waitForSelector(`#progression code:has-text('${agentRelie}')`);
-  // Au retour, l'accueil ne demande plus que le code personnel.
+  // Au retour, l'écran de rattachement ne demande plus que le code personnel.
   await pr.evaluate(() => window.scrollTo(0, 0));
   await pr.waitForTimeout(300);
   await pr.click("button:has-text('quitter')");
@@ -6592,7 +6628,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("code de poste relié (question 99, choix a) : créé relié en un geste, code personnel choisi dès l'accueil puis seul demandé, autre identifiant refusé, code existant relié puis délié, code d'administration refusé");
+  await ok("code de poste relié (question 99, choix a) : créé relié en un geste, code personnel choisi sur l'écran de rattachement puis seul demandé, détaché il y revient, autre identifiant refusé, code existant relié puis délié, code d'administration refusé");
 
   // 14d duodecies. profil imposé au code de poste (05/10/2026, demande directe) : un code de poste ne
   //          compose plus son programme — ni filière ni niveau à choisir, ni au programme ni à
@@ -6694,11 +6730,32 @@ Source : Procédure statistiques — section 5`;
   await pi.goto(BASE + "/connexion");
   await pi.fill("input[name=code]", codeImpose);
   await pi.click("button:has-text('Entrer')");
-  await pi.waitForURL(/\/accueil$/);
+  // Pas d'agent non rattaché (question 121) : sous un code relié, l'écran de rattachement d'abord. Avant le
+  // rattachement, le serveur refuse évaluation, entraînement, trace et document, même d'un module du programme.
+  await pi.waitForURL(/\/rattachement$/);
   if (await pi.waitForSelector(".visite", { timeout: 2500 }).then(() => true, () => false)) {
     await pi.keyboard.press("Escape");
     await pi.waitForSelector(".visite-voile", { state: "detached" });
   }
+  for (const mode of ["evaluation", "entrainement"]) {
+    const r = await pi.request.post(BASE + "/api/evaluation", { data: { moduleId: "critere-b1-02", reponses: {}, mode, difficulte: "decouverte" } });
+    assert.equal(r.status(), 403, "code relié sans rattachement : " + mode + " refusé");
+  }
+  assert.equal((await pi.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId: "comportement-zac" } })).status(), 403, "code relié sans rattachement : trace refusée");
+  assert.equal((await pi.request.get(BASE + lien)).status(), 403, "code relié sans rattachement : document du programme refusé");
+  await pi.goto(BASE + "/module/comportement-zac/evaluation");
+  assert.equal(new URL(pi.url()).pathname, "/rattachement", "code relié sans rattachement : le quiz mène au rattachement");
+  await pi.fill("#rattachement input[name=nouveauCode]", "2468");
+  await pi.fill("#rattachement input[name=confirmation]", "2468");
+  await pi.click("#rattachement button:has-text('Choisir ce code')");
+  await pi.waitForURL(/\/accueil\?progression=ok/);
+  // « Ce n'est pas moi : me détacher » reste sur le réglage de l'évaluation, et ramène au rattachement.
+  await pi.goto(BASE + "/module/comportement-zac/evaluation");
+  await pi.click("form.encart button:has-text('me détacher')");
+  await pi.waitForURL(/\/rattachement$/);
+  await pi.fill("#rattachement input[name=code]", "2468");
+  await pi.click("#rattachement button:has-text('Rattacher ma progression')");
+  await pi.waitForURL(/\/accueil\?progression=ok/);
   // Le programme : la composition du code, montrée, rien à choisir ; le menu ne propose plus de composer.
   const profilMontre = async () => (await pi.locator("#composer").innerText()).replace(/\s+/g, " ");
   await pi.goto(BASE + "/");
@@ -6719,14 +6776,15 @@ Source : Procédure statistiques — section 5`;
   await pi.waitForSelector(".choix-niveau");
   assert.equal(await pi.locator("select[name=niveauCible]").count(), 0, "poste : niveau cible sans choix");
   assert.match(await pi.locator(".choix-niveau .champ").innerText(), /N1a[\s\S]*celui de votre code d'accès/);
-  // … et le serveur reprend celui du code, quoi qu'envoie la page.
+  // … et le serveur reprend celui du code, quoi qu'envoie la page. Les évaluations de cette étape portent sur B1-02 :
+  // rattaché, l'agent les voit conservées, et la fiche lit plus loin la seule lecture laissée sur le socle B1-04.
   const forgee = await pi.request.post(BASE + "/api/evaluation", {
-    data: { moduleId: "comportement-zac", reponses: {}, mode: "evaluation", difficulte: "complet", niveauCible: "N3", filiere: "chimiotherapie" },
+    data: { moduleId: "critere-b1-02", reponses: {}, mode: "evaluation", difficulte: "complet", niveauCible: "N3", filiere: "chimiotherapie" },
   });
   assert.equal(forgee.status(), 200, "correction servie");
   assert.equal((await forgee.json()).cible.niveau, "N1a", "poste : niveau cible du code, pas celui de la requête");
-  // Code relié, sans rattachement : un rapport ne s'émet que sous l'identifiant du code (question 99).
-  await pi.goto(BASE + "/module/comportement-zac/evaluation");
+  // Rattaché sous son code relié : un rapport ne s'émet que sous l'identifiant du code (question 99), sans le saisir.
+  await pi.goto(BASE + "/module/critere-b1-02/evaluation");
   await pi.check("input[name=difficulte] >> nth=2"); // Complet
   await pi.click("button:has-text('Commencer')");
   await pi.waitForSelector("fieldset.question");
@@ -6737,11 +6795,8 @@ Source : Procédure statistiques — section 5`;
   await pi.waitForSelector(".resultat-entete");
   await pi.click("a:has-text('Rapport de session')");
   await pi.waitForSelector("#rapport");
-  await pi.fill("input[name=identifiant]", "AG-001");
-  await pi.click("button:has-text('Émettre et enregistrer')");
-  await pi.waitForSelector(`[role=alert]:has-text("Ce code de poste est relié à ${agentImpose}")`);
-  await pi.fill("input[name=identifiant]", agentImpose);
-  await pi.click("button:has-text('Émettre et enregistrer')");
+  assert.equal(await pi.getAttribute("input[name=identifiant][readonly]", "value"), agentImpose, "rattaché : l'identifiant du code, verrouillé");
+  await pi.locator(".ligne-rapport button:has-text('Émettre et enregistrer')").last().click();
   await pi.waitForSelector("text=émis sous le n° RAP-");
   // Question 101 (choix b) : hors de son programme, ni page, ni évaluation, ni correction, ni document.
   const programmePoste = new Set();
@@ -6766,12 +6821,7 @@ Source : Procédure statistiques — section 5`;
   assert.equal(correctionFermee.status(), 403, "poste : correction refusée hors programme");
   assert.equal((await pi.request.get(BASE + lienFerme)).status(), 403, "poste : document du module fermé refusé");
   assert.equal((await pi.request.get(BASE + lien)).status(), 200, "poste : document d'un module de son programme servi");
-  // Rattaché (code personnel choisi dès l'accueil), l'agent ne laisse de trace que dans son programme.
-  await pi.goto(BASE + "/accueil");
-  await pi.fill("#rattachement input[name=nouveauCode]", "2468");
-  await pi.fill("#rattachement input[name=confirmation]", "2468");
-  await pi.click("#rattachement button:has-text('Choisir ce code')");
-  await pi.waitForURL(/\/accueil\?progression=ok/);
+  // Rattaché, l'agent ne laisse de trace que dans son programme.
   const trace = (moduleId) => pi.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId } });
   assert.equal((await trace(idModule)).status(), 403, "poste : aucune trace sur un module fermé");
   assert.deepEqual(await (await trace("comportement-zac")).json(), { ok: true }, "poste : trace de lecture dans son programme");
@@ -6828,7 +6878,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
+  await ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sans rattachement (question 121), quiz, évaluation, entraînement, trace et document refusés, « me détacher » ramène au rattachement ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
 
   // 14d terdecies. parcours d'un agent (question 103, choix a, 05/10/2026) : composé sur sa fiche parmi les
   //          modules que son code de poste relié lui ouvre — cochés, rangés, le dernier fermé —, l'aperçu les
@@ -6942,7 +6992,7 @@ Source : Procédure statistiques — section 5`;
   await page.goto(urlFiche);
   await page.waitForLoadState("networkidle");
 
-  // L'agent, sous son code relié et sans rattachement : le parcours s'applique.
+  // L'agent, sous son code relié, rattaché par son code personnel (question 121) : le parcours s'applique.
   const ctxParcours = await browser.newContext();
   await ctxParcours.addCookies([{ name: "fp_intro", value: "1", url: BASE }]);
   surveillerTiers(ctxParcours);
@@ -6951,11 +7001,14 @@ Source : Procédure statistiques — section 5`;
   await pp.goto(BASE + "/connexion");
   await pp.fill("input[name=code]", codeImpose);
   await pp.click("button:has-text('Entrer')");
-  await pp.waitForURL(/\/accueil$/);
+  await pp.waitForURL(/\/rattachement$/);
   if (await pp.waitForSelector(".visite", { timeout: 2500 }).then(() => true, () => false)) {
     await pp.keyboard.press("Escape");
     await pp.waitForSelector(".visite-voile", { state: "detached" });
   }
+  await pp.fill("#rattachement input[name=code]", "2468");
+  await pp.click("#rattachement button:has-text('Rattacher ma progression')");
+  await pp.waitForURL(/\/accueil\?progression=ok/);
   await pp.goto(BASE + "/");
   await pp.waitForSelector("#modules h2:has-text('Mon parcours')");
   await pp.waitForSelector("[role=status]:has-text('Votre tuteur a composé votre parcours')");
@@ -7007,10 +7060,7 @@ Source : Procédure statistiques — section 5`;
   }
   await pp.goto(BASE + "/accueil");
   await pp.waitForSelector(`.chemin-detail:has-text("sur ${choisis.length - 1} acquis")`);
-  // Rattaché par son code personnel : les traces ne se posent que sur les modules ouverts du parcours.
-  await pp.fill("#rattachement input[name=code]", "2468");
-  await pp.click("#rattachement button:has-text('Rattacher ma progression')");
-  await pp.waitForURL(/\/accueil\?progression=ok/);
+  // Rattaché : les traces ne se posent que sur les modules ouverts du parcours.
   const traceParcours = (moduleId) => pp.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId } });
   const traceVerrou = await traceParcours(verrou);
   assert.equal(traceVerrou.status(), 403, "parcours : aucune trace sur le module fermé");
@@ -7163,7 +7213,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent identifié par son code voit ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
+  await ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent, rattaché par son code personnel, voit ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
 
   // 14d quaterdecies. tuteur en formation (06/10/2026, question 104, choix b) : un code de tutorat se relie à un
   //          identifiant depuis l'administration ; le tuteur garde sa session de tutorat et bascule « En formation »
@@ -7219,7 +7269,8 @@ Source : Procédure statistiques — section 5`;
   assert.equal(await pt.locator("#rattachement").count(), 0, "formateur : l'accueil ne demande aucun code personnel");
   await pt.goto(BASE + "/admin/personnel");
   await pt.waitForSelector("h1:has-text('Personnel')");
-  // En formation : « Mon habilitation » nomme l'identifiant et fait choisir le code personnel ; le bandeau le dit.
+  // En formation : l'écran de rattachement (question 121) nomme l'identifiant et fait choisir le code personnel ; le
+  // bandeau le dit.
   await pt.goto(BASE + "/accueil");
   await basculeFormation().click();
   await pt.waitForSelector(".bandeau-formation:has-text('En formation')");
@@ -7228,6 +7279,7 @@ Source : Procédure statistiques — section 5`;
     await pt.keyboard.press("Escape");
     await pt.waitForSelector(".visite-voile", { state: "detached" });
   }
+  await pt.waitForURL(/\/rattachement$/);
   await pt.waitForSelector(`#rattachement:has-text("Première connexion de ${agentTuteur}")`);
   assert.equal(await basculeFormation().getAttribute("aria-checked"), "true", "allumée : en formation");
   await pt.fill("#rattachement input[name=nouveauCode]", "4680");
@@ -7303,7 +7355,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("tuteur en formation (question 104, choix b) : code de tutorat créé relié depuis l'administration, identifiant marqué « tutorat », composeur réservé au pharmacien ; bascule « En formation » : code personnel choisi dès l'accueil, lecture et rapport conservés sous l'identifiant, administration fermée, retour au tutorat par le bandeau ; un tuteur lit la fiche d'un tuteur sans composer ; ni visa ni arbitrage par un tuteur sur le rapport d'un tuteur, ni sur son propre rapport ; bascules au journal");
+  await ok("tuteur en formation (question 104, choix b) : code de tutorat créé relié depuis l'administration, identifiant marqué « tutorat », composeur réservé au pharmacien ; bascule « En formation » : code personnel choisi sur l'écran de rattachement, lecture et rapport conservés sous l'identifiant, administration fermée, retour au tutorat par le bandeau ; un tuteur lit la fiche d'un tuteur sans composer ; ni visa ni arbitrage par un tuteur sur le rapport d'un tuteur, ni sur son propre rapport ; bascules au journal");
 
   // 14e. en-têtes de sécurité (19/09/2026) : la pile technique n'est plus annoncée, et aucune
   //      autre origine ne peut enfermer le site dans une iframe (détournement de clic)

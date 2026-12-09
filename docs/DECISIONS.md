@@ -8815,6 +8815,28 @@ entraînement permis est toujours enregistré sous l'identifiant.
 faire avant qu'un tuteur le réinitialise. Le parcours de bout en bout, qui
 passe aujourd'hui des évaluations sans rattachement, est à reprendre.
 
+**Fait (09/12/2026).** Règle pure `rattachementExige` (`lib/liaison.ts`) :
+session de poste (tuteur en formation compris), base, conservation
+`pseudonyme`, hors mode test. Nouvel écran `/rattachement` (identifiant et
+code personnel ; sous un code relié, le code personnel seul, choisi la
+première fois) ; l'accueil, `/`, la page d'un module et celle de son quiz y
+mènent tant que le rattachement manque (`exigerRattachement`). Le serveur
+refuse alors la correction (évaluation comme entraînement), les traces
+(lecture, entraînement, évaluation en cours), les documents déposés et
+l'émission d'un rapport. Rattaché, l'agent arrive sur l'accueil ; « Se
+détacher » et « Ce n'est pas moi : me détacher » ramènent à l'écran de
+rattachement. L'encart de rattachement de l'accueil disparaît. Le code
+personnel reste exigé sous un code relié (« d'office » lu comme
+« identifiant pris du code », question 99 maintenue).
+
+**Vérifié.** `npm run verifier` : 549 tests (un nouveau sur la règle). Le
+parcours de bout en bout passe par l'écran de rattachement pour chaque code de
+poste (intérimaire, code jetable, code relié, profil imposé, parcours, tuteur
+en formation) ; il vérifie les renvois de l'accueil, du programme, d'un module
+et d'un quiz, les refus du serveur (403) avant le rattachement, le retour au
+rattachement après « me détacher ». Les évaluations que le profil imposé
+passait sans rattachement portent désormais sur B1-02, rattaché.
+
 ## « Ne vaut pas habilitation » à l'écran : corrigé, accueil et pied de page (08/12/2026, question 122, choix b)
 
 **Question.** La phrase figure à sept endroits côté agent : en-tête de

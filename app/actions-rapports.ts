@@ -10,7 +10,7 @@ import { journaliser } from "@/lib/journal";
 import { empreinte, sceauValide } from "@/lib/sceau";
 import { agentParIdentifiant } from "@/lib/agents";
 import { normaliserIdentifiant } from "@/lib/identifiant";
-import { rattachement } from "@/lib/progression";
+import { rattachement, rattachementManquant } from "@/lib/progression";
 import { emettreRapport } from "@/lib/rapports";
 import { moduleExiste } from "@/content/store";
 import { refusEmissionEntrainement } from "@/content/jugement";
@@ -36,6 +36,10 @@ export async function actionEmettreRapport(entree: {
     return { ok: false, erreur: "La conservation des rapports n'est pas activée sur ce site." };
   }
   const sessionEmission = await sessionRequise("poste");
+  // Pas d'agent non rattaché (question 121) : un apprenant n'émet que sous son identifiant rattaché.
+  if (await rattachementManquant()) {
+    return { ok: false, erreur: "Rattachez-vous à votre identifiant d'agent pour émettre un rapport." };
+  }
   const essai = Boolean(sessionEmission.essai);
   // Apprenant rattaché à son identifiant (question 11) : l'identifiant vient du
   // rattachement, jamais du navigateur. En mode test, l'utilisateur test.
