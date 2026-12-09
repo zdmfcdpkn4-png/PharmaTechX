@@ -6844,7 +6844,7 @@ Source : Procédure statistiques — section 5`;
   await pi.keyboard.press("Escape");
   await pi.waitForSelector(".acces-rapide", { state: "hidden" });
   // Le programme : la composition du code, montrée sur l'accueil, rien à choisir ; le menu ne propose plus de composer.
-  assert.equal((await pi.locator(".accueil-titre .sur-titre").innerText()).trim(), "Parcours Chimiothérapie · N1a", "poste : filière et niveau du code");
+  assert.equal((await pi.locator(".accueil-titre .sur-titre").textContent()).trim(), "Parcours Chimiothérapie · N1a", "poste : filière et niveau du code");
   assert.equal(await pi.locator("a[href='/#composer']").count(), 0, "poste : plus d'entrée « Composer le programme »");
   // « Mes résultats » (question 127) : / montre le rapport, « Ma progression » et les documents du profil ; ni tuiles,
   // ni recherche, ni carte « Mon programme », ni modules — ils sont sur l'accueil.
