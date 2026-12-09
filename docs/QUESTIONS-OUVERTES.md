@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+155. **Mode test sans filière ou sans niveau** — posée le 09/12/2026,
+    confirmation d'un choix d'interprétation de la question 142.
+
+    L'accueil du mode test montre alors le socle (les modules d'un code
+    sans filière ni niveau) et un avis d'une ligne : terminer le test pour
+    choisir un profil.
+    - **a (recommandé)** : Garder socle et avis. Contre : une ligne de plus
+      en mode test.
+    - **b** : Exiger filière et niveau au départ du test. Contre : le cas
+      réel d'un code sans profil ne se teste plus.
+    - **c** : Le socle sans avis. Contre : une grille courte prise pour une
+      anomalie.
+
+    Tranchée le même jour (choix a, réponse « À »). Inchangé.
+
 154. **Visite guidée corrigée : la remontrer aux agents qui l'ont vue ?** —
     posée le 09/12/2026, confirmation d'un choix d'interprétation du lot 2.
 
