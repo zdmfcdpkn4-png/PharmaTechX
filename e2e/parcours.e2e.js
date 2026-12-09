@@ -6854,7 +6854,7 @@ Source : Procédure statistiques — section 5`;
   await pi.waitForSelector("#progression h2:has-text('Ma progression')");
   await pi.waitForSelector("#rapport + section.carte .legende:has-text('document qualité')");
   assert.ok(
-    (await pi.locator("#rapport").evaluate((r) => r.compareDocumentPosition(document.querySelector("#progression")))) & Node.DOCUMENT_POSITION_FOLLOWING,
+    (await pi.locator("#rapport").evaluate((r) => r.compareDocumentPosition(document.querySelector("#progression")))) & 4, // DOCUMENT_POSITION_FOLLOWING
     "le rapport, puis « Ma progression »",
   );
   for (const absent of ["#composer", "#modules", ".recherche-modules", ".barre-badges", "#resultats > .tuiles", "input[type=search]"]) {
