@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+151. **Accueil de l'agent : les modules du seul maintien** — posée le
+    09/12/2026, confirmation d'un choix d'interprétation du lot 2.
+
+    Pour un agent sans parcours ni programme à la carte, le lot 2 ajoute
+    sur l'accueil, après l'intégration, les modules du seul maintien, faute
+    d'autre liste.
+    - **a (recommandé)** : Les garder, après l'intégration. Contre : grille
+      plus longue en intégration.
+    - **b** : Intégration seule. Contre : le maintien n'a plus d'accès
+      visible sans parcours ni programme.
+    - **c** : Un repli « Maintien » fermé. Contre : un repli et un geste de
+      plus.
+
+    Tranchée le même jour (choix a, réponse « À »). Inchangé.
+
 150. **Code de poste relié : le code personnel encore demandé ?** — posée
     le 09/12/2026, confirmation d'un choix d'interprétation du lot 2.
 
