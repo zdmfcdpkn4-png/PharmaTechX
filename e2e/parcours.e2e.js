@@ -1544,6 +1544,24 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("text=l'identifiant AG-001 est bien celui de l'agent évalué");
   await page.click("button:has-text('Apposer le visa tuteur')");
   await page.waitForSelector("text=Visa enregistré");
+  // Lot 4 (question 113, choix a) : à l'arrivée du pharmacien, « À viser » en tête, le rapport cliquable ; le
+  // circuit replié. Question 132 : le Pilotage de l'administration compte les rapports en attente, et chaque nombre
+  // mène à Rapports filtré, qui montre ce qu'il compte (question 133 : l'étape filtrée en base).
+  await page.goto(BASE + "/accueil");
+  await page.waitForSelector("h1:has-text('Visas et résultats')");
+  const aViserAccueil = page.locator("section[aria-labelledby='t-a-viser']");
+  assert.equal((await aViserAccueil.locator(".section-titre .compte").innerText()).trim(), "1 rapport", "accueil : un rapport à viser");
+  assert.equal(await aViserAccueil.locator(`a[href='${new URL(urlRapport).pathname}']`).innerText(), numero, "accueil : le rapport à viser, cliquable");
+  assert.equal(await page.locator("details.accueil-repli").getAttribute("open"), null, "accueil : le circuit replié");
+  await page.goto(BASE + "/admin/pilotage");
+  const lienAViser = page.locator(".liens-attente a", { hasText: "à viser par le pharmacien" });
+  assert.equal((await lienAViser.innerText()).trim(), "1 à viser par le pharmacien", "pilotage : lien chiffré");
+  await lienAViser.click();
+  await page.waitForURL((u) => new URL(u).pathname === "/admin/rapports" && new URL(u).searchParams.get("etape") === "a_viser_pharmacien");
+  assert.equal(await page.locator("table.tableau tbody tr", { hasText: numero }).count(), 1, "rapports filtrés : le rapport compté");
+  assert.equal(await page.locator("table.tableau tbody tr").count(), 1, "rapports filtrés : lui seul");
+  await page.goto(urlRapport);
+  await ok("arrivée du pharmacien (question 113) : « À viser » en tête, le rapport visé par le tuteur cliquable, circuit replié ; Pilotage : lien chiffré vers Rapports filtré (questions 132 et 133)");
   // question 19 (choix b) : une question du tirage retirée après le visa du tuteur est signalée au pharmacien,
   // avec le score indicatif, sans bloquer son visa
   await page.goto(BASE + "/admin/questions?vue=liste&module=critere-b1-02&statut=valide");
@@ -1691,7 +1709,15 @@ Justification : cf. procédure interne.`,
 
   // 10f. ancienneté des quiz validés (question 49, choix b) : un fait daté,
   //      jamais une échéance.
-  await page.goto(BASE + "/admin/pilotage#anciennete");
+  // Question 132 (choix a) : pour l'administration, l'ancienneté a quitté le Pilotage pour Personnel ; les
+  // questions les plus manquées renvoient aux Statistiques.
+  await page.goto(BASE + "/admin/pilotage");
+  assert.equal(await page.locator("#anciennete").count(), 0, "pilotage de l'administration : plus d'ancienneté");
+  assert.equal(await page.locator("h2:has-text('Questions les plus manquées')").count(), 0, "pilotage de l'administration : plus de questions manquées");
+  assert.equal(await page.locator("a[href='/admin/statistiques']", { hasText: "Questions les plus manquées" }).count(), 1, "renvoi aux Statistiques");
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "pilotage de l'administration : plus de notice (question 123)");
+  await page.goto(BASE + "/admin/personnel/anciennete");
+  assert.equal(await page.locator("nav.onglets-personnel a[aria-current=page]").innerText(), "Ancienneté", "onglet de Personnel");
   const anciennete = page.locator("#anciennete");
   await anciennete.waitFor();
   // `innerText` rend le texte **après** CSS ; les étiquettes ne sont plus en
@@ -1715,9 +1741,9 @@ Justification : cf. procédure interne.`,
   );
   assert.ok(
     (await anciennete.locator("a[href^='/module/']").count()) >= 1,
-    "pilotage : le module d'un quiz validé s'ouvre (tâche 69)",
+    "ancienneté : le module d'un quiz validé s'ouvre (tâche 69)",
   );
-  await ok("ancienneté des quiz : dernier rapport clos daté, aucune échéance prononcée");
+  await ok("ancienneté des quiz, dans Personnel pour l'administration (question 132) : dernier rapport clos daté, aucune échéance prononcée ; le Pilotage de l'administration sans ancienneté ni questions manquées, renvoi aux Statistiques");
   const paquet = await page.request.get(urlRapport + "/paquet");
   assert.equal(paquet.status(), 200);
   assert.equal(paquet.headers()["content-type"], "application/zip");
@@ -2198,9 +2224,12 @@ Justification : justification deux.`;
   // tiroir au hamburger sous 62 rem, explications sorties de l'accueil, grands
   // modules repliés
   await page.goto(BASE + "/");
-  // Groupes repliables (19/09/2026, choix a) : sur l'accueil, seul « Formation »
-  // s'ouvre de lui-même ; les deux autres attendent qu'on les demande.
-  await page.waitForSelector("#volet-principal a[href='/#modules']", { state: "visible" });
+  // Groupes repliables (19/09/2026, choix a) : un groupe s'ouvre de lui-même quand il porte la page ; les
+  // autres attendent qu'on les demande. Menu de l'administration allégé (question 128, choix a) : le groupe
+  // Formation n'est plus au volet — le programme se voit en mode test.
+  await page.waitForSelector("main #modules");
+  assert.equal(await page.locator("#volet-principal a[href='/#modules']").count(), 0, "administration : Formation hors du volet");
+  assert.equal(await page.locator("#volet-principal summary:has-text('Formation')").count(), 0, "administration : pas de groupe Formation");
   assert.equal(
     await page.locator("#volet-principal a[href='/reperes#dispositif']").isVisible(),
     false,
@@ -2241,28 +2270,35 @@ Justification : justification deux.`;
   );
   // Sous-parties de l'administration (choix b) : Suivi, Questions, Modules, Réglages
   // (« Contenu » coupé en deux le 22/09/2026), et Squelette depuis la question
-  // 81 (choix a, 26/09/2026).
+  // 81 (choix a, 26/09/2026) ; Squelette et Réglages fondus en « Paramétrage »
+  // pour l'administration (question 128, choix a).
   await page.click("#volet-principal summary:has-text('Administration')");
   await page.waitForSelector("#volet-principal .rail-sous-titre", { state: "visible" });
   const sousParties = await page.locator("#volet-principal .rail-sous-titre").allInnerTexts();
   assert.deepEqual(
     sousParties.map((t) => t.toLowerCase()),
-    ["suivi", "équipe", "questions", "modules", "squelette", "réglages"],
+    ["suivi", "équipe", "questions", "modules", "paramétrage"],
     "sous-parties de l'administration",
   );
-  await ok("volet : l'administration rangée en Suivi, Équipe, Questions, Modules, Squelette et Réglages");
+  // Questions : quatre liens au volet ; « Signalées » et « Écrire une question » ne restent que dans la recherche.
+  assert.deepEqual(
+    await page.locator(`#volet-principal details.rail-sous:has(.rail-sous-titre:text-is("Questions")) a`).evaluateAll((l) => l.map((x) => x.getAttribute("href"))),
+    ["/admin/questions", "/admin/questions?statut=a_verifier", "/admin/questions/import", "/admin/questions/situations"],
+    "Questions : quatre liens",
+  );
+  await ok("volet : l'administration rangée en Suivi, Équipe, Questions (quatre liens), Modules et Paramétrage, sans Formation (question 128)");
   // Sous-menus repliables (22/09/2026) : sur l'accueil, aucun ne porte la
   // page — tous restent repliés, leurs liens hors de vue.
   const sousMenu = (titre) => page.locator(`#volet-principal details.rail-sous:has(.rail-sous-titre:text-is("${titre}"))`);
-  for (const titre of ["Suivi", "Équipe", "Questions", "Modules", "Squelette", "Réglages"]) {
+  for (const titre of ["Suivi", "Équipe", "Questions", "Modules", "Paramétrage"]) {
     assert.equal(await sousMenu(titre).getAttribute("open"), null, `sous-menu ${titre} replié sur l'accueil`);
   }
   assert.equal(
     await page.locator("#volet-principal a[href='/admin/bareme']").isVisible(),
     false,
-    "le lien Barème est caché tant que Réglages est replié",
+    "le lien Barème est caché tant que Paramétrage est replié",
   );
-  await sousMenu("Réglages").locator("summary").click();
+  await sousMenu("Paramétrage").locator("summary").click();
   await page.waitForSelector("#volet-principal a[href='/admin/bareme']", { state: "visible" });
   await ok("volet : sous-menus repliés hors de leur section, dépliés au clic");
   assert.equal(
@@ -2346,7 +2382,7 @@ Justification : justification deux.`;
   await page.click("button.bouton-menu");
   await page.waitForSelector(".acces-rapide--ouvert", { state: "visible" });
   assert.equal(await page.locator("button.bouton-menu").getAttribute("aria-expanded"), "true");
-  await page.waitForSelector(".acces-rapide a[href='/#modules']", { state: "visible" });
+  await page.waitForSelector(".acces-rapide a[href='/donnees-personnelles']", { state: "visible" });
   assert.equal(
     await page.evaluate(() => getComputedStyle(document.querySelector(".ar-voile")).backgroundColor),
     "rgba(0, 0, 0, 0)",
@@ -2355,7 +2391,17 @@ Justification : justification deux.`;
   // « Aller à » en accordéon (choix b du 23/09/2026) : seul le groupe de la
   // page est ouvert, un appui ouvre les autres, l'onglet RGPD reste direct.
   const enteteGroupe = (titre) => page.locator(`.acces-rapide button.ar-groupe:has-text("${titre}")`);
-  assert.equal(await enteteGroupe("Formation").getAttribute("aria-expanded"), "true", "groupe de la page ouvert");
+  // Question 128 : Formation a quitté le menu de l'administration ; la recherche « Aller à » le trouve encore.
+  assert.equal(await enteteGroupe("Formation").count(), 0, "administration : pas de groupe Formation au panneau");
+  assert.equal(await page.locator(".acces-rapide a[href='/#modules']").count(), 0, "« Mes modules » hors d'une recherche : absent");
+  await page.fill(".ar-recherche input", "mes modules");
+  await page.waitForSelector(".acces-rapide a[href='/#modules']", { state: "visible" });
+  await page.fill(".ar-recherche input", "signalées");
+  await page.waitForSelector(".acces-rapide a[href='/admin/questions?signalees=1']", { state: "visible" });
+  await page.fill(".ar-recherche input", "écrire une question");
+  await page.waitForSelector(".acces-rapide a[href='/admin/questions/nouvelle']", { state: "visible" });
+  await page.fill(".ar-recherche input", "");
+  assert.equal(await page.locator(".acces-rapide a[href='/admin/questions?signalees=1']").count(), 0, "recherche effacée : de nouveau absent");
   assert.equal(await enteteGroupe("Repères").getAttribute("aria-expanded"), "false", "autre groupe replié");
   assert.equal(
     await page.locator(".acces-rapide a[href='/reperes#dispositif']").isVisible(),
@@ -2373,7 +2419,7 @@ Justification : justification deux.`;
   await page.fill(".ar-recherche input", "rgpd");
   assert.equal(await page.locator(".acces-rapide button.ar-groupe").count(), 0, "pendant une recherche, les intitulés ne se replient pas");
   await page.fill(".ar-recherche input", "");
-  await ok("Menu en accordéon : groupe de la page ouvert, autres repliés, ouverture d'un appui, RGPD en entrée directe");
+  await ok("Menu en accordéon : autres groupes repliés, ouverture d'un appui, RGPD en entrée directe ; Formation, « Signalées » et « Écrire une question » trouvés par la seule recherche (question 128)");
   // Le volet permanent étant masqué à cette largeur, le panneau doit porter le
   // bouton de la visite guidée, sans quoi il deviendrait inatteignable.
   assert.equal(
@@ -2499,8 +2545,8 @@ Justification : justification deux.`;
   const bandeauxAdmin = page.locator(".acces-rapide button.ar-groupe:has(.ar-groupe-court)");
   assert.deepEqual(
     (await bandeauxAdmin.locator(".ar-groupe-court").allTextContents()).map((s) => s.trim()),
-    ["Suivi", "Équipe", "Questions", "Modules", "Squelette", "Réglages"],
-    "six sous-menus d'administration, chacun sous son seul nom",
+    ["Suivi", "Équipe", "Questions", "Modules", "Paramétrage"],
+    "cinq sous-menus d'administration, chacun sous son seul nom",
   );
   assert.match(await bandeauxAdmin.nth(2).textContent(), /Administration · Questions/, "le nom lu garde « Administration »");
   // Question 77 (choix a, 25/09/2026) : chaque tête de menu porte le pictogramme de
@@ -2516,7 +2562,7 @@ Justification : justification deux.`;
   const bandeauxTiroir = page.locator(".acces-rapide .ar-defilant button.ar-groupe");
   assert.deepEqual(
     await themes(bandeauxTiroir),
-    ["formation", "reperes", "suivi", "equipe", "questions", "modules", "squelette", "reglages"],
+    ["reperes", "suivi", "equipe", "questions", "modules", "reglages"],
     "tiroir : un pictogramme par bandeau, celui de son thème",
   );
   assert.equal(await page.locator(".acces-rapide .ar-defilant a.ar-item[href='/accueil']:has(.picto-menu--accueil)").count(), 1, "tiroir : l'accueil en entrée directe");
@@ -2524,12 +2570,12 @@ Justification : justification deux.`;
   assert.equal(await page.locator(".acces-rapide .picto-menu--administration").count(), 0, "tiroir : plus d'écusson");
   assert.deepEqual(
     await themes(page.locator("#volet-principal details.rail-groupe > summary")),
-    ["formation", "reperes", "administration"],
+    ["reperes", "administration"],
     "volet : pictogramme des groupes, écusson pour « Administration »",
   );
   assert.deepEqual(
     await themes(page.locator("#volet-principal .rail-sous-titre")),
-    ["suivi", "equipe", "questions", "modules", "squelette", "reglages"],
+    ["suivi", "equipe", "questions", "modules", "reglages"],
     "volet : les sous-menus portent les mêmes pictogrammes que le tiroir",
   );
   assert.equal(await page.locator("#volet-principal > a.rail-onglet[href='/accueil'] .picto-menu--accueil").count(), 1, "volet : l'accueil en tête");
@@ -2544,8 +2590,8 @@ Justification : justification deux.`;
   await page.fill(".ar-recherche input", "administration");
   assert.equal(
     await page.locator(".acces-rapide .ar-defilant span.ar-groupe:has(.ar-groupe-court)").count(),
-    6,
-    "la recherche « administration » trouve encore les écrans des six sous-menus",
+    5,
+    "la recherche « administration » trouve encore les écrans des cinq sous-menus",
   );
   await page.fill(".ar-recherche input", "");
   assert.equal(
@@ -3233,6 +3279,12 @@ Justification : cf. procédure interne.`,
   for (const chemin of ["/accueil", "/", "/module/comportement-zac", "/module/comportement-zac/evaluation"]) {
     await page.goto(BASE + chemin);
     assert.equal(new URL(page.url()).pathname, "/rattachement", "sans rattachement, " + chemin + " mène au rattachement");
+  }
+  // Lot 4 : les écrans réservés à l'administration sont refusés au poste, comme toute l'administration.
+  for (const ecran of ["/admin/personnel/tests", "/admin/personnel/grille", "/admin/personnel/anciennete"]) {
+    const r = await page.request.get(BASE + ecran, { maxRedirects: 0 });
+    assert.ok([303, 307, 308].includes(r.status()), `poste : ${ecran} refusé par le serveur (${r.status()})`);
+    assert.ok(!new URL(r.headers()["location"] ?? "/", BASE).pathname.startsWith("/admin"), `poste : ${ecran} renvoyé hors de l'administration`);
   }
   for (const mode of ["evaluation", "entrainement"]) {
     const r = await page.request.post(BASE + "/api/evaluation", { data: { moduleId: "comportement-zac", reponses: {}, mode, difficulte: "decouverte" } });
@@ -4057,8 +4109,9 @@ Justification : cf. procédure interne.`,
   await page.click("button:has-text('Choisir ce code')");
   await page.waitForURL(/progression=ok/);
   await page.waitForSelector("#progression code:has-text('AG-002')");
-  // l'identifiant rattaché est porté par le volet, en regard de « Ma progression »
-  await page.waitForSelector("#volet-principal a[href='/#progression']:has-text('AG-002')");
+  // l'identifiant rattaché était porté par le volet, en regard de « Ma progression » : pour l'administration, le
+  // groupe Formation a quitté le menu (question 128) ; l'identifiant se lit sur la page.
+  assert.equal(await page.locator("#volet-principal a[href='/#progression']").count(), 0, "administration : « Ma progression » hors du volet");
   await page.goto(BASE + "/module/" + idModule + "/evaluation");
   // Poste partagé (question 69, audit Z1) : l'identifiant rattaché est rappelé avant de commencer,
   // avec de quoi se détacher, puis dans la barre de passation et au récapitulatif.
@@ -4447,9 +4500,32 @@ Justification : cf. procédure interne.`,
   assert.match(await bascule.locator("a:has-text('Liste')").getAttribute("href"), /vue=liste/, "la liste se demande");
   // Entrées de validation (01/10/2026) : elles ouvrent aussi l'arborescence, filtre gardé ; repliée, filtre
   // compris (question 91), chaque branche disant combien de questions elle montre.
-  // Accueil de l'administration (question 91, choix a) : six arrêts ; ce qui attend, compté comme « À faire ».
+  // Accueil de l'administration (question 113, choix a) : « À viser », quatre chiffres sur 30 jours, « Tous les
+  // tests », le circuit replié ; la phrase d'habilitation reste, stockage et conservation passent dans Réglages.
+  // Le circuit garde ses six arrêts ; ce qui attend, compté comme « À faire » (question 91, choix a).
   await page.goto(BASE + "/accueil");
-  await page.waitForSelector("h1:has-text('Le circuit')");
+  await page.waitForSelector("h1:has-text('Visas et résultats')");
+  assert.ok(
+    (await page.locator(".panneau-titre").innerText()).includes("Valider un module à l'écran ne vaut pas habilitation."),
+    "accueil : la phrase d'habilitation reste",
+  );
+  assert.equal(await page.locator("main >> text=Stockage des documents").count(), 0, "accueil : stockage et conservation ailleurs");
+  assert.deepEqual(
+    (await page.locator(".grille-cartouches .cartouche-libelle").allInnerTexts()).map((t) => t.trim()),
+    ["Rapports émis", "Critères acquis", "Score moyen", "Agents évalués"],
+    "accueil : quatre chiffres sur 30 jours",
+  );
+  assert.equal(await page.locator(".liens-renvoi a[href='/admin/personnel/tests']").innerText(), "Tous les tests");
+  const ordreAccueil = await page.evaluate(() =>
+    ["section[aria-labelledby='t-a-viser']", ".grille-cartouches", ".liens-renvoi a[href='/admin/personnel/tests']", "details.accueil-repli"].map(
+      (sel) => document.querySelector(sel)?.getBoundingClientRect().top ?? -1,
+    ),
+  );
+  assert.ok(ordreAccueil.every((y, i) => y >= 0 && (i === 0 || y > ordreAccueil[i - 1])), "accueil : À viser, chiffres, Tous les tests, puis le circuit");
+  await page.goto(BASE + "/admin/bareme");
+  await page.locator(".panneau-titre", { hasText: "Stockage des documents" }).waitFor();
+  await page.goto(BASE + "/accueil");
+  await page.click("details.accueil-repli > summary");
   assert.equal(await page.locator(".circuit-arret").count(), 6, "six arrêts au circuit");
   const totalCircuit = (await page.locator(".circuit-compte").allTextContents()).reduce((n, t) => n + Number(t.trim()), 0);
   await page.keyboard.press("Control+k");
@@ -4513,7 +4589,8 @@ Justification : cf. procédure interne.`,
   );
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE + "/accueil");
-  await ok("accueil de l'administration : le circuit en six arrêts, mêmes comptes que « À faire », chaque ligne nommant ce que compte sa pastille, à côté du circuit, sans débord à 390 px ; les logos y ramènent, sur poste comme sur téléphone");
+  await ok("accueil de l'administration (question 113) : À viser, quatre chiffres sur 30 jours, Tous les tests, phrase d'habilitation, stockage et conservation dans Réglages ; le circuit replié en six arrêts, mêmes comptes que « À faire », chaque ligne nommant ce que compte sa pastille, à côté du circuit, sans débord à 390 px ; les logos y ramènent, sur poste comme sur téléphone");
+  await page.click("details.accueil-repli > summary");
   await page.locator(".circuit-arret", { hasText: "Vérifier" }).locator("a.circuit-lien").click();
   await page.waitForURL(/\/admin\/questions\?statut=a_verifier$/);
   assert.equal(await bascule.locator("a[aria-current=true]").innerText(), "Arborescence", "l'arrêt « Vérifier » ouvre l'arborescence");
@@ -4985,8 +5062,8 @@ Justification : cf. procédure interne.`,
   );
   assert.equal(
     await page.locator("#volet-principal a[href='/admin/questions?signalees=1']", { hasText: "Signalées" }).count(),
-    1,
-    "menu : « Signalées »",
+    0,
+    "menu de l'administration : « Signalées » ne reste que dans la recherche (question 128)",
   );
   // Remise en ordre : les trois questions supprimées.
   for (const enonce of ENONCES_LOT) {
@@ -6213,7 +6290,7 @@ Source : Procédure statistiques — section 5`;
   await page.goto(BASE + "/module/" + idStat);
   assert.match(normal(await page.locator(".stat-bandeau").textContent()), /réussite au premier essai 40 % \(IC 95 % 12–77\) sur 5 agents · à revoir · Voir l'analyse$/);
   await page.goto(BASE + "/admin/pilotage");
-  assert.equal(await page.locator(".panneau-titre a[href='/admin/statistiques']").count(), 1, "Pilotage : renvoi aux Statistiques");
+  assert.equal(await page.locator("a[href='/admin/statistiques']", { hasText: "Questions les plus manquées" }).count(), 1, "Pilotage : renvoi aux Statistiques");
   assert.ok((await page.locator(`a[href='/admin/statistiques/${idStat}']`).count()) >= 1, "Pilotage : le module des rapports émis ouvre son analyse");
   await page.goto(BASE + "/admin/journal");
   for (const action of ["statistiques:action", "statistiques:action-supprimee", "export:statistiques"]) {
@@ -6222,6 +6299,116 @@ Source : Procédure statistiques — section 5`;
   await page.goto(BASE + "/admin/bareme");
   await page.click("button:has-text('Rétablir les valeurs par défaut')");
   await page.waitForURL(/ok=defaut/);
+
+  // 14d sexies bis. lot 4, administration (09/12/2026) : l'écran « Tests » (question 110), la grille agents ×
+  //                 modules (118), la liste des rapports paginée et filtrée en base (133), les écrans sans notice
+  //                 (123). Les sept essais des statistiques y servent : cinq évaluations conservées non émises, une
+  //                 conservée et émise (une seule ligne), un rapport émis sans trace (agent non rattaché).
+  const compteLot4 = async () => {
+    const t = (await page.locator("form.filtres .filtres-compte").innerText()).trim();
+    const m = /^(\d+) \D+ sur (\d+)/.exec(t) ?? /^(\d+) \D+$/.exec(t);
+    assert.ok(m, "compte de la barre — " + t);
+    return { retenus: Number(m[1]), total: Number(m[2] ?? m[1]) };
+  };
+  await page.goto(BASE + "/admin/personnel");
+  assert.deepEqual(
+    (await page.locator("nav.onglets-personnel a").allInnerTexts()).map((t) => t.trim()),
+    ["Répertoire", "Grille", "Tests", "Ancienneté"],
+    "Personnel : quatre onglets pour l'administration",
+  );
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "Personnel : plus de notice (question 123)");
+  assert.equal(await page.locator("text=L'identifiant ouvre la fiche de l'agent").count(), 0, "Personnel : notice des identifiants retirée");
+  await page.locator("p.legende", { hasText: "la correspondance avec les personnes est tenue par le pharmacien responsable, hors du site." }).waitFor();
+  await page.click("nav.onglets-personnel a:has-text('Tests')");
+  await page.waitForURL((u) => new URL(u).pathname === "/admin/personnel/tests");
+  await page.waitForSelector("h1:has-text('Tests réalisés')");
+  assert.ok((await page.locator(".panneau-titre").innerText()).includes("ne vaut pas habilitation"), "Tests : phrase d'habilitation visible");
+  const lignesTests = page.locator("table.tableau-tests tbody tr");
+  assert.equal(await lignesTests.filter({ hasText: "Entraînement" }).count(), 0, "Tests : pas d'entraînement sans le filtre Nature");
+  await page.goto(BASE + "/admin/personnel/tests?module=" + encodeURIComponent(idStat));
+  assert.equal(await lignesTests.count(), 7, "Tests : les sept essais du module, l'évaluation émise comptée une fois");
+  assert.equal((await compteLot4()).retenus, 7, "Tests : la barre compte ce que montre la liste");
+  assert.equal(await lignesTests.filter({ has: page.locator(".etiquette", { hasText: /^brut$/ }) }).count(), 5, "Tests : cinq verdicts bruts, non émis");
+  assert.equal(await lignesTests.filter({ has: page.locator(".etiquette", { hasText: /^retenu$/ }) }).count(), 2, "Tests : deux verdicts de rapport");
+  const ligneSansTrace = lignesTests.filter({ hasText: agentsStat[4] });
+  assert.equal(await ligneSansTrace.count(), 1, "Tests : le rapport sans trace, une ligne");
+  const lienRapportStat = await ligneSansTrace.locator("td").first().locator("a").getAttribute("href");
+  assert.match(lienRapportStat, /^\/admin\/rapports\/[A-Za-z0-9_-]+$/, "Tests : la ligne d'un test émis ouvre le rapport");
+  assert.match(
+    await lignesTests.filter({ hasText: agentsStat[2] }).locator("td").first().locator("a").getAttribute("href"),
+    /^\/admin\/personnel\/\d+$/,
+    "Tests : la ligne d'un test non émis ouvre la fiche de l'agent",
+  );
+  await page.goto(BASE + "/admin/personnel/tests?etape=non_emis&module=" + encodeURIComponent(idStat));
+  assert.equal(await lignesTests.count(), 5, "Tests : étape « non émis »");
+  await page.goto(BASE + "/admin/personnel/tests?etape=a_arbitrer&module=" + encodeURIComponent(idStat));
+  assert.equal(await lignesTests.count(), 2, "Tests : étape « à arbitrer », en base");
+  await page.goto(BASE + "/admin/personnel/tests?module=" + encodeURIComponent(idStat) + "&agent=" + agentsStat[0].toLowerCase());
+  assert.equal(await lignesTests.count(), 2, "Tests : un agent, ses deux essais");
+  await page.goto(BASE + "/admin/personnel/tests?nature=entrainement");
+  assert.equal(await lignesTests.filter({ hasText: "Évaluation" }).count(), 0, "Tests : sous le filtre Nature, les entraînements seuls");
+  await page.goto(BASE + "/admin/personnel/tests?suite=" + encodeURIComponent("x' OR '1'='1"));
+  assert.equal(await page.locator("nav.pages-journal").count(), 0, "Tests : un curseur forgé est ignoré, première page");
+  await ok("écran « Tests » (question 110) : onglet de Personnel, une ligne par test — l'évaluation émise une fois, le rapport sans trace —, verdict brut ou retenu, étape, filtres agent, module, étape et nature en base, la ligne ouvre le rapport ou la fiche ; phrase d'habilitation visible");
+
+  // Grille agents × modules (question 118) : filtre obligatoire, pastilles et leur mot, rapport sans trace signalé.
+  await page.goto(BASE + "/admin/personnel/grille");
+  await page.locator(".encart", { hasText: "Choisissez une filière ou un bloc." }).waitFor();
+  assert.equal(await page.locator("table.grille-agents").count(), 0, "grille : pas sans périmètre");
+  await page.goto(BASE + "/admin/personnel/grille?filiere=chimiotherapie");
+  await page.locator(".panneau-titre", { hasText: "Avant arbitrage : ne vaut pas habilitation." }).waitFor();
+  const colonnesGrille = await page.locator("table.grille-agents thead th").allInnerTexts();
+  const iStat = colonnesGrille.findIndex((t) => t.includes("Module statistiques test"));
+  assert.ok(iStat > 0, "grille : le module de la filière en colonne");
+  const caseGrille = (ag) =>
+    page.locator("table.grille-agents tbody tr", { has: page.locator(`th code:text-is("${ag}")`) }).locator("td").nth(iStat - 1);
+  const nomCase = async (ag) => (await caseGrille(ag).locator(".pastille-etat").getAttribute("aria-label")) ?? "";
+  assert.match(await nomCase(agentsStat[4]), /rapport émis/, "grille : l'agent non rattaché, d'après son rapport émis");
+  assert.doesNotMatch(await nomCase(agentsStat[4]), /pas commencé/, "grille : jamais « pas commencé » quand un rapport est émis");
+  assert.doesNotMatch(await nomCase(agentsStat[3]), /rapport émis|pas commencé/, "grille : l'agent rattaché, d'après sa trace");
+  assert.equal(await caseGrille(agentsStat[3]).locator(".pastille-etat-mot").count(), 1, "grille : la pastille porte son mot");
+  await caseGrille(agentsStat[3]).locator("a").click();
+  await page.waitForURL((u) => /^\/admin\/personnel\/\d+$/.test(new URL(u).pathname));
+  await page.waitForSelector(`h1:has-text('Progression de ${agentsStat[3]}')`);
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "fiche de l'agent : plus de notice (question 123)");
+  await ok("grille agents × modules (question 118) : filière ou bloc obligatoire, une pastille et son mot par case, mention « avant arbitrage », agent non rattaché montré d'après son rapport émis, un clic ouvre la fiche de l'agent (sans notice)");
+
+  // Rapports (question 133) : étape et verdict filtrés en base, sur tous les rapports ; sans notice (question 123).
+  await page.goto(BASE + "/admin/rapports");
+  assert.equal(await page.locator(".panneau-titre p").count(), 0, "Rapports : plus de notice");
+  const totalRapports = (await compteLot4()).total;
+  const lignesRapportsLot4 = page.locator("table.tableau tbody tr:has(a[href^='/admin/rapports/'])");
+  let sommeEtapes = 0;
+  for (const option of await page.locator("form.filtres select[name=etape] option:not([value=''])").all()) {
+    const valeur = await option.getAttribute("value");
+    const annonce = Number(/\((\d+)\)$/.exec((await option.innerText()).trim())[1]);
+    await page.goto(BASE + "/admin/rapports?etape=" + valeur);
+    assert.equal(await lignesRapportsLot4.count(), annonce, `Rapports : étape ${valeur}, la liste montre le nombre annoncé`);
+    if (annonce > 0) assert.equal((await compteLot4()).retenus, annonce);
+    sommeEtapes += annonce;
+    await page.goto(BASE + "/admin/rapports");
+  }
+  assert.equal(sommeEtapes, totalRapports, "Rapports : les étapes font le total");
+  let sommeVerdicts = 0;
+  for (const v of ["acquis", "non_acquis", "non_concluant", "indetermine"]) {
+    await page.goto(BASE + "/admin/rapports?verdict=" + v);
+    sommeVerdicts += await lignesRapportsLot4.count();
+  }
+  assert.equal(sommeVerdicts, totalRapports, "Rapports : les verdicts retenus font le total");
+  await page.goto(BASE + "/admin/rapports?suite=" + encodeURIComponent("2026-01-01T00:00:00.000000Z~x'--"));
+  assert.equal(await lignesRapportsLot4.count(), Math.min(totalRapports, 100), "Rapports : un curseur forgé est ignoré, première page");
+  assert.equal(await page.locator("nav.pages-journal").count(), 0, "Rapports : une seule page sous cent rapports");
+  // Fiche d'un rapport en attente d'arbitrage : notices retirées, la correspondance tenue hors du site reste.
+  await page.goto(BASE + lienRapportStat);
+  await page.waitForSelector("h3:has-text('Arbitrage du tuteur')");
+  assert.equal(await page.locator("text=l'outil ne tranche pas seul").count(), 0, "fiche : notice de l'arbitrage retirée");
+  assert.equal(await page.locator("text=Le site ne connaît l'agent").count(), 0, "fiche : notice de l'édition retirée");
+  await page.locator("p.legende", { hasText: "Reportez-vous à la correspondance tenue par le pharmacien responsable." }).waitFor();
+  await page.locator("p.legende", { hasText: "Verdict brut : indéterminé" }).waitFor();
+  await page.goto(BASE + "/admin");
+  assert.equal(await page.locator("text=Un code ouvre un profil, pas un compte").count(), 0, "codes d'accès : notice retirée");
+  assert.equal(await page.locator("text=Le site nomme le code").count(), 0, "codes d'accès : aide du type retirée");
+  await ok("liste des rapports (question 133) : étape et verdict retenu filtrés en base, chaque option montrant ce qu'elle annonce, curseur forgé ignoré ; écrans de l'administration sans notice, mentions exigées gardées (question 123)");
 
   // Le tutorat lit les statistiques et consigne une action ; il n'en supprime pas.
   await rebrancher(codeTuteur);
@@ -6237,6 +6424,46 @@ Source : Procédure statistiques — section 5`;
   await page.locator("#actions li", { hasText: "Section 2 relue avec l'équipe" }).waitFor();
   assert.equal(await page.locator("#actions button:has-text('Supprimer cette action')").count(), 0, "tutorat : aucune suppression");
   await ok("statistiques de réussite : sept essais de cinq agents (émis et conservé comptés une fois, rapport seul compté) ; classement, fiche, banque, page du module, Pilotage et tableurs concordent ; premier essai 40 % (IC 12–77), final 80 % ; question très difficile, piège qui accroche, mauvaises réponses que personne ne choisit ; action consignée, comparée, supprimée par l'administration seule ; journalisé");
+
+  // 14d sexies ter. lot 4, tutorat (question 105) : les écrans réservés à l'administration lui sont refusés par le
+  //                 serveur ; ses écrans, son menu et son accueil ne changent pas.
+  for (const ecran of ["/admin/personnel/tests", "/admin/personnel/grille", "/admin/personnel/anciennete"]) {
+    const r = await page.request.get(BASE + ecran, { maxRedirects: 0 });
+    assert.ok([303, 307, 308].includes(r.status()), `tutorat : ${ecran} refusé par le serveur (${r.status()})`);
+    assert.ok(!new URL(r.headers()["location"] ?? "/", BASE).pathname.startsWith("/admin/personnel/"), `tutorat : ${ecran} renvoyé ailleurs`);
+    await page.goto(BASE + ecran);
+    assert.notEqual(new URL(page.url()).pathname, ecran, `tutorat : ${ecran} jamais affiché`);
+    assert.equal(await page.locator("table.tableau-tests, table.grille-agents, #anciennete .ligne-attente").count(), 0);
+  }
+  await page.goto(BASE + "/admin/personnel");
+  assert.equal(await page.locator("nav.onglets-personnel").count(), 0, "tutorat : pas d'onglets réservés");
+  await page.locator("p.legende", { hasText: "L'identifiant ouvre la fiche de l'agent" }).waitFor();
+  await page.goto(BASE + "/admin/pilotage");
+  await page.waitForSelector("h2:has-text('Questions les plus manquées')");
+  await page.waitForSelector("#anciennete");
+  assert.equal(await page.locator(".panneau-titre a[href='/admin/statistiques']").count(), 1, "tutorat : Pilotage inchangé");
+  await page.goto(BASE + "/admin/rapports");
+  await page.locator(".panneau-titre p", { hasText: "Les rapports scellés des apprenants" }).waitFor();
+  assert.equal(await page.locator("#volet-principal a[href='/admin/questions?signalees=1']").count(), 1, "tutorat : « Signalées » au menu");
+  assert.equal(await page.locator("#volet-principal a[href='/#modules']").count(), 1, "tutorat : Formation au menu");
+  assert.deepEqual(
+    (await page.locator("#volet-principal .rail-sous-titre").allTextContents()).map((t) => t.trim()),
+    ["Suivi", "Équipe", "Questions", "Modules", "Squelette"],
+    "tutorat : ses sous-menus",
+  );
+  await page.goto(BASE + "/accueil");
+  await page.waitForSelector("h1:has-text('Le circuit')");
+  await page.locator("main p.legende", { hasText: "Stockage des documents" }).waitFor();
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".acces-rapide--ouvert");
+  assert.equal(
+    await page.locator('a.ar-item:has(.ar-libelle:text-is("Quiz de plus de 24 mois"))').getAttribute("href"),
+    "/admin/pilotage#anciennete",
+    "tutorat : les quiz anciens au Pilotage",
+  );
+  await page.keyboard.press("Escape");
+  await page.waitForSelector(".acces-rapide", { state: "hidden" });
+  await ok("tutorat (question 105) : Tests, Grille et Ancienneté refusés par le serveur ; Personnel, Pilotage, Rapports, menu, accueil et « À faire » inchangés");
 
   // 14d septies. la barre de la banque sur cinq autres listes (question 91, choix a, lot 3) : recherche, listes,
   //              « Plus de filtres », compte retenu, une puce par filtre, « Tout effacer » ; les filtres restent

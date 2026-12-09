@@ -16,6 +16,12 @@ import { CheminAgent } from "@/components/CheminAgent";
 import { GrilleModules } from "@/components/GrilleModules";
 import { vueDeLAgent } from "@/lib/profil-impose";
 import { exigerRattachement, rattachement } from "@/lib/progression";
+import { comptesPilotage, rapportsEnAttente, SANS_FILTRE } from "@/lib/pilotage-db";
+import { Cartouche, TONS_VERDICT } from "@/components/Graphiques";
+import { LienModule } from "@/components/LienModule";
+import { getTousModulesAvecDeposes } from "@/content/store";
+import { JOURS_ACCUEIL, PLAFOND_A_VISER, chiffresAccueil, rapportsAViser } from "@/content/administration";
+import type { ArretCircuit, ACote } from "@/content/accueil";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +37,13 @@ export const dynamic = "force-dynamic";
  * de ses modules en pastilles (question 109, choix a, 08/12/2026) ; le chemin
  * se réduit à une ligne. Le mode test montre la même grille, sur le profil
  * choisi au départ du test (question 142, choix a, 09/12/2026). Le site sans
- * base garde le chemin ; le tutorat et l'administration, leur circuit.
+ * base garde le chemin ; le tutorat, son circuit.
+ *
+ * Pour l'administration (question 113, choix a, 09/12/2026), ses visas et ses
+ * résultats d'abord : « À viser », quatre chiffres sur 30 jours lus comme le
+ * Pilotage, le lien « Tous les tests » ; le circuit passe dans un repli. La
+ * phrase d'habilitation reste ; stockage et conservation sont dits dans
+ * Réglages (Barème).
  */
 export default async function Accueil({
   searchParams,
@@ -42,6 +54,63 @@ export default async function Accueil({
   const session = await getSession();
   if (!session || session.role === "poste") return <AccueilPoste session={session} p={await searchParams} />;
   return <AccueilGestion role={session.role} />;
+}
+
+/** Le circuit d'une question et d'un rapport, et ce qui est à côté (question 91). */
+function Circuit({ arrets, aCote }: { arrets: ArretCircuit[]; aCote: ACote[] }) {
+  return (
+    <>
+      <ol className="circuit">
+        {arrets.map((a, i) => (
+          <li key={a.cle} className={`circuit-arret${a.lien ? "" : " circuit-arret--hors"}`}>
+            <span className="circuit-medaillon">
+              <Badge nom={a.medaillon} taille={88} />
+              {a.enAttente > 0 && (
+                <span className="circuit-compte" aria-hidden="true">
+                  {a.enAttente}
+                </span>
+              )}
+            </span>
+            <span className="circuit-titre">
+              {a.lien ? (
+                <Link href={a.lien.href} className="circuit-lien">
+                  {a.titre}
+                  <span className="lecture-seule">
+                    {" "}— arrêt {i + 1} sur {arrets.length}, {a.lien.libelle}
+                    {a.enAttente > 0 ? `, ${a.enAttente} en attente` : ""}
+                  </span>
+                </Link>
+              ) : (
+                a.titre
+              )}
+            </span>
+            <span className="circuit-detail">{a.detail}</span>
+            {a.autres.length > 0 && (
+              <span className="circuit-autres">
+                {a.autres.map((l) => (
+                  <Link key={l.href} href={l.href}>
+                    {l.libelle}
+                  </Link>
+                ))}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+
+      <h2 className="circuit-sous">À côté du circuit</h2>
+      <ul className="a-cote">
+        {aCote.map((x) => (
+          <li key={x.href}>
+            <Link href={x.href} className="a-cote-lien">
+              <Badge nom={x.medaillon} taille={44} />
+              <span>{x.titre}</span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
 }
 
 async function AccueilPoste({
@@ -149,6 +218,7 @@ async function AccueilGestion({ role }: { role: "tuteur" | "admin" }) {
   });
   // Le même total que « À faire », dans l'accès rapide : mêmes comptes, même somme.
   const total = totalEnAttente(itemsAFaire(role, comptes, conservation));
+  if (role === "admin") return <AccueilAdministration total={total} conservation={conservation && base} arrets={arrets} />;
   const stockage = modeStockage();
   return (
     <>
@@ -161,55 +231,7 @@ async function AccueilGestion({ role }: { role: "tuteur" | "admin" }) {
       </section>
 
       <section className="carte accueil-carte" aria-label="Le circuit d'une question et d'un rapport">
-        <ol className="circuit">
-          {arrets.map((a, i) => (
-            <li key={a.cle} className={`circuit-arret${a.lien ? "" : " circuit-arret--hors"}`}>
-              <span className="circuit-medaillon">
-                <Badge nom={a.medaillon} taille={88} />
-                {a.enAttente > 0 && (
-                  <span className="circuit-compte" aria-hidden="true">
-                    {a.enAttente}
-                  </span>
-                )}
-              </span>
-              <span className="circuit-titre">
-                {a.lien ? (
-                  <Link href={a.lien.href} className="circuit-lien">
-                    {a.titre}
-                    <span className="lecture-seule">
-                      {" "}— arrêt {i + 1} sur {arrets.length}, {a.lien.libelle}
-                      {a.enAttente > 0 ? `, ${a.enAttente} en attente` : ""}
-                    </span>
-                  </Link>
-                ) : (
-                  a.titre
-                )}
-              </span>
-              <span className="circuit-detail">{a.detail}</span>
-              {a.autres.length > 0 && (
-                <span className="circuit-autres">
-                  {a.autres.map((l) => (
-                    <Link key={l.href} href={l.href}>
-                      {l.libelle}
-                    </Link>
-                  ))}
-                </span>
-              )}
-            </li>
-          ))}
-        </ol>
-
-        <h2 className="circuit-sous">À côté du circuit</h2>
-        <ul className="a-cote">
-          {aCoteDuCircuit(role).map((x) => (
-            <li key={x.href}>
-              <Link href={x.href} className="a-cote-lien">
-                <Badge nom={x.medaillon} taille={44} />
-                <span>{x.titre}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <Circuit arrets={arrets} aCote={aCoteDuCircuit(role)} />
       </section>
 
       <p className="legende">
@@ -221,6 +243,108 @@ async function AccueilGestion({ role }: { role: "tuteur" | "admin" }) {
           : "aucune (rapport téléchargé, signature papier)"}
         .
       </p>
+    </>
+  );
+}
+
+/**
+ * L'arrivée du pharmacien (question 113, choix a) : les rapports qui attendent
+ * son visa, cliquables ; quatre chiffres sur 30 jours au verdict retenu après
+ * arbitrage, comme le Pilotage ; le lien vers tous les tests ; le circuit
+ * replié. Sans conservation des rapports, ni visa ni chiffres à montrer.
+ */
+async function AccueilAdministration({ total, conservation, arrets }: { total: number; conservation: boolean; arrets: ArretCircuit[] }) {
+  const depuis = new Date(Date.now() - JOURS_ACCUEIL * 86_400_000).toISOString();
+  const [attente, comptes, modules] = conservation
+    ? await Promise.all([
+        rapportsEnAttente(SANS_FILTRE).catch(() => null),
+        comptesPilotage({ modules: null, criteres: null, depuis }).catch(() => null),
+        getTousModulesAvecDeposes().catch(() => []),
+      ])
+    : [null, null, []];
+  const aViser = attente ? rapportsAViser(attente) : [];
+  const ouvrable = (id: string) => (modules.some((m) => m.id === id) ? id : null);
+  return (
+    <>
+      <section className="panneau-titre accueil-titre">
+        <p className="sur-titre">
+          {LIBELLES_ROLE.admin} · {total === 0 ? "rien en attente" : `${total} en attente`}
+        </p>
+        <h1>Visas et résultats</h1>
+        <p>
+          <strong>Valider un module à l&apos;écran ne vaut pas habilitation.</strong>
+        </p>
+      </section>
+
+      {conservation && (
+        <section className="carte" aria-labelledby="t-a-viser">
+          <div className="section-titre">
+            <h2 id="t-a-viser">À viser</h2>
+            <span className="compte">
+              {attente === null ? "—" : `${aViser.length} rapport${aViser.length > 1 ? "s" : ""}`}
+            </span>
+          </div>
+          {attente === null ? (
+            <p className="encart encart--attention" role="status">Les rapports en attente n&apos;ont pas pu être lus.</p>
+          ) : aViser.length === 0 ? (
+            <p className="legende">Aucun rapport n&apos;attend votre visa.</p>
+          ) : (
+            <>
+              <ul className="a-viser">
+                {aViser.slice(0, PLAFOND_A_VISER).map((r) => (
+                  <li key={r.id}>
+                    <Link href={`/admin/rapports/${r.id}`}>{r.numero}</Link>
+                    <code>{r.agent_identifiant}</code>
+                    <span className="legende">
+                      <LienModule id={ouvrable(r.module_id)}>{r.module_titre}</LienModule>
+                    </span>
+                    <span className="legende">
+                      émis le {new Date(r.emis_le).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}
+                      {r.verrouille ? " · verrouillé par un signalement" : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {aViser.length > PLAFOND_A_VISER && (
+                <p className="liens-renvoi">
+                  <Link href="/admin/rapports?etape=a_viser_pharmacien">Les {aViser.length} rapports à viser</Link>
+                </p>
+              )}
+            </>
+          )}
+        </section>
+      )}
+
+      {conservation && comptes && (
+        <section aria-labelledby="t-trente-jours">
+          <h2 id="t-trente-jours" className="lecture-seule">
+            Les {JOURS_ACCUEIL} derniers jours
+          </h2>
+          <div className="grille-cartouches">
+            {chiffresAccueil(comptes).map((c, i) => (
+              <Cartouche
+                key={c.libelle}
+                valeur={c.valeur}
+                unite={c.unite}
+                libelle={c.libelle}
+                precision={c.precision}
+                ton={i === 1 ? TONS_VERDICT.acquis : undefined}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {conservation && (
+        <p className="liens-renvoi">
+          <Link href="/admin/personnel/tests">Tous les tests</Link>
+        </p>
+      )}
+
+      <details className="carte accueil-carte accueil-repli">
+        <summary>Le circuit</summary>
+        <Circuit arrets={arrets} aCote={aCoteDuCircuit("admin")} />
+      </details>
     </>
   );
 }

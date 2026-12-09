@@ -189,6 +189,9 @@ export const SCHEMA: string[] = [
      annule_le         TIMESTAMPTZ
    )`,
   `CREATE INDEX IF NOT EXISTS rapports_statut ON rapports (statut, emis_le DESC)`,
+  // Pages de la liste des rapports (question 133, choix b) : des plus récents aux plus anciens, l'identifiant
+  // départageant deux émissions du même instant. Index seul : aucune ligne n'est réécrite.
+  `CREATE INDEX IF NOT EXISTS rapports_emis ON rapports (emis_le DESC, id DESC)`,
   `CREATE TABLE IF NOT EXISTS visas (
      id              SERIAL PRIMARY KEY,
      rapport_id      TEXT NOT NULL REFERENCES rapports(id) ON DELETE CASCADE,

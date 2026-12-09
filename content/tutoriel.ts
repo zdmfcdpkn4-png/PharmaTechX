@@ -139,10 +139,13 @@ const ADMIN: EtapeTutoriel[] = [
     texte:
       "Ce code vaut pharmacien responsable : il ouvre tout ce que voit le tutorat, plus les réglages du dispositif et ce qui engage sa valeur de preuve. Voici ceux qui vous appartiennent en propre.",
   },
+  // Textes revus le 09/12/2026 (lot 4, question 134) : l'accueil montre d'abord les rapports à viser (113) ; le
+  // Pilotage de l'administration renvoie les questions manquées aux Statistiques et compte les rapports en attente
+  // (132) ; Squelette et Réglages forment le sous-menu Paramétrage (128).
   {
     titre: "Le pilotage",
     texte:
-      "Vue d'ensemble des résultats : verdicts, courbe mensuelle, réussite par critère, questions les plus manquées, rapports en attente. C'est l'écran à ouvrir en premier.",
+      "Vue d'ensemble des résultats : verdicts, courbe mensuelle, répartition des scores, réussite par critère ; les rapports en attente y sont comptés, chaque nombre ouvre les Rapports. L'accueil montre d'abord les rapports qui attendent votre visa.",
     href: "/admin/pilotage",
     lien: "Ouvrir le pilotage",
   },
@@ -156,7 +159,7 @@ const ADMIN: EtapeTutoriel[] = [
   {
     titre: "Le squelette de la formation et le barème",
     texte:
-      "Filières, niveaux, blocs et critères, niveaux des questions et rattachement des modules : le sous-menu Squelette. Le barème règle la décision : seuil, bande de garde, points par type de question.",
+      "Filières, niveaux, blocs et critères, niveaux des questions et rattachement des modules, avec le barème et la signature : le sous-menu Paramétrage. Le barème règle la décision : seuil, bande de garde, points par type de question.",
     href: "/admin/bareme",
     lien: "Ouvrir le barème",
   },

@@ -21,6 +21,9 @@ import {
   serieMensuelle,
   type FiltrePilotage,
 } from "@/lib/pilotage-db";
+import { comptesParEtape } from "@/lib/rapports";
+import { ETAPES_RAPPORT, type EtapeRapport } from "@/content/filtres-listes";
+import { adresseFiltree } from "@/content/filtres";
 import {
   AnneauVerdicts,
   BarreVerdicts,
@@ -47,7 +50,17 @@ export const dynamic = "force-dynamic";
  *
  * Aucun nom n'y paraît : les rapports sont rattachés à un identifiant d'agent
  * (question 6, choix a), et la correspondance se tient hors du site.
+ *
+ * Pilotage resserré pour l'administration (09/12/2026, question 132, choix
+ * a) : chiffres-clés, verdicts, évolution, répartition des scores et
+ * classement par critère gardés ; « Questions les plus manquées » renvoie aux
+ * Statistiques ; la liste « En attente d'un acte » devient des liens chiffrés
+ * vers Rapports filtré ; l'ancienneté des quiz passe dans Personnel. Ses
+ * notices sont retirées (question 123). Le tutorat garde son Pilotage.
  */
+
+/** Étapes en attente d'un acte, dans l'ordre du circuit. */
+const ETAPES_EN_ATTENTE: EtapeRapport[] = ["a_arbitrer", "a_viser_tuteur", "a_viser_pharmacien"];
 
 export default async function Pilotage({
   searchParams,
@@ -86,18 +99,26 @@ export default async function Pilotage({
   };
 
   const conservation = conservationActive();
-  const [comptes, parCritere, serie, scores, manquees, attentes, effectif, anciennetes] = conservation
+  const admin = session?.role === "admin";
+  // Liens chiffrés de l'administration (question 132) : chacun mène à Rapports sous l'étape, et sous le module et
+  // le début de la période s'ils sont choisis — filière, niveau et bloc n'y ont pas de filtre — ; son nombre est
+  // celui que cette liste montre.
+  const duRapports = filtre.depuis
+    ? new Date(filtre.depuis).toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" })
+    : undefined;
+  const [comptes, parCritere, serie, scores, manquees, attentes, effectif, anciennetes, parEtape] = conservation
     ? await Promise.all([
         comptesPilotage(filtre),
         bilanParCritere(filtre),
         serieMensuelle(filtre),
         scoresPilotage(filtre),
-        questionsManquees(filtre),
+        admin ? Promise.resolve([]) : questionsManquees(filtre),
         rapportsEnAttente(filtre),
         effectifAgents(),
-        anciennetesQuiz(filtre),
+        admin ? Promise.resolve([]) : anciennetesQuiz(filtre),
+        admin ? comptesParEtape({ moduleId: moduleId || undefined, du: duRapports }) : Promise.resolve(null),
       ])
-    : [null, [], [], [], [], [], { actifs: 0, total: 0 }, []];
+    : [null, [], [], [], [], [], { actifs: 0, total: 0 }, [], null];
   // Question 49, choix b : l'ancienneté du dernier quiz validé, jamais une échéance.
   const depasses = quizAnciens(anciennetes, maintien.periodiciteMois);
 
@@ -128,16 +149,18 @@ export default async function Pilotage({
     <>
       <section className="panneau-titre">
         <h1>Pilotage des résultats</h1>
-        <p>
-          Où en est l&apos;unité, ce qui attend une signature, où les résultats accrochent, sans aucun nom.
-          {conservation && (
-            <>
-              {" "}
-              La réussite au premier essai, question par question, est aux{" "}
-              <Link href="/admin/statistiques">Statistiques</Link>.
-            </>
-          )}
-        </p>
+        {!admin && (
+          <p>
+            Où en est l&apos;unité, ce qui attend une signature, où les résultats accrochent, sans aucun nom.
+            {conservation && (
+              <>
+                {" "}
+                La réussite au premier essai, question par question, est aux{" "}
+                <Link href="/admin/statistiques">Statistiques</Link>.
+              </>
+            )}
+          </p>
+        )}
       </section>
 
       {/* La barre de la banque (question 91, choix a, lot 3) ; le périmètre en clair dessous. */}
@@ -194,7 +217,7 @@ export default async function Pilotage({
             </Fragment>
           ))}
           {/* Venu de l'introduction (question 91) : ce que lit le tableau, sous le choix du périmètre. */}
-          {conservation && ". Lu sur les rapports émis, d'ordinaire l'essai qui réussit."}
+          {conservation && !admin && ". Lu sur les rapports émis, d'ordinaire l'essai qui réussit."}
         </p>
       </BarreFiltres>
 
@@ -247,6 +270,7 @@ export default async function Pilotage({
       </div>
 
       {!conservation ? (
+        admin ? null : (
         <p className="encart encart--attention">
           <strong>Les résultats ne sont pas enregistrés.</strong> Avec{" "}
           <code>CONSERVATION_RAPPORTS=aucune</code>, le rapport est construit sur le poste de
@@ -254,6 +278,7 @@ export default async function Pilotage({
           d&apos;agent. Ce tableau de bord ne montre donc que l&apos;état de la banque. Passer la
           variable à <code>pseudonyme</code> ouvre tout le reste — voir <code>docs/RGPD.md</code>.
         </p>
+        )
       ) : (
         <>
           <div className="duo-graphiques">
@@ -309,130 +334,163 @@ export default async function Pilotage({
             )}
           </section>
 
-          <section className="carte">
-            <div className="section-titre">
-              <h2>Questions les plus manquées</h2>
-              <span className="compte">{difficiles.length} question(s)</span>
-            </div>
-            <p className="legende">
-              Posées au moins 5 fois, réussies 60 % du temps ou moins. Conventions de lecture, pas
-              des normes : en dessous de cinq passages, un taux ne veut rien dire. Une question
-              massivement manquée interroge autant la formation que la question elle-même.
-            </p>
-            {difficiles.length === 0 ? (
-              <p className="legende">Aucune question ne ressort sur ce périmètre.</p>
-            ) : (
-              <ul className="liste-nue liste-questions-dures">
-                {difficiles.map((q) => (
-                  <li key={q.question_id}>
-                    <div className="etape-tete">
-                      <span className="etiquette etiquette--important">{q.taux} %</span>
-                      <span>{q.enonce || q.question_id}</span>
-                      <span className="legende" style={{ marginLeft: "auto" }}>
-                        {q.reussies} / {q.posees}
-                        {q.statut === null ? " · hors banque" : q.statut === "retire" ? " · retirée" : ""}
-                      </span>
-                    </div>
-                    <div className="barre-verdicts" style={{ height: 6 }} aria-hidden="true">
-                      <span style={{ width: `${q.taux}%`, background: TONS_VERDICT.acquis }} />
-                      <span style={{ width: `${100 - q.taux}%`, background: TONS_VERDICT.non_acquis }} />
-                    </div>
-                    {q.module_id && (
-                      <p className="legende" style={{ margin: ".25rem 0 0" }}>
-                        <Link href={`/admin/questions?module=${encodeURIComponent(q.module_id)}`}>
-                          Voir dans la banque
+          {admin ? (
+            <>
+              {/* Question 132 : les questions les plus manquées sont lues aux Statistiques, sur tous les essais. */}
+              <p className="liens-renvoi">
+                <Link href="/admin/statistiques">Questions les plus manquées : les Statistiques</Link>
+              </p>
+              <section className="carte">
+                <div className="section-titre">
+                  <h2>En attente d&apos;un acte</h2>
+                  <span className="compte">{attentes.length} rapport(s)</span>
+                </div>
+                <ul className="liens-attente">
+                  {ETAPES_EN_ATTENTE.map((e) => {
+                    const n = parEtape?.[e] ?? 0;
+                    const libelle = ETAPES_RAPPORT.find((x) => x.valeur === e)?.libelle.toLowerCase() ?? e;
+                    const params: [string, string][] = [["etape", e]];
+                    if (moduleId) params.push(["module", moduleId]);
+                    if (duRapports) params.push(["du", duRapports]);
+                    return (
+                      <li key={e}>
+                        <Link href={adresseFiltree("/admin/rapports", params)}>
+                          {n} {libelle}
                         </Link>
-                        {" · "}
-                        <Link href={`/admin/statistiques/${encodeURIComponent(q.module_id)}#q-${encodeURIComponent(q.question_id)}`}>
-                          Analyse de la question
-                        </Link>
-                      </p>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          <section className="carte">
-            <div className="section-titre">
-              <h2>En attente d&apos;un acte</h2>
-              <span className="compte">{attentes.length} rapport(s)</span>
-            </div>
-            {attentes.length === 0 ? (
-              <p className="legende">Rien n&apos;attend de signature sur ce périmètre.</p>
-            ) : (
-              <ul className="liste-nue">
-                {attentes.map((r) => {
-                  const a = attenteDe(r.statut, r.verdict_brut, r.arbitre);
-                  return (
-                    <li key={r.id} className="ligne-attente">
-                      <span className={"etiquette etiquette--important"}>
-                        {r.verrouille ? "Verrouillé" : a ? LIBELLES_ATTENTE[a] : "—"}
-                      </span>
-                      <Link href={`/admin/rapports/${r.id}`}>{r.numero}</Link>
-                      <span className="legende">
-                        <LienModule id={ouvrable(r.module_id)}>{r.module_titre}</LienModule>
-                      </span>
-                      <span className="legende" style={{ marginLeft: "auto" }}>
-                        {r.agent_identifiant} · émis le {r.emis_le.slice(0, 10)}
-                        {r.verrouille ? " · signalement ouvert sur le tirage" : ""}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
-
-          <section className="carte" id="anciennete">
-            <div className="section-titre">
-              <h2>Ancienneté des quiz validés</h2>
-              <span className="compte">
-                {depasses.length} de plus de {maintien.periodiciteMois} mois
-              </span>
-            </div>
-            <p className="legende">
-              Dernier rapport <strong>clos</strong> de chaque agent sur chaque module, et le temps
-              écoulé depuis. {maintien.activiteMinimale} Réévaluation de l&apos;habilitation tous les{" "}
-              {maintien.periodiciteMois / 12} ans.
-            </p>
-            <p className="legende">
-              <strong>Aucune échéance n&apos;est prononcée ici</strong> : les deux ans courent depuis
-              l&apos;habilitation prononcée par le pharmacien — étape 5, hors du site. Ce tableau dit
-              depuis combien de temps le quiz a été validé, rien de plus.
-            </p>
-            {anciennetes.length === 0 ? (
-              <p className="legende">Aucun quiz validé sur ce périmètre.</p>
-            ) : (
-              <ul className="liste-nue">
-                {[...anciennetes]
-                  .sort((a, b) => b.mois - a.mois)
-                  .map((l) => (
-                    <li key={`${l.agent_identifiant}-${l.module_id}`} className="ligne-attente">
-                      <span
-                        className={`etiquette ${l.mois >= maintien.periodiciteMois ? "etiquette--important" : "etiquette--neutre"}`}
-                      >
-                        {libelleAnciennete(l.mois)}
-                      </span>
-                      <code>{l.agent_identifiant}</code>
-                      <span className="legende">
-                        <LienModule id={ouvrable(l.module_id)}>{l.module_titre}</LienModule>
-                      </span>
-                      <span className="legende" style={{ marginLeft: "auto" }}>
-                        {l.critere_id ?? "—"} · validé le {l.dernier_le.slice(0, 10)}
-                      </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            </>
+          ) : (
+            <>
+            <section className="carte">
+              <div className="section-titre">
+                <h2>Questions les plus manquées</h2>
+                <span className="compte">{difficiles.length} question(s)</span>
+              </div>
+              <p className="legende">
+                Posées au moins 5 fois, réussies 60 % du temps ou moins. Conventions de lecture, pas
+                des normes : en dessous de cinq passages, un taux ne veut rien dire. Une question
+                massivement manquée interroge autant la formation que la question elle-même.
+              </p>
+              {difficiles.length === 0 ? (
+                <p className="legende">Aucune question ne ressort sur ce périmètre.</p>
+              ) : (
+                <ul className="liste-nue liste-questions-dures">
+                  {difficiles.map((q) => (
+                    <li key={q.question_id}>
+                      <div className="etape-tete">
+                        <span className="etiquette etiquette--important">{q.taux} %</span>
+                        <span>{q.enonce || q.question_id}</span>
+                        <span className="legende" style={{ marginLeft: "auto" }}>
+                          {q.reussies} / {q.posees}
+                          {q.statut === null ? " · hors banque" : q.statut === "retire" ? " · retirée" : ""}
+                        </span>
+                      </div>
+                      <div className="barre-verdicts" style={{ height: 6 }} aria-hidden="true">
+                        <span style={{ width: `${q.taux}%`, background: TONS_VERDICT.acquis }} />
+                        <span style={{ width: `${100 - q.taux}%`, background: TONS_VERDICT.non_acquis }} />
+                      </div>
+                      {q.module_id && (
+                        <p className="legende" style={{ margin: ".25rem 0 0" }}>
+                          <Link href={`/admin/questions?module=${encodeURIComponent(q.module_id)}`}>
+                            Voir dans la banque
+                          </Link>
+                          {" · "}
+                          <Link href={`/admin/statistiques/${encodeURIComponent(q.module_id)}#q-${encodeURIComponent(q.question_id)}`}>
+                            Analyse de la question
+                          </Link>
+                        </p>
+                      )}
                     </li>
                   ))}
-              </ul>
-            )}
-          </section>
+                </ul>
+              )}
+            </section>
 
-          <p className="legende">
-            Le détail par agent et par critère est sur <Link href="/admin/personnel">Personnel</Link> ;
-            les rapports eux-mêmes sur <Link href="/admin/rapports">Rapports</Link>.
-            {session?.role !== "admin" && " La purge et le journal sont réservés à l'administration."}
-          </p>
+            <section className="carte">
+              <div className="section-titre">
+                <h2>En attente d&apos;un acte</h2>
+                <span className="compte">{attentes.length} rapport(s)</span>
+              </div>
+              {attentes.length === 0 ? (
+                <p className="legende">Rien n&apos;attend de signature sur ce périmètre.</p>
+              ) : (
+                <ul className="liste-nue">
+                  {attentes.map((r) => {
+                    const a = attenteDe(r.statut, r.verdict_brut, r.arbitre);
+                    return (
+                      <li key={r.id} className="ligne-attente">
+                        <span className={"etiquette etiquette--important"}>
+                          {r.verrouille ? "Verrouillé" : a ? LIBELLES_ATTENTE[a] : "—"}
+                        </span>
+                        <Link href={`/admin/rapports/${r.id}`}>{r.numero}</Link>
+                        <span className="legende">
+                          <LienModule id={ouvrable(r.module_id)}>{r.module_titre}</LienModule>
+                        </span>
+                        <span className="legende" style={{ marginLeft: "auto" }}>
+                          {r.agent_identifiant} · émis le {r.emis_le.slice(0, 10)}
+                          {r.verrouille ? " · signalement ouvert sur le tirage" : ""}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </section>
+
+            <section className="carte" id="anciennete">
+              <div className="section-titre">
+                <h2>Ancienneté des quiz validés</h2>
+                <span className="compte">
+                  {depasses.length} de plus de {maintien.periodiciteMois} mois
+                </span>
+              </div>
+              <p className="legende">
+                Dernier rapport <strong>clos</strong> de chaque agent sur chaque module, et le temps
+                écoulé depuis. {maintien.activiteMinimale} Réévaluation de l&apos;habilitation tous les{" "}
+                {maintien.periodiciteMois / 12} ans.
+              </p>
+              <p className="legende">
+                <strong>Aucune échéance n&apos;est prononcée ici</strong> : les deux ans courent depuis
+                l&apos;habilitation prononcée par le pharmacien — étape 5, hors du site. Ce tableau dit
+                depuis combien de temps le quiz a été validé, rien de plus.
+              </p>
+              {anciennetes.length === 0 ? (
+                <p className="legende">Aucun quiz validé sur ce périmètre.</p>
+              ) : (
+                <ul className="liste-nue">
+                  {[...anciennetes]
+                    .sort((a, b) => b.mois - a.mois)
+                    .map((l) => (
+                      <li key={`${l.agent_identifiant}-${l.module_id}`} className="ligne-attente">
+                        <span
+                          className={`etiquette ${l.mois >= maintien.periodiciteMois ? "etiquette--important" : "etiquette--neutre"}`}
+                        >
+                          {libelleAnciennete(l.mois)}
+                        </span>
+                        <code>{l.agent_identifiant}</code>
+                        <span className="legende">
+                          <LienModule id={ouvrable(l.module_id)}>{l.module_titre}</LienModule>
+                        </span>
+                        <span className="legende" style={{ marginLeft: "auto" }}>
+                          {l.critere_id ?? "—"} · validé le {l.dernier_le.slice(0, 10)}
+                        </span>
+                      </li>
+                    ))}
+                </ul>
+              )}
+            </section>
+
+            <p className="legende">
+              Le détail par agent et par critère est sur <Link href="/admin/personnel">Personnel</Link> ;
+              les rapports eux-mêmes sur <Link href="/admin/rapports">Rapports</Link>.
+              {session?.role !== "admin" && " La purge et le journal sont réservés à l'administration."}
+            </p>
+            </>
+          )}
         </>
       )}
     </>

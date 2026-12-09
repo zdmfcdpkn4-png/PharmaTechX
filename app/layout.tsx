@@ -18,6 +18,7 @@ import { Introduction } from "@/components/Introduction";
 import { VeilleInactivite } from "@/components/VeilleInactivite";
 import { TutorielProvider } from "@/components/Tutoriel";
 import { etapesTutoriel } from "@/content/tutoriel";
+import { groupesGestion, sousMenusAdministration } from "@/content/menu-gestion";
 import { fileNonVide, itemsAFaire, AUCUN_COMPTE } from "@/content/acces-rapide";
 import { etapes as etapesHabilitation } from "@/content/habilitation";
 import { questionsRenseignees } from "@/content/en-cours";
@@ -139,56 +140,18 @@ export default async function RootLayout({
     { id: "reperes", titre: "Repères", tete: true, liens: [{ href: "/reperes", libelle: "Dispositif, barème, questions" }] },
     { id: "rgpd", titre: "RGPD", onglet: true, liens: [{ href: "/donnees-personnelles", libelle: "Vos données et vos droits" }] },
   ];
-  const groupes: GroupeRail[] = vue ? groupesPoste : [
-    // Accueil en tête du menu (question 91, choix a) : le chemin de l'agent, le circuit de la gestion.
-    {
-      id: "accueil",
-      titre: "Accueil",
-      tete: true,
-      liens: [{ href: "/accueil", libelle: gestionnaire ? "Le circuit" : "Mon habilitation" }],
-    },
-    {
-      id: "formation",
-      titre: "Formation",
-      liens: [
-        { href: "/#modules", libelle: "Mes modules" },
-        // Hors de la vue de l'agent, la session compose son programme.
-        { href: "/#composer", libelle: "Composer le programme" },
-        ...(progressionVisible
-          ? [{ href: "/#progression", libelle: "Ma progression", indice: ratt?.identifiant }]
-          : []),
-        { href: "/#rapport", libelle: conservation ? "Mes évaluations" : "Rapport de session" },
-      ],
-    },
-    {
-      id: "reperes",
-      titre: "Repères",
-      liens: [
-        { href: "/reperes#dispositif", libelle: "Le dispositif" },
-        { href: "/reperes#evaluation", libelle: "L'évaluation et son barème" },
-        { href: "/reperes#programme", libelle: "Programme complet" },
-        { href: "/reperes#niveaux", libelle: "Conditions des niveaux" },
-        // Schémas du rattachement des questions (question 87, choix a), rangés dans les Repères
-        // le 02/10/2026 : la page reste réservée au tutorat et à l'administration, l'entrée aussi.
-        // Espace insécable : le « ? » ne passe pas seul à la ligne.
-        ...(gestionnaire
-          ? [{ href: "/admin/rattachement-questions", libelle: "Comment sont rattachées les questions\u00a0?" }]
-          : []),
-        { href: "/reperes#questions", libelle: "Questions fréquentes" },
-      ],
-    },
-    // Onglet RGPD (22/09/2026, « circonscrire tout le RGPD dans un onglet
-    // spécifique ») : toute l'information sur les données tient dans cette
-    // page, et plus aucun écran n'en porte de ligne. Le volet et l'accès
-    // rapide sont présents sur chaque page : l'information reste à un geste
-    // (lignes directrices WP260 sur la transparence, § 11).
-    {
-      id: "rgpd",
-      titre: "RGPD",
-      onglet: true,
-      liens: [{ href: "/donnees-personnelles", libelle: "Vos données et vos droits" }],
-    },
-  ];
+  // Hors de la vue de l'agent : accueil, formation, repères, RGPD (`content/menu-gestion.ts`). Pour
+  // l'administration (question 128, choix a), le groupe Formation ne reste que dans la recherche « Aller à ».
+  const roleGestion = gestionnaire && session ? (session.role as "tuteur" | "admin") : null;
+  const groupes: GroupeRail[] = vue
+    ? groupesPoste
+    : groupesGestion({
+        role: roleGestion,
+        conservation,
+        progressionVisible,
+        identifiant: ratt?.identifiant,
+        comptes: { signalements: 0, contenusAVerifier: 0, actesRapports: 0 },
+      });
 
   // ─────────────────────────────────────────── file d'attente (paquet A)
   // Les compteurs viennent des fonctions qui alimentent déjà les écrans
@@ -234,113 +197,20 @@ export default async function RootLayout({
       });
     }
   }
-  // Sous-parties par usage (19/09/2026, choix b) : ce qu'on consulte, ce
-  // qu'on fabrique — questions, puis modules —, ce qu'on règle. L'ordre suit la fréquence d'ouverture,
-  // pas l'ordre d'écriture des écrans.
-  const administration: GroupeRail | null = gestionnaire
+  // Sous-parties par usage (19/09/2026, choix b) : ce qu'on consulte, ce qu'on fabrique — questions, puis
+  // modules —, ce qu'on règle. Composées par `content/menu-gestion.ts` ; pour l'administration, le menu allégé
+  // de la question 128.
+  const administration: GroupeRail | null = roleGestion
     ? {
         id: "administration",
         titre: "Administration",
-        sous: [
-          {
-            titre: "Suivi",
-            // Pictogramme de l'intitulé, dans le volet et dans « Aller à » (question 77, choix a).
-            picto: "suivi",
-            liens: [
-              { href: "/admin/pilotage", libelle: "Pilotage" },
-              // Statistiques de réussite (question 78, choix a) : sans conservation, aucun essai à analyser.
-              ...(conservation ? [{ href: "/admin/statistiques", libelle: "Statistiques" }] : []),
-              ...(conservation
-                ? [{ href: "/admin/rapports", libelle: "Rapports", compte: actesRapports }]
-                : []),
-              {
-                href: "/admin/signalements",
-                libelle: "Signalements",
-                compte: signalementsOuverts,
-              },
-              // Le journal se lit comme le pilotage ; il ne règle rien (question 91, choix a).
-              ...(session?.role === "admin" ? [{ href: "/admin/journal", libelle: "Journal" }] : []),
-            ],
-          },
-          // Équipe (question 91, choix a) : créer le code d'un nouvel arrivant revient chaque semaine ;
-          // il était sous Réglages, sous le nom « Accès ».
-          {
-            titre: "Équipe",
-            picto: "equipe",
-            liens: [
-              { href: "/admin", libelle: "Codes d'accès" },
-              ...(conservation ? [{ href: "/admin/personnel", libelle: "Personnel" }] : []),
-            ],
-          },
-          // « Contenu » portait huit liens, le plus long bloc du volet ouvert :
-          // coupé en deux sous-menus de quatre (audit du 22/09/2026).
-          {
-            titre: "Questions",
-            picto: "questions",
-            liens: [
-              { href: "/admin/questions", libelle: "Banque de questions" },
-              // La banque filtrée (question 89, lot 2) : le compteur va à ce qu'il compte, les questions
-              // et fiches à vérifier. « Signalées » n'en porte pas : Suivi › Signalements compte déjà les
-              // signalements ouverts, et deux chiffres pour la même file se contrediraient.
-              {
-                href: "/admin/questions?statut=a_verifier",
-                libelle: "À vérifier",
-                compte: comptes.contenusAVerifier,
-              },
-              { href: "/admin/questions?signalees=1", libelle: "Signalées" },
-              { href: "/admin/questions/import", libelle: "Déposer des questions" },
-              { href: "/admin/questions/nouvelle", libelle: "Écrire une question" },
-              { href: "/admin/questions/situations", libelle: "Mises en situation" },
-            ],
-          },
-          {
-            titre: "Modules",
-            picto: "modules",
-            liens: [
-              { href: "/admin/modules", libelle: "Modules" },
-              { href: "/admin/documents", libelle: "Documents" },
-              // Mode test (24/09/2026), sur sa page depuis la question 91 : il essaie le programme, pas une question.
-              { href: "/admin/essai", libelle: "Tester en apprenant" },
-            ],
-          },
-          // Squelette de la formation (question 81, choix a, 26/09/2026) : tout ce
-          // qui compose la formation, en un sous-menu. Droits inchangés : le
-          // tutorat garde l'ordre et les programmes, et lit les filières. Les
-          // schémas du rattachement des questions sont passés aux Repères le 02/10/2026.
-          {
-            titre: "Squelette",
-            picto: "squelette",
-            liens: [
-              { href: "/admin/filieres", libelle: "Filières" },
-              ...(session?.role === "admin"
-                ? [
-                    { href: "/admin/niveaux", libelle: "Niveaux" },
-                    { href: "/admin/blocs", libelle: "Blocs et critères" },
-                    { href: "/admin/niveaux-questions", libelle: "Niveaux des questions" },
-                    { href: "/admin/rattachement", libelle: "Rattachement des modules" },
-                  ]
-                : []),
-              { href: "/admin/ordonnancement", libelle: "Ordre" },
-              { href: "/admin/programmes", libelle: "Programmes à la carte" },
-            ],
-          },
-          // Réglages garde le barème et la signature, réservés à l'administration : vide pour le tutorat, il
-          // quitte son menu (question 91, choix a).
-          ...(session?.role === "admin"
-            ? [
-                {
-                  titre: "Réglages",
-                  picto: "reglages" as const,
-                  liens: [
-                    { href: "/admin/bareme", libelle: "Barème" },
-                    { href: "/admin/signature", libelle: "Signature" },
-                    // Les encadrés jaunes du site, renseignés depuis le site (02/10/2026).
-                    { href: "/admin/complements", libelle: "À compléter" },
-                  ],
-                },
-              ]
-            : []),
-        ],
+        sous: sousMenusAdministration({
+          role: roleGestion,
+          conservation,
+          progressionVisible,
+          identifiant: ratt?.identifiant,
+          comptes: { signalements: signalementsOuverts, contenusAVerifier: comptes.contenusAVerifier, actesRapports },
+        }),
       }
     : null;
 

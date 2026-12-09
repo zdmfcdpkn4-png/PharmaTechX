@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getSession } from "@/lib/auth";
 import { conservationActive } from "@/lib/config";
 import { LIBELLES_COURTS_VERDICT } from "@/lib/decision";
 import { listerAgents } from "@/lib/agents";
@@ -13,6 +14,7 @@ import { moduleOuvrable } from "../questions/commun";
 import { BarreFiltres } from "@/components/BarreFiltres";
 import { VERDICTS_RAPPORT, ligneRepertoireRetenue, lireFiltrePersonnel } from "@/content/filtres-listes";
 import { adresseDuFiltre } from "@/content/filtres";
+import { OngletsPersonnel } from "@/components/OngletsPersonnel";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +53,15 @@ export default async function Personnel({
       </>
     );
   }
-  const [toutes, agents, modules] = await Promise.all([repertoirePersonnel(), listerAgents(), getTousModulesAvecDeposes()]);
+  const [toutes, agents, modules, session] = await Promise.all([
+    repertoirePersonnel(),
+    listerAgents(),
+    getTousModulesAvecDeposes(),
+    getSession(),
+  ]);
+  // Lot 4 (question 105) : pour l'administration, les onglets de Personnel et plus de notice (question 123) ;
+  // le tutorat garde son écran.
+  const admin = session?.role === "admin";
   // Filtres du répertoire (question 91, choix a, lot 3) : la barre de la banque. La recherche garde son
   // paramètre (`agent`) et sa lecture : « ag 1 » vaut AG-001.
   const criteresVus = [...new Set(toutes.map((l) => l.critere))].sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
@@ -69,14 +79,17 @@ export default async function Personnel({
     <>
       <section className="panneau-titre">
         <h1>Personnel &amp; historique</h1>
-        <p>
-          Pour chaque agent, désigné par son seul identifiant, le dernier rapport de chaque critère et son verdict.
-          L&apos;habilitation se prononce hors du site, sur la fiche d&apos;habilitation.
-        </p>
+        {!admin && (
+          <p>
+            Pour chaque agent, désigné par son seul identifiant, le dernier rapport de chaque critère et son verdict.
+            L&apos;habilitation se prononce hors du site, sur la fiche d&apos;habilitation.
+          </p>
+        )}
         <div className="actions" style={{ marginTop: 0 }}>
           <a href="/admin/personnel/repertoire.csv" className="bouton bouton--secondaire">Exporter le répertoire (CSV)</a>
         </div>
       </section>
+      {admin && <OngletsPersonnel courant="/admin/personnel" />}
 
       {message && <p className="encart encart--ok" role="status">{message}</p>}
 
@@ -86,21 +99,29 @@ export default async function Personnel({
         <span className="compte">{agents.length} identifiant{agents.length > 1 ? "s" : ""} · {agents.filter((a) => a.actif).length} actif{agents.filter((a) => a.actif).length > 1 ? "s" : ""}</span>
       </div>
       <section className="carte">
-        <p className="legende">
-          Le site génère l&apos;identifiant (AG-001, AG-002…) ; la correspondance avec les personnes est tenue par le
-          pharmacien responsable, hors du site. Un identifiant se clôt au départ de
-          l&apos;agent ; il ne se supprime pas tant que des rapports s&apos;y rattachent. L&apos;agent
-          rattache sa progression avec un code personnel qu&apos;il choisit (question 11) ; oublié,
-          il se réinitialise ici. L&apos;identifiant ouvre la fiche de l&apos;agent : ses traces, et le parcours que
-          le tutorat lui compose (question 103) — la colonne « Parcours » y mène aussi.
-        </p>
+        {/* La correspondance tenue hors du site reste à l'écran (questions 28 et 123). */}
+        {admin ? (
+          <p className="legende">
+            Le site génère l&apos;identifiant (AG-001, AG-002…) ; la correspondance avec les personnes est tenue par le
+            pharmacien responsable, hors du site.
+          </p>
+        ) : (
+          <p className="legende">
+            Le site génère l&apos;identifiant (AG-001, AG-002…) ; la correspondance avec les personnes est tenue par le
+            pharmacien responsable, hors du site. Un identifiant se clôt au départ de
+            l&apos;agent ; il ne se supprime pas tant que des rapports s&apos;y rattachent. L&apos;agent
+            rattache sa progression avec un code personnel qu&apos;il choisit (question 11) ; oublié,
+            il se réinitialise ici. L&apos;identifiant ouvre la fiche de l&apos;agent : ses traces, et le parcours que
+            le tutorat lui compose (question 103) — la colonne « Parcours » y mène aussi.
+          </p>
+        )}
         <form action={actionCreerAgent}>
           <div className="actions" style={{ marginTop: 0 }}>
             <BoutonEnvoi>Créer un identifiant</BoutonEnvoi>
           </div>
         </form>
         {agents.length > 0 && (
-          <table className="tableau" style={{ marginTop: "1rem" }}>
+          <table className="tableau tableau-agents" style={{ marginTop: "1rem" }}>
             <thead>
               <tr><th>Identifiant</th><th>Créé le</th><th>État</th><th>Code de poste</th><th>Parcours</th><th>Rapports</th><th>Progression</th><th>Code personnel</th><th></th></tr>
             </thead>
@@ -119,7 +140,7 @@ export default async function Personnel({
                   </td>
                   {/* Codes reliés à l'identifiant (question 99, choix a) ; vide : il se rattache sous un code partagé. Un code de
                       tutorat relié (question 104) : l'identifiant d'un tuteur, supervisé par les pharmaciens. */}
-                  <td>
+                  <td className="tableau-agents-codes">
                     {a.codes_relies.length > 0 ? (
                       <>
                         {a.codes_relies.join(", ")}

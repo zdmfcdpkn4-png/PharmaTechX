@@ -89,6 +89,8 @@ interface Entree {
   administration?: { groupe: string; sousMenu: string };
   /** Pictogramme du thème (question 77) : celui du groupe, du sous-menu ou de l'entrée directe. */
   picto?: ThemeMenu;
+  /** Lien retiré du menu, proposé par la seule recherche (question 128). */
+  rechercheSeule?: boolean;
 }
 
 const sansAccent = (s: string) =>
@@ -114,7 +116,7 @@ function entreesDuVolet(groupes: GroupeRail[], administration: GroupeRail | null
     }
     const repli = { cle: g.id, porteLaPage: groupePorteLaPage(g.id, chemin) };
     for (const l of g.liens ?? []) {
-      out.push({ cle: `${g.id}:${l.href}`, zone: "aller", libelle: l.libelle, href: l.href, groupe: g.titre, repli, picto: g.id });
+      out.push({ cle: `${g.id}:${l.href}`, zone: "aller", libelle: l.libelle, href: l.href, groupe: g.titre, repli, picto: g.id, rechercheSeule: l.rechercheSeule });
     }
     for (const s of g.sous ?? []) {
       // Un sous-menu d'administration est un groupe du Menu, ouvert s'il porte
@@ -129,6 +131,7 @@ function entreesDuVolet(groupes: GroupeRail[], administration: GroupeRail | null
           groupe: `${g.titre} · ${s.titre}`,
           repli: repliSous,
           picto: s.picto,
+          rechercheSeule: l.rechercheSeule,
           ...(g.id === "administration" ? { administration: { groupe: g.titre, sousMenu: s.titre } } : {}),
         });
       }
@@ -212,7 +215,8 @@ export function AccesRapide({
   const recherche = filtre.trim() !== "";
   const visibles = useMemo(() => {
     const q = sansAccent(filtre.trim());
-    if (!q) return toutes;
+    // Hors d'une recherche, les liens retirés du menu (question 128) ne se montrent pas.
+    if (!q) return toutes.filter((e) => !e.rechercheSeule);
     return toutes.filter((e) => sansAccent(`${e.libelle} ${e.groupe ?? ""}`).includes(q));
   }, [toutes, filtre]);
 

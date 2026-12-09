@@ -5,6 +5,8 @@ import { requete, sql, sqlSur, transaction, type Role } from "./db";
 import { formaterNumeroRapport } from "./schema";
 import { motifCible } from "./journal-filtre";
 import { decider, verdictFinal, type Decision, type Verdict } from "./decision";
+import { DECISION_RAPPORT, ETAPE_RAPPORT, INSTANT_CURSEUR, VERDICT_RETENU_RAPPORT } from "./verdict-sql";
+import { PAGE_RAPPORTS, type Curseur, type EtapeRapport } from "@/content/filtres-listes";
 import type { ResultatEvaluation } from "@/app/api/evaluation/route";
 
 /**
@@ -232,6 +234,93 @@ export async function listerRapports(filtre: FiltreListeRapports = {}): Promise<
     [filtre.statut ?? null, filtre.moduleId ?? null, motif, filtre.du ?? null, filtre.au ?? null],
   );
   return r.rows;
+}
+
+/**
+ * Une page de la liste des rapports (question 133, choix b) : tous les filtres
+ * dans la requête — l'étape fine et le verdict retenu compris, calculés en base
+ * comme la page les affiche (`lib/verdict-sql.ts`) —, des plus récents aux plus
+ * anciens, `taille` lignes après le curseur. Le nombre total retenu se compte
+ * sous les mêmes filtres. Toutes les valeurs passent en paramètres.
+ */
+export interface FiltrePageRapports extends FiltreListeRapports {
+  etape?: EtapeRapport;
+  verdict?: Verdict;
+}
+
+export interface PageRapports {
+  rapports: LigneRapport[];
+  /** Rapports retenus par les filtres, toutes pages confondues. */
+  total: number;
+  /** Curseur de la page suivante ; null sur la dernière. */
+  suite: Curseur | null;
+}
+
+/** `WITH` commun : chaque rapport avec son étape et son verdict retenu, sous les filtres. `$1`…`$7`. */
+const RAPPORTS_FILTRES = `WITH x AS (
+    SELECT r.*, ${ETAPE_RAPPORT} AS etape, ${VERDICT_RETENU_RAPPORT} AS verdict_retenu
+    FROM rapports r ${DECISION_RAPPORT}
+    WHERE ($1::text IS NULL OR r.module_id = $1)
+      AND ($2::text IS NULL OR r.numero ILIKE $2 OR r.agent_identifiant ILIKE $2)
+      AND ($3::date IS NULL OR r.emis_le >= ($3::date::timestamp AT TIME ZONE 'Europe/Paris'))
+      AND ($4::date IS NULL OR r.emis_le < (($4::date + 1)::timestamp AT TIME ZONE 'Europe/Paris'))
+      AND ($5::text IS NULL OR r.statut = $5)
+  ), retenus AS (
+    SELECT * FROM x WHERE ($6::text IS NULL OR etape = $6) AND ($7::text IS NULL OR verdict_retenu = $7)
+  )`;
+
+function valeursFiltres(f: FiltrePageRapports): unknown[] {
+  return [
+    f.moduleId ?? null,
+    f.q ? motifCible(f.q) : null,
+    f.du ?? null,
+    f.au ?? null,
+    f.statut ?? null,
+    f.etape ?? null,
+    f.verdict ?? null,
+  ];
+}
+
+export async function pageRapports(
+  filtre: FiltrePageRapports,
+  curseur: Curseur | null,
+  taille: number = PAGE_RAPPORTS,
+): Promise<PageRapports> {
+  // Bornes : une page d'au moins une ligne, jamais plus que la page de l'écran.
+  const n = Math.min(Math.max(1, Math.floor(taille) || 1), PAGE_RAPPORTS);
+  const valeurs = valeursFiltres(filtre);
+  const [lignes, total] = await Promise.all([
+    direct<LigneRapport & { curseur: string }>(
+      `${RAPPORTS_FILTRES}
+       SELECT ${COLONNES_RAPPORT}, ${INSTANT_CURSEUR("emis_le")} AS curseur FROM retenus
+       WHERE ($8::timestamptz IS NULL OR (emis_le, id) < ($8::timestamptz, $9::text))
+       ORDER BY emis_le DESC, id DESC LIMIT $10`,
+      [...valeurs, curseur?.le ?? null, curseur?.cle ?? null, n + 1],
+    ),
+    direct<{ n: number }>(`${RAPPORTS_FILTRES} SELECT COUNT(*)::int AS n FROM retenus`, valeurs),
+  ]);
+  const page = lignes.rows.slice(0, n);
+  const derniere = page[page.length - 1];
+  return {
+    rapports: page,
+    total: total.rows[0]?.n ?? 0,
+    suite: lignes.rows.length > n && derniere ? { le: derniere.curseur, cle: derniere.id } : null,
+  };
+}
+
+/**
+ * Rapports à chaque étape, sous les filtres de la liste (module, recherche,
+ * période) : les nombres de son filtre « Statut », et le lien chiffré du
+ * Pilotage (question 132), qui mène à la liste filtrée qu'il compte.
+ */
+export async function comptesParEtape(filtre: FiltreListeRapports = {}): Promise<Record<EtapeRapport, number>> {
+  const r = await direct<{ etape: EtapeRapport; n: number }>(
+    `${RAPPORTS_FILTRES} SELECT etape, COUNT(*)::int AS n FROM retenus GROUP BY etape`,
+    valeursFiltres({ ...filtre, statut: undefined }),
+  );
+  const out: Record<EtapeRapport, number> = { a_arbitrer: 0, a_viser_tuteur: 0, a_viser_pharmacien: 0, clos: 0, annule: 0 };
+  for (const l of r.rows) out[l.etape] = l.n;
+  return out;
 }
 
 /** Les modules qui ont des rapports, avec leur nombre : la liste du filtre « Module » (question 91, lot 3). */

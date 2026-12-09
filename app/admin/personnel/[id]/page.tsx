@@ -86,6 +86,7 @@ export default async function ProgressionAgent({
   // est celui d'un tuteur ; son parcours et son code personnel relèvent d'un code d'administration.
   const estTuteur = agent.codes_tutorat.length > 0;
   const peutAgir = supervisionAdmise(session?.role ?? "poste", estTuteur);
+  const admin = session?.role === "admin";
   const nbPurge = Number(p.n ?? 0);
   const nbFermes = Number(p.f ?? 0);
   const nbHors = Number(p.h ?? 0);
@@ -103,11 +104,14 @@ export default async function ProgressionAgent({
       </p>
       <section className="panneau-titre">
         <h1>Progression de {agent.identifiant}</h1>
-        <p>
-          Traces conservées sous cet identifiant depuis qu&apos;il rattache sa progression (question 11, choix c) :
-          évaluations avec leur résultat scellé, entraînements terminés, modules lus. Les rapports émis restent dans
-          Rapports, quoi qu&apos;il arrive à ces traces.
-        </p>
+        {/* Lot 4 (questions 105 et 123) : pour l'administration, plus de notice ; le tutorat garde son écran. */}
+        {!admin && (
+          <p>
+            Traces conservées sous cet identifiant depuis qu&apos;il rattache sa progression (question 11, choix c) :
+            évaluations avec leur résultat scellé, entraînements terminés, modules lus. Les rapports émis restent dans
+            Rapports, quoi qu&apos;il arrive à ces traces.
+          </p>
+        )}
       </section>
 
       {p.ok === "purge" && <p className="encart encart--ok">Progression purgée : {p.n ?? "0"} ligne(s) effacée(s).</p>}
@@ -198,18 +202,23 @@ export default async function ProgressionAgent({
                     `${c.libelle}${c.role === "tuteur" ? " (tutorat)" : ""}${c.filiere ? ` — ${c.filiere}` : ""}${c.niveau ? ` · ${c.niveau}` : ""}`,
                 ),
               )}
-              .{estTuteur ? " Identifiant d'un tuteur : son parcours, son code personnel et ses rapports relèvent des pharmaciens." : ""}{" "}
-              La liste propose les modules que ce code lui ouvre, chacun avec son avancement — la dernière trace
-              conservée : verdict de la dernière évaluation, avant arbitrage, sinon entraînement, sinon lecture.
-              {parcours
-                ? " Les modules cochés « au parcours » sont ceux que l'agent voit, dans cet ordre."
-                : " Sans parcours fixé, tous sont cochés « au parcours » : c'est ce que l'agent voit aujourd'hui."}{" "}
-              Rangez-les et enregistrez : l&apos;ordre est conseillé à l&apos;agent, qui peut faire autrement. Un module
-              qu&apos;il ne doit pas encore ouvrir se coche « fermé » : il le verra grisé jusqu&apos;à ce que vous le
-              rouvriez. Un module qui ne lui est pas nécessaire se décoche : il ne lui est plus proposé, et sa place dans la
-              liste ne compte plus. Au besoin, un module hors du périmètre de son code s&apos;ajoute à la liste, et entre au
-              parcours comme les autres. Une fois le parcours fixé, un module publié plus tard dans le programme de son
-              code ne lui est pas proposé tant que vous ne le cochez pas ici.
+              .{estTuteur ? " Identifiant d'un tuteur : son parcours, son code personnel et ses rapports relèvent des pharmaciens." : ""}
+              {!admin && (
+                <>
+                  {" "}
+                  La liste propose les modules que ce code lui ouvre, chacun avec son avancement — la dernière trace
+                  conservée : verdict de la dernière évaluation, avant arbitrage, sinon entraînement, sinon lecture.
+                  {parcours
+                    ? " Les modules cochés « au parcours » sont ceux que l'agent voit, dans cet ordre."
+                    : " Sans parcours fixé, tous sont cochés « au parcours » : c'est ce que l'agent voit aujourd'hui."}{" "}
+                  Rangez-les et enregistrez : l&apos;ordre est conseillé à l&apos;agent, qui peut faire autrement. Un module
+                  qu&apos;il ne doit pas encore ouvrir se coche « fermé » : il le verra grisé jusqu&apos;à ce que vous le
+                  rouvriez. Un module qui ne lui est pas nécessaire se décoche : il ne lui est plus proposé, et sa place dans la
+                  liste ne compte plus. Au besoin, un module hors du périmètre de son code s&apos;ajoute à la liste, et entre au
+                  parcours comme les autres. Une fois le parcours fixé, un module publié plus tard dans le programme de son
+                  code ne lui est pas proposé tant que vous ne le cochez pas ici.
+                </>
+              )}
             </p>
             {/* La clé suit le parcours enregistré : après « Enregistrer » ou « Retirer », le composeur repart de
                 ce que la base contient, et non de l'état que la page gardait en mémoire. */}

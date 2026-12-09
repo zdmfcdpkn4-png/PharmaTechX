@@ -13,6 +13,8 @@ import {
 import { lireNomsNiveaux } from "@/lib/niveaux-questions-db";
 import { libellesDe } from "@/content/niveaux-questions";
 import { actionEnregistrerBareme, actionRetablirBareme } from "./actions";
+import { modeConservation } from "@/lib/config";
+import { modeStockage } from "@/lib/stockage";
 
 export const dynamic = "force-dynamic";
 
@@ -112,6 +114,7 @@ export default async function Bareme({ searchParams }: { searchParams: Promise<{
   const p = await searchParams;
   const [bareme, info, noms] = await Promise.all([lireBareme(), infoBareme(), lireNomsNiveaux()]);
   const d = BAREME_DEFAUT;
+  const stockage = modeStockage();
 
   return (
     <>
@@ -120,6 +123,15 @@ export default async function Bareme({ searchParams }: { searchParams: Promise<{
         <p>
           Les règles de notation et de décision, copiées dans chaque résultat scellé. Une évaluation déjà passée garde le
           barème de son époque.
+        </p>
+        {/* Venu de l'accueil de l'administration (question 113, choix a) : stockage et conservation, dits ici. */}
+        <p className="legende" style={{ margin: 0 }}>
+          Stockage des documents : {stockage === "blob" ? "Vercel Blob" : stockage === "base" ? "base de données" : "aucun"} ·
+          conservation des rapports :{" "}
+          {modeConservation() === "pseudonyme"
+            ? "pseudonyme (rapports sous identifiant d'agent, circuit de visas)"
+            : "aucune (rapport téléchargé, signature papier)"}
+          .
         </p>
       </section>
 

@@ -20,7 +20,9 @@
  *      `peutArbitrer`), et l'administration l'exerce aussi. Les deux profils
  *      portent donc la même liste, dans le même ordre ; seuls les compteurs
  *      diffèrent, parce que le visa du pharmacien demande un code
- *      d'administration.
+ *      d'administration — et, depuis la question 132 (09/12/2026), l'adresse
+ *      des quiz anciens : Personnel pour l'administration, le Pilotage pour
+ *      le tutorat.
  */
 export type ProfilAcces = "poste" | "tuteur" | "admin";
 
@@ -82,7 +84,8 @@ const ORDRE: Record<ProfilAcces, DefinitionItem[]> = {
     { cle: "verdictsAArbitrer", libelle: "Verdicts à arbitrer", href: "/admin/rapports", conservation: true },
     { cle: "signalements", libelle: "Signalements ouverts", href: "/admin/signalements" },
     { cle: "contenusAVerifier", libelle: "Questions et fiches à vérifier", href: "/admin/questions?statut=a_verifier" },
-    { cle: "quizAnciens", libelle: "Quiz de plus de 24 mois", href: "/admin/pilotage#anciennete", conservation: true },
+    // Pilotage resserré (question 132, choix a) : pour l'administration, l'ancienneté des quiz est dans Personnel.
+    { cle: "quizAnciens", libelle: "Quiz de plus de 24 mois", href: "/admin/personnel/anciennete", conservation: true },
   ],
 };
 

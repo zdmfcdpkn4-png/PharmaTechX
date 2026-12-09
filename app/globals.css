@@ -2612,7 +2612,10 @@ details.sources li { font-size: var(--taille-14); line-height: 1.5; max-width: n
   border-radius: 999px; font-weight: 600; color: var(--texte-doux); text-decoration: none;
 }
 .bascule-vue a:hover { background: var(--marque-clair); color: var(--marque); }
-.bascule-vue a[aria-current="true"] { background: var(--marque); color: var(--marque-contraste); }
+.bascule-vue a[aria-current="true"], .bascule-vue a[aria-current="page"] { background: var(--marque); color: var(--marque-contraste); }
+/* Onglets de Personnel (lot 4) : quatre onglets, qui passent à la ligne sur téléphone plutôt que de déborder. */
+.onglets-personnel { display: flex; flex-wrap: wrap; width: fit-content; max-width: 100%; border-radius: var(--rayon); }
+.onglets-personnel a { border-radius: var(--rayon-sm); }
 .arbo-plis { margin: 0 0 0.5rem; font-size: var(--taille-14); }
 /* Une branche rouverte après un geste s'affiche sous l'en-tête fixe, pas derrière. */
 .arbo-noeud { scroll-margin-top: var(--decalage); }
@@ -4419,3 +4422,47 @@ a.pastille-module-corps:hover, a.pastille-module-corps:focus-visible { border-co
 .hors-perimetre-liste .vignette-vide { width: 32px; height: 32px; font-size: 0; }
 .hors-perimetre-liste .bouton { flex: none; margin-left: auto; }
 /* Dans l'aperçu, un module hors périmètre garde son rang aux couleurs du site : rien ne le distingue à l'agent. */
+
+/* ── Personnel, administration (lot 4, 09/12/2026) ─────────────────────────── */
+/* Grille agents × modules (question 118) : la carte défile de côté, la colonne des agents reste en vue ;
+   chaque case est un lien vers la fiche de l'agent, d'une cible pleine. */
+.grille-agents-cadre { padding: 0; overflow-x: auto; }
+.grille-agents-cadre table.tableau { margin: 0; box-shadow: none; border: 0; width: max-content; min-width: 100%; }
+.grille-agents th[scope="col"] { min-width: 9rem; max-width: 12rem; text-transform: none; letter-spacing: 0; vertical-align: bottom; }
+.grille-agents-code { display: block; font-weight: 700; color: var(--marque); }
+.grille-agents-titre { display: block; font-weight: 500; color: var(--texte-doux); overflow-wrap: break-word; }
+.grille-agents th[scope="row"], .grille-agents thead th:first-child {
+  position: sticky; left: 0; z-index: 1; background: var(--surface); text-transform: none; letter-spacing: 0;
+}
+.grille-agents th[scope="row"] a, .grille-agents-case { display: flex; align-items: center; min-height: var(--cible); text-decoration: none; }
+.grille-agents td { vertical-align: middle; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+/* Écran « Tests » (question 110) : les dates et l'identifiant ne se coupent pas. */
+.tableau-tests td:first-child, .tableau-tests td:nth-child(2) { white-space: nowrap; }
+.tableau-tests td a { display: inline-flex; align-items: center; min-height: var(--cible); }
+/* Identifiants d'agents (correctif du 09/12/2026) : à 1 024 px, le tableau contraint broyait ses cellules —
+   dates, « clos » et « Rouvrir » coupés lettre par lettre. Les cellules courtes ne se coupent plus : le
+   tableau prend sa largeur et la carte défile de côté (règle du 08/12/2026). */
+.tableau-agents th, .tableau-agents td:not(.tableau-agents-codes) { white-space: nowrap; }
+.tableau-agents .tableau-agents-codes { min-width: 8rem; }
+/* Arrivée du pharmacien (question 113) : le circuit dans un repli, d'une cible pleine. */
+.accueil-repli > summary {
+  display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible);
+  cursor: pointer; font-weight: 700; color: var(--marque); list-style: none;
+}
+.accueil-repli > summary::-webkit-details-marker { display: none; }
+.accueil-repli > summary::before {
+  content: ""; flex: none; width: 0.5rem; height: 0.5rem;
+  border-right: 2px solid var(--marque); border-bottom: 2px solid var(--marque);
+  transform: rotate(-45deg); transition: transform 0.18s ease;
+}
+.accueil-repli[open] > summary::before { transform: rotate(45deg); }
+@media (prefers-reduced-motion: reduce) { .accueil-repli > summary::before { transition: none; } }
+.a-viser { margin: 0; padding: 0; list-style: none; }
+.a-viser li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; padding: 0.375rem 0; border-top: 1px solid var(--bord); }
+.a-viser li:first-child { border-top: 0; }
+.a-viser a { display: inline-flex; align-items: center; min-height: var(--cible); font-weight: 700; }
+.liens-renvoi { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0.75rem 0 0; }
+.liens-renvoi a { display: inline-flex; align-items: center; min-height: var(--cible); font-weight: 700; }
+/* Pilotage de l'administration (question 132) : les liens chiffrés vers Rapports filtré. */
+.liens-attente { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0; padding: 0; list-style: none; }
+.liens-attente a { display: inline-flex; align-items: center; min-height: var(--cible); font-weight: 600; }

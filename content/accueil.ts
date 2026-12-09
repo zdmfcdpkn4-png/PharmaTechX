@@ -263,7 +263,11 @@ export function arretsCircuit(
       detail: aSuivre.length > 0 ? aSuivre.join(" · ") : "Aucun signalement ouvert",
       enAttente: comptes.signalements + (conservation ? comptes.quizAnciens : 0),
       lien: { href: "/admin/pilotage", libelle: "Pilotage" },
-      autres: [{ href: "/admin/signalements", libelle: "Signalements" }],
+      // Pilotage resserré (question 132) : pour l'administration, l'ancienneté des quiz est dans Personnel.
+      autres: [
+        { href: "/admin/signalements", libelle: "Signalements" },
+        ...(admin && conservation ? [{ href: "/admin/personnel/anciennete", libelle: "Ancienneté des quiz" }] : []),
+      ],
     },
   ];
 }

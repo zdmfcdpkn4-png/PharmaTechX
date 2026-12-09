@@ -129,6 +129,84 @@ export function rapportRetenu(r: { etape: EtapeRapport; verdict: string }, f: Fi
   return (!f.etape || r.etape === f.etape) && (!f.verdict || r.verdict === f.verdict);
 }
 
+// ────────────────────────────────── pages de la liste des rapports et des tests
+
+/**
+ * Pages de la liste des rapports (question 133, choix b) et de l'écran « Tests »
+ * (question 110), sur le modèle du Journal (question 90) : des plus récents aux
+ * plus anciens, une page après l'autre. Le curseur est la dernière ligne vue —
+ * son instant à la microseconde, en UTC, et sa clé — : la page suivante lit les
+ * lignes strictement plus anciennes. Lu dans l'adresse, il est validé ici ; la
+ * requête le reçoit en paramètres, jamais dans son texte.
+ */
+export const PAGE_RAPPORTS = 100;
+export const PAGE_TESTS = 100;
+
+export interface Curseur {
+  /** AAAA-MM-JJTHH:MM:SS.ffffffZ */
+  le: string;
+  /** Identifiant d'un rapport, ou clé d'un test (`p12`, `r…`). */
+  cle: string;
+}
+
+const CURSEUR = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})\.\d{6}Z~([A-Za-z0-9_-]{1,40})$/;
+
+/** Le curseur de l'adresse s'il est bien formé et désigne un instant réel ; sinon aucun (première page). */
+export function lireCurseur(brut: unknown): Curseur | null {
+  const v = Array.isArray(brut) ? brut[0] : brut;
+  if (typeof v !== "string" || v.length > 80) return null;
+  const m = CURSEUR.exec(v);
+  if (!m) return null;
+  const [annee, mois, jour, h, mi, se] = m.slice(1, 7).map(Number);
+  const d = new Date(Date.UTC(annee, mois - 1, jour, h, mi, se));
+  const reel =
+    d.getUTCFullYear() === annee && d.getUTCMonth() === mois - 1 && d.getUTCDate() === jour &&
+    d.getUTCHours() === h && d.getUTCMinutes() === mi && d.getUTCSeconds() === se;
+  return reel ? { le: v.slice(0, v.indexOf("~")), cle: m[7] } : null;
+}
+
+export function ecrireCurseur(c: Curseur): string {
+  return `${c.le}~${c.cle}`;
+}
+
+// ─────────────────────────────────────────────── écran « Tests » (question 110)
+
+/** Ce qu'un test attend encore : son étape de rapport, ou « non émis ». */
+export type EtapeTest = EtapeRapport | "non_emis";
+
+export const ETAPES_TEST: readonly { valeur: EtapeTest; libelle: string }[] = [
+  { valeur: "non_emis", libelle: "Non émis" },
+  ...ETAPES_RAPPORT,
+];
+
+/** Les entraînements n'apparaissent que sous ce filtre (question 110). */
+export const NATURES_TEST = [{ valeur: "entrainement", libelle: "Entraînements" }] as const;
+
+export interface FiltreTests {
+  /** Partie d'un identifiant d'agent. */
+  agent: string;
+  module: string;
+  du: string;
+  au: string;
+  verdict: string;
+  etape: EtapeTest | "";
+  /** Vide : les évaluations ; `entrainement` : les entraînements seuls. */
+  nature: "" | "entrainement";
+}
+
+export function lireFiltreTests(p: Params, modules: readonly string[]): FiltreTests {
+  const [du, au] = periode(lireJour(p.du), lireJour(p.au));
+  return {
+    agent: lireTexte(p.agent, 40),
+    module: lireChoix(p.module, modules),
+    du,
+    au,
+    verdict: lireChoix(p.verdict, VERDICTS_RAPPORT),
+    etape: lireChoix(p.etape, ETAPES_TEST.map((x) => x.valeur)) as EtapeTest | "",
+    nature: lireChoix(p.nature, NATURES_TEST.map((x) => x.valeur)) as "" | "entrainement",
+  };
+}
+
 // ─────────────────────────────────────────────────────────── signalements
 
 export const ETATS_SIGNALEMENT = [

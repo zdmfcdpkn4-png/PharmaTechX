@@ -19,6 +19,12 @@ export interface LienRail {
    * savoir s'il y a quelque chose.
    */
   compte?: number;
+  /**
+   * Lien que seule la recherche « Aller à » de l'accès rapide propose (question
+   * 128, choix a) : retiré du menu de l'administration, l'écran reste trouvable.
+   * Ni ce volet ni le panneau ne le montrent hors d'une recherche.
+   */
+  rechercheSeule?: boolean;
 }
 
 /**
@@ -148,7 +154,10 @@ export function Navigation({
     );
   };
 
-  const groupe = (g: GroupeRail) => g.onglet || g.tete ? onglet(g) : (
+  // Les liens de la recherche seule (question 128) ne paraissent pas au volet ; un groupe ou un sous-menu
+  // qui n'a plus que ceux-là disparaît avec eux.
+  const montres = (liens: LienRail[] | undefined) => (liens ?? []).filter((l) => !l.rechercheSeule);
+  const groupe = (g: GroupeRail) => g.onglet || g.tete ? onglet(g) : montres(g.liens).length === 0 && !(g.sous ?? []).some((s) => montres(s.liens).length > 0) ? null : (
     <details
       key={g.id}
       className="rail-groupe"
@@ -160,8 +169,8 @@ export function Navigation({
         {g.titre}
       </summary>
       <div className="rail-liens">
-        {g.liens?.map(lien)}
-        {g.sous?.map((s) => {
+        {montres(g.liens).map(lien)}
+        {g.sous?.filter((s) => montres(s.liens).length > 0).map((s) => {
           const ouvert = sousOuvert(g, s);
           // Replié, un sous-menu montre la somme de ses comptes non nuls : sans
           // quoi « Rapports 3 » disparaîtrait avec lui.
@@ -185,7 +194,7 @@ export function Navigation({
                   </>
                 ) : null}
               </summary>
-              <div className="rail-sous-liens">{s.liens.map(lien)}</div>
+              <div className="rail-sous-liens">{montres(s.liens).map(lien)}</div>
             </details>
           );
         })}
