@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+149. **Libellés du lot 4** — posée le 09/12/2026, à la relecture du lot 4.
+
+    Accueil du pharmacien « Visas et résultats », onglet « Ancienneté » de
+    Personnel, mention de stockage et de conservation en tête du Barème
+    (sous-menu Paramétrage).
+    - **a (recommandé)** : Garder les trois. Contre : « Visas et
+      résultats » diffère du mot « Accueil » des autres rôles.
+    - **b** : Renommer l'accueil du pharmacien en « Accueil ». Contre : le
+      libellé n'annonce plus le nouveau contenu.
+    - **c** : Renommer l'onglet « Ancienneté » en « Maintien ». Contre :
+      « Maintien » désigne déjà des modules.
+
+    Tranchée le même jour (choix b, réponse « B »). L'accueil du pharmacien
+    s'appelle « Accueil » (titre de la page et menu) ; « Ancienneté » et la
+    place de la mention dans le Barème restent. À réaliser après la
+    question 143.
+
 148. **« Il ne prononce pas l'habilitation » au visa du pharmacien** —
     posée le 09/12/2026, à la relecture du lot 4.
 
