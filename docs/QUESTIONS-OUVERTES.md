@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+153. **Retraits de la question 122 hors de la vue de l'agent** — posée le
+    09/12/2026, confirmation d'un choix d'interprétation du lot 2.
+
+    La question 122 retire la phrase d'habilitation de la barre de
+    passation, de l'encart du module et de l'en-tête de l'évaluation ; le
+    lot 2 l'applique à la vue de l'agent seule (mode test compris).
+    - **a (recommandé)** : Vue de l'agent seule. Contre : la phrase reste
+      trois fois de plus pour la gestion.
+    - **b** : Retirer aussi pour la gestion. Contre : écrans de gestion
+      changés sans demande.
+    - **c** : Pour la gestion, retirer la seule variante de la barre de
+      passation. Contre : une règle de plus.
+
+    Tranchée le même jour (choix a, réponse « À »). Inchangé.
+
 152. **Verdict d'échec : « Reprise du module puis nouveau tirage »** —
     posée le 09/12/2026, confirmation d'un choix d'interprétation du lot 2.
 
