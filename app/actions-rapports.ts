@@ -5,7 +5,7 @@ import { identifiantARattacher } from "@/lib/liaison";
 import { profilImpose } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 import { baseConfiguree } from "@/lib/db";
-import { conservationActive } from "@/lib/config";
+import { conservationActive, miseEnService } from "@/lib/config";
 import { journaliser } from "@/lib/journal";
 import { empreinte, sceauValide } from "@/lib/sceau";
 import { agentParIdentifiant } from "@/lib/agents";
@@ -123,6 +123,7 @@ export async function actionEmettreRapport(entree: {
     roleSession: session?.role ?? "aucun",
     libelleSession: session?.libelle ?? "",
     procedure: await procedureEnVigueur(),
+    miseEnService: miseEnService(),
   });
   await journaliser(
     { role: session?.role ?? "poste", libelle: session?.libelle ?? "sans code" },

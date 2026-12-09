@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth";
 import { conservationActive, miseEnService } from "@/lib/config";
 import { CopierMention } from "@/components/CopierMention";
 import { mentionDePreuve } from "@/lib/mention";
+import { miseEnServiceDuRapport } from "@/lib/statut";
 import { LIBELLES_COURTS_VERDICT } from "@/lib/decision";
 import {
   LIBELLES_STATUT_RAPPORT,
@@ -197,7 +198,8 @@ export default async function Rapports({
                         score: decision.score,
                         verdict: LIBELLES_COURTS_VERDICT[verdictFinal],
                       },
-                      { miseEnService: enService },
+                      // Statut scellé à l'émission (question 136), jamais celui du moment.
+                      { miseEnService: miseEnServiceDuRapport(r.mise_en_service, r.emis_le, enService) },
                     );
                     return "texte" in m ? <CopierMention texte={m.texte} compact /> : <span className="legende">—</span>;
                   })()}

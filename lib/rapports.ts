@@ -82,6 +82,11 @@ export interface LigneRapport {
   exclusions: ExclusionQuestion[] | null;
   /** Procédure en vigueur à l'émission ; vide : aucune ; NULL : rapport émis avant le 02/10/2026. */
   procedure_reference: string | null;
+  /**
+   * Statut scellé à l'émission (question 136) : date de mise en service (AAAA-MM-JJ) si émis en service ;
+   * vide : phase d'essai ; NULL : rapport émis avant le 09/12/2026 (`miseEnServiceDuRapport`).
+   */
+  mise_en_service: string | null;
 }
 
 export interface LigneVisa {
@@ -138,7 +143,7 @@ export const LIBELLES_STATUT_RAPPORT: Record<StatutRapport, string> = {
 
 const COLONNES_RAPPORT = `id, numero, module_id, module_titre, critere_id, agent_id, agent_identifiant,
   tirage, resultat, empreinte, statut, emis_le::text, annule_motif, annule_le::text, arbitrage, exclusions,
-  procedure_reference`;
+  procedure_reference, mise_en_service`;
 
 const COLONNES_VISA = `id, rapport_id, qualite, role_session, libelle_session, commentaire, empreinte,
   signe_le::text, signature_id`;
@@ -169,6 +174,8 @@ export async function emettreRapport(e: {
   libelleSession: string;
   /** Procédure de référence en vigueur, scellée avec le rapport ; `null` : aucune. */
   procedure: string | null;
+  /** `MISE_EN_SERVICE` en vigueur ; le statut scellé suit `miseEnServiceAEmission`, sur l'horloge de la base. */
+  miseEnService: string | null;
 }): Promise<{ id: string; numero: string; emisLe: Date }> {
   return transaction(async (client) => {
     const s = sqlSur(client);
@@ -176,11 +183,17 @@ export async function emettreRapport(e: {
     const numero = formaterNumeroRapport(new Date().getFullYear(), Number(seq.rows[0].n));
     const id = randomBytes(9).toString("base64url");
     const r = e.resultat;
+    // Statut scellé (question 136) : même règle que `miseEnServiceAEmission`, jugée sur `NOW()`, l'instant
+    // même d'`emis_le` (début de la transaction) ; l'empreinte, elle, ne change pas.
+    const mes = e.miseEnService;
     const emis = await s<{ emis_le: Date }>`
       INSERT INTO rapports (id, numero, module_id, module_titre, critere_id, agent_id,
-        agent_identifiant, tirage, resultat, empreinte, procedure_reference)
+        agent_identifiant, tirage, resultat, empreinte, procedure_reference, mise_en_service)
       VALUES (${id}, ${numero}, ${r.moduleId}, ${r.moduleTitre}, ${r.critereId}, ${e.agentId},
-        ${e.agentIdentifiant}, ${r.tirage}, ${JSON.stringify(r)}::jsonb, ${e.empreinte}, ${e.procedure ?? ""})
+        ${e.agentIdentifiant}, ${r.tirage}, ${JSON.stringify(r)}::jsonb, ${e.empreinte}, ${e.procedure ?? ""},
+        CASE WHEN ${mes}::text IS NULL THEN ''
+             WHEN (NOW() AT TIME ZONE 'Europe/Paris')::date >= ${mes}::date THEN ${mes}::text
+             ELSE '' END)
       RETURNING emis_le`;
     await s`
       INSERT INTO visas (rapport_id, qualite, role_session, libelle_session, commentaire, empreinte)

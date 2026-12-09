@@ -1605,6 +1605,22 @@ Justification : cf. procédure interne.`,
   assert.ok(html.includes("Retrait postérieur à la décision") && html.includes("retirée de la banque après la décision"), "retrait postérieur signalé sur le rapport");
   assert.ok(html.includes('<img class="signature" src="data:image/png;base64,'));
   assert.ok(html.includes('<img class="hdv" src="data:image/png;base64,') && html.includes('<img class="pharmaco" src="data:image/png;base64,'), "logos incorporés dans le rapport imprimé");
+  // Lot 3 (questions 111, 119, 124, 125) : page 1 de synthèse puis l'annexe ; empreinte entière une fois, sous
+  // les visas, 12 caractères ailleurs ; une phrase de statut ; une zone de visas ; en-tête d'une ligne en annexe.
+  const [page1A4, annexeA4] = html.split('<table class="page annexe">');
+  assert.ok(annexeA4, "annexe après la page 1");
+  assert.ok(page1A4.includes("Preuve de l'étape 2 seulement, ne vaut pas habilitation (chapitre IV de la fiche)"), "phrase de statut en page 1");
+  assert.ok(!html.includes("Ce rapport ne vaut pas habilitation"), "encadré retiré");
+  assert.equal(page1A4.split('<li class="pastille').length - 1, 10, "une pastille par question en page 1");
+  assert.ok(page1A4.includes('class="legende-pastilles"') && page1A4.includes("Objet du visa"));
+  assert.ok(!page1A4.includes("Synthèse par question") && annexeA4.includes("Synthèse par question"), "tableau par question en annexe");
+  assert.ok(annexeA4.includes(`<strong>Annexe — ${numero}</strong>`), "en-tête d'une ligne en annexe");
+  const empreinteA4 = /Empreinte SHA-256 du résultat scellé : <span class="mono">([0-9a-f]{64})<\/span>/.exec(page1A4)?.[1];
+  assert.ok(empreinteA4, "empreinte complète en page 1");
+  assert.equal(html.split(empreinteA4).length - 1, 1, "empreinte complète imprimée une seule fois");
+  assert.equal(html.replaceAll(empreinteA4, "").split(empreinteA4.slice(0, 13)).length - 1, 0, "12 caractères au plus ailleurs");
+  assert.equal(html.split(`visa électronique · <span class="mono">${empreinteA4.slice(0, 12)}</span>`).length - 1, 3, "trois visas, 12 caractères");
+  assert.ok(!/mod[èe]le de rapport|version du mod[èe]le/i.test(html), "aucune mention de version du modèle (question 135)");
   const imprNom = await page.request.post(urlRapport + "/imprimer", { form: { nom: "Apprenant Test", qualite: "Préparateur" } });
   const htmlNom = await imprNom.text();
   assert.ok(htmlNom.includes("Apprenant Test") && htmlNom.includes("Préparateur"));
@@ -1640,6 +1656,38 @@ Justification : cf. procédure interne.`,
     "rapport : son titre ouvre le module évalué",
   );
   await ok("mention de preuve : composée sur le rapport clos, sans empreinte, proposée aussi dans la liste");
+
+  // 10e bis. statut scellé à l'émission (question 136, choix b) : le rapport émis en service porte la date
+  //          de mise en service de son émission ; réétiqueté en phase d'essai, il le reste au rendu et à la
+  //          mention malgré MISE_EN_SERVICE ; sans valeur scellée (rapport d'avant), le statut se déduit
+  //          de sa date d'émission. Sur la base de vérification seulement.
+  if (process.env.DATABASE_URL && process.env.MISE_EN_SERVICE) {
+    const { Client } = require("pg");
+    const c = new Client({ connectionString: process.env.DATABASE_URL });
+    await c.connect();
+    const sceller = (v) => c.query("UPDATE rapports SET mise_en_service = $1 WHERE numero = $2", [v, numero]);
+    try {
+      const lu = await c.query("SELECT mise_en_service, empreinte FROM rapports WHERE numero = $1", [numero]);
+      assert.equal(lu.rows[0].mise_en_service, process.env.MISE_EN_SERVICE, "statut scellé à l'émission : la date de mise en service");
+      const enService = new RegExp(`en service depuis le ${process.env.MISE_EN_SERVICE.split("-").reverse().join("/")}`);
+      await sceller("");
+      const essaiA4 = await (await page.request.get(urlRapport + "/imprimer")).text();
+      assert.ok(essaiA4.includes("Phase d'essai : ce rapport ne vaut pas preuve.") && !essaiA4.includes("Document qualité"), "émis en essai : essai à la réimpression");
+      await page.goto(urlRapport);
+      assert.ok((await page.locator(".mention-texte").first().innerText()).trim().startsWith("Phase d'essai — ne vaut pas preuve — PharmaTechX"), "mention : statut scellé");
+      await sceller(null);
+      const repliA4 = await (await page.request.get(urlRapport + "/imprimer")).text();
+      assert.match(repliA4, enService, "repli : émis après la mise en service, document qualité");
+      assert.ok(!repliA4.includes("Phase d'essai"));
+      // L'empreinte ne bouge pas : le statut est une colonne, hors du contenu scellé.
+      assert.equal((await c.query("SELECT empreinte FROM rapports WHERE numero = $1", [numero])).rows[0].empreinte, lu.rows[0].empreinte);
+      assert.ok(repliA4.includes(lu.rows[0].empreinte));
+    } finally {
+      await sceller(process.env.MISE_EN_SERVICE).catch(() => undefined);
+      await c.end();
+    }
+    await ok("statut scellé à l'émission (question 136) : date de mise en service scellée ; émis en essai, essai au rendu et à la mention ; sans valeur scellée, déduit de la date d'émission ; empreinte inchangée");
+  }
 
   // 10f. ancienneté des quiz validés (question 49, choix b) : un fait daté,
   //      jamais une échéance.

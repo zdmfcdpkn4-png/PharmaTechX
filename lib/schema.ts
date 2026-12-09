@@ -542,6 +542,10 @@ export const SCHEMA: string[] = [
   // Entraînement fermé par défaut (question 140, 08/12/2026) : modules du parcours
   // où le tutorat permet l'entraînement. Vide par défaut : aucun entraînement.
   `ALTER TABLE parcours_agent ADD COLUMN IF NOT EXISTS entrainement JSONB NOT NULL DEFAULT '[]'::jsonb`,
+  // Statut du rapport scellé à l'émission (question 136, choix b, 08/12/2026), comme la procédure : la date
+  // de mise en service s'il est émis en service, vide en phase d'essai. NULL : rapport émis avant ; son
+  // statut se déduit au rendu de sa date d'émission, sans écriture. Défaut NULL : aucune ligne réécrite.
+  `ALTER TABLE rapports ADD COLUMN IF NOT EXISTS mise_en_service TEXT DEFAULT NULL`,
 
   // ── Supabase : API de données (voir l'en-tête) ─────────────────────────────
   ...TABLES.map((t) => `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY`),

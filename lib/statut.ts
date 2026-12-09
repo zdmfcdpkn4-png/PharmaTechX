@@ -33,6 +33,37 @@ export function dateMiseEnServiceLisible(iso: string): string {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : iso;
 }
 
+/** Jour civil d'un instant à l'heure de Paris (« 2026-10-01 ») ; `null` s'il n'est pas lisible. */
+export function jourDeParis(instant: string | Date): string | null {
+  const d = instant instanceof Date ? instant : new Date(instant);
+  if (Number.isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
+/**
+ * Statut d'un rapport à son émission (question 136, choix b, 08/12/2026) : la
+ * date de mise en service s'il est émis ce jour-là ou après (heure de Paris),
+ * sinon `null` — phase d'essai. La même règle scelle le statut à l'émission
+ * (`lib/rapports.ts`, en SQL sur l'horloge de la base) et sert de repli pour
+ * les rapports émis avant le scellement.
+ */
+export function miseEnServiceAEmission(emisLe: string | Date, enVigueur: string | null): string | null {
+  if (!enVigueur) return null;
+  const jour = jourDeParis(emisLe);
+  return jour !== null && jour >= enVigueur ? enVigueur : null;
+}
+
+/**
+ * Mise en service qu'imprime un rapport enregistré, et que lisent sa mention
+ * de preuve et les écrans de l'administration (question 136) : celle scellée
+ * à l'émission — une chaîne vide dit « phase d'essai » ; un rapport émis avant
+ * le scellement (`null`) la déduit de sa date d'émission comparée au jour de
+ * `MISE_EN_SERVICE`, au rendu, sans rien écrire en base.
+ */
+export function miseEnServiceDuRapport(scellee: string | null, emisLe: string, enVigueur: string | null): string | null {
+  return scellee === null ? miseEnServiceAEmission(emisLe, enVigueur) : scellee || null;
+}
+
 export const PROCEDURE_A_COMPLETER = "[à compléter]";
 
 /** Référence affichée de la procédure interne ; le marqueur reste visible tant qu'elle n'est pas renseignée. */

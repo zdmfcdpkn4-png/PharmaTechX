@@ -6,6 +6,7 @@ import { refusVisa } from "@/lib/formation";
 import { conservationActive, miseEnService } from "@/lib/config";
 import { CopierMention } from "@/components/CopierMention";
 import { LIBELLES_REFUS_MENTION, mentionDePreuve } from "@/lib/mention";
+import { miseEnServiceDuRapport } from "@/lib/statut";
 import { LIBELLES_COURTS_VERDICT, LIBELLES_VERDICT, expliquerVerdict } from "@/lib/decision";
 import { LIBELLES_STATUT_RAPPORT, contexteDecision, lireRapport } from "@/lib/rapports";
 import { QUALITES_VISA, ligneFichesRemises } from "@/lib/rapport";
@@ -99,7 +100,8 @@ export default async function Rapport({
       score: d.score,
       verdict: LIBELLES_COURTS_VERDICT[ctx.verdictFinal],
     },
-    { miseEnService: miseEnService() },
+    // Statut scellé à l'émission (question 136), jamais celui du moment.
+    { miseEnService: miseEnServiceDuRapport(r.mise_en_service, r.emis_le, miseEnService()) },
   );
 
   return (

@@ -6,6 +6,7 @@ import { contexteDecision, type RapportComplet } from "@/lib/rapports";
 import { dataUri, lireSignature } from "@/lib/signatures";
 import type { EditionRapport } from "@/lib/registre";
 import { construireRapport, type VisaRapport } from "@/lib/rapport";
+import { miseEnServiceDuRapport } from "@/lib/statut";
 import { logosIncorpores } from "@/lib/logos";
 
 /**
@@ -47,7 +48,8 @@ export async function rendreRapportEnregistre(r: RapportComplet, edition?: Editi
       dureeConservationMois: dureeConservationMois(),
       // Celle de l'émission ; un rapport d'avant le sceau garde l'ancienne lecture, celle en vigueur.
       procedure: procedureDuRapport(r.procedure_reference, await procedureEnVigueur()),
-      miseEnService: miseEnService(),
+      // Scellée à l'émission (question 136) ; un rapport d'avant la déduit de sa date d'émission.
+      miseEnService: miseEnServiceDuRapport(r.mise_en_service, r.emis_le, miseEnService()),
       dateEdition: edition?.le ?? new Date(r.emis_le),
       logos: await logosIncorpores(),
       decision: {
