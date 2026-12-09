@@ -8487,19 +8487,20 @@ l'accueil sont à réécrire.
 
 **Réalisation.** Après celle de la question 106, dont elle dépend.
 
-**Fait (09/12/2026).** Pour une session de poste hors mode test (tuteur en
-formation compris), `/accueil` montre « Mes modules » : `components/
+**Fait (09/12/2026).** Pour une session de poste ~~hors mode test~~ (mode test
+compris depuis la question 142 ; tuteur en formation compris), `/accueil` montre « Mes modules » : `components/
 GrilleModules.tsx`, une pastille par module du programme d'arrivée
 (`lib/arrivee.ts` : parcours de l'agent, sinon programme à la carte, sinon
 fiche à son profil), vignette de 72 px, titre sur trois lignes au plus,
 pastille d'état commune ; lien nommé « titre — état ». Un module sans question
 ou fermé par le tutorat reste grisé, sans lien. En tête : « Étapes 1 et 2 sur
 6 : le dispositif » et la phrase d'habilitation. Aucun encart de
-rattachement (question 121). Le mode test et le site sans base gardent le
+rattachement (question 121). ~~Le mode test et le site sans base gardent le
 chemin, comme le tutorat et l'administration leur circuit : lecture de
 « pour le seul profil poste », à corriger si le mode test doit montrer la
-grille. `test/accueil.test.ts` reste valable (le chemin sert encore au mode
-test).
+grille.~~ Corrigé par la question 142 (09/12/2026) : le mode test montre la
+grille ; seul le site sans base garde le chemin. `test/accueil.test.ts` reste
+valable (le chemin sert encore au site sans base).
 
 **Vérifié.** `npm run verifier` vert. Parcours de bout en bout : accueil de
 l'intérimaire (trois pastilles dans l'ordre du programme à la carte, vignette
@@ -8695,8 +8696,8 @@ L'entraînement ne se fait plus que sur le tirage Découverte. Le parcours de
 bout en bout, qui clique environ 25 fois sur « Commencer », est à adapter.
 
 **Fait (09/12/2026).** Dans `components/Evaluation.tsx`, branche de réglage
-propre à la vue de l'agent (session de poste hors mode test, tuteur en
-formation compris) : trois pastilles calculées sur le tirage Habilitation
+propre à la vue de l'agent (session de poste ~~hors mode test~~, mode test
+compris depuis la question 142, tuteur en formation compris) : trois pastilles calculées sur le tirage Habilitation
 (nombre de questions, seuil, éliminatoires posées), la phrase « Réussite à
 N %. Une erreur à une éliminatoire = non acquis ; sous N questions, non
 concluant. », « M'évaluer » (Habilitation, évaluation), « M'entraîner »
@@ -8708,8 +8709,9 @@ grisé, raison en une ligne. « Détails » (composant `Aide`) : niveau cible du
 code, banque admise et répartition, bande de garde, réservées et déjà vues,
 écartées, et le tirage Complet (« M'évaluer sur toute la banque »). Phrase
 de la visite corrigée (`content/tutoriel.ts`) : la bande de garde est dans
-« Détails ». Le tutorat, l'administration et le mode test gardent le réglage
-complet (question 105 et lecture de « l'agent »).
+« Détails ». Le tutorat, l'administration ~~et le mode test~~ gardent le réglage
+complet (question 105 et lecture de « l'agent ») ; depuis la question 142
+(09/12/2026), le mode test montre le réglage de l'agent.
 
 **Vérifié.** `npm run verifier` vert. Parcours de bout en bout, sous le profil
 imposé : trois pastilles et leur libellé, phrase de règles, « M'évaluer »
@@ -8806,8 +8808,9 @@ proposition comprises) ; fiche de synthèse visible ; phrase « ne vaut pas
 habilitation » ; boutons « Module suivant », « Rapport de session », « Mes
 modules » (accueil) et « Refaire les ratées » si l'entraînement est permis.
 « Nouveau tirage » et « Revoir le module » quittent ce corrigé (liste fermée
-de la décision). Le serveur et le rapport ne changent pas ; la gestion et le
-mode test gardent leur corrigé.
+de la décision). Le serveur et le rapport ne changent pas ; la gestion ~~et le
+mode test~~ garde son corrigé ; depuis la question 142 (09/12/2026), le mode
+test montre celui de l'agent.
 
 **Vérifié.** `npm run verifier` vert. Parcours de bout en bout : verdict,
 score, une pastille par question avec nom lu et lien, ratées seules
@@ -8965,12 +8968,13 @@ corrigé et en pied de page.
 **Coût accepté.** Les étapes du parcours de bout en bout qui attendent la
 phrase sur l'évaluation sont à adapter.
 
-**Fait (09/12/2026).** Dans la vue de l'agent (session de poste hors mode
-test) : la barre de passation dit « Avancement de cette session. », l'en-tête
+**Fait (09/12/2026).** Dans la vue de l'agent (session de poste ~~hors mode
+test~~, mode test compris depuis la question 142) : la barre de passation dit « Avancement de cette session. », l'en-tête
 de l'évaluation garde le seuil et la règle éliminatoire sans la phrase,
 l'encart de la page du module n'a plus la phrase. Gardés : le corrigé (« Ce
 résultat ne vaut pas habilitation »), l'en-tête de l'accueil et le pied de
-chaque page. La gestion et le mode test gardent leurs textes.
+chaque page. La gestion ~~et le mode test~~ garde ses textes ; depuis la
+question 142 (09/12/2026), le mode test a ceux de l'agent.
 
 **Vérifié.** `npm run verifier` vert. Parcours de bout en bout, sous le profil
 imposé : en-tête de l'évaluation et page du module sans la phrase, pied de
@@ -9108,7 +9112,8 @@ vers /#modules (menu, visite, chemin, corrigé) sont à réorienter vers
 l'accueil ; `lib/arrivee.ts` et `app/page.tsx` doivent rester d'accord. Le
 parcours de bout en bout est à reprendre.
 
-**Fait (09/12/2026).** Pour une session de poste hors mode test, `/` montre
+**Fait (09/12/2026).** Pour une session de poste ~~hors mode test~~ (mode test
+compris depuis la question 142), `/` montre
 « Mes résultats » : en tête « Étapes 1 et 2 sur 6 », le programme suivi (le
 programme à la carte avec « parcours dégradé », le parcours fixé, ou le
 parcours de la fiche) et la phrase d'habilitation, laissée en place (« le
@@ -9173,13 +9178,14 @@ Les entrées suivent les nouvelles adresses de l'accueil (question 109) et de
 Menu sur téléphone. La vérification des entrées du menu dans le parcours de
 bout en bout est à adapter.
 
-**Fait (09/12/2026).** Dans `app/layout.tsx`, pour une session de poste hors
-mode test, le volet et l'accès rapide ont quatre entrées directes : Accueil
+**Fait (09/12/2026).** Dans `app/layout.tsx`, pour une session de poste ~~hors
+mode test~~ (mode test compris depuis la question 142), le volet et l'accès rapide ont quatre entrées directes : Accueil
 (« Mon habilitation », /accueil, ses modules en pastilles), « Mes résultats »
 (/, rapport et progression, avec l'identifiant rattaché), Repères (/reperes)
 et l'onglet RGPD (« Vos données et vos droits »). La barre « Rechercher un
 écran » de l'en-tête n'est pas rendue ; Mode zone et Quitter restent. Le
-tutorat, l'administration et le mode test gardent leur menu.
+tutorat et l'administration gardent leur menu ~~, comme le mode test~~ ;
+depuis la question 142 (09/12/2026), le mode test a celui de l'agent.
 
 **Vérifié.** `npm run verifier` vert. Parcours de bout en bout, sous le profil
 imposé : liens du volet (les quatre, dans l'ordre), identifiant porté par
@@ -9496,6 +9502,67 @@ rattachement, permission d'entraînement) ne changent pas.
 **Coût accepté.** En mode test, le tuteur n'a plus d'accès direct au
 programme complet ni aux boutons « Nouveau tirage » et « Revoir le module » ;
 il quitte le mode test pour les retrouver.
+
+**Fait (09/12/2026).** Deux notions séparées dans `lib/profil-impose.ts` :
+`vueDeLAgent(session, base)` — présentation de l'agent, vraie pour toute
+session de poste avec base, mode test compris — et `profilImpose`, inchangé,
+qui porte les contrôles (programme du code, filière et niveau imposés,
+parcours, rattachement, permission d'entraînement, refus 403) et reste nul en
+mode test. Toute session à profil imposé a la vue ; le mode test a la vue sans
+aucun contrôle de plus ni de moins. Passent à `vueDeLAgent` :
+`app/accueil/page.tsx` (grille en pastilles), `app/page.tsx` (« Mes
+résultats », documents montrés filtrés au profil, pas de liens vers les
+programmes à la carte des autres codes), `app/layout.tsx` (menu en quatre
+entrées, pas de barre de recherche), `app/module/[id]/page.tsx` et
+`app/module/[id]/evaluation/page.tsx` (fil d'Ariane et retour « Mes modules »,
+phrase d'habilitation retirée de l'encart et de l'en-tête, `vueAgent` de
+`components/Evaluation.tsx` : réglage en trois pastilles, corrigé en
+pastilles, barre de passation), `app/reperes/page.tsx` (programme complet
+sans liens, retour à l'accueil) et `Progression` (aide repliée). Restent sur
+`profilImpose` : `niveauImpose`, `entrainementPermis`, les filtres servis du
+programme, les routes `api/evaluation`, `api/progression`, `api/signalement`,
+`api/fichiers` et l'émission.
+- Accueil du mode test (`lib/arrivee.ts`) : sans parcours ni programme de code,
+  la fiche du profil choisi au départ du test — intégration, puis les modules
+  du seul maintien, par `programmeDuCodeDePoste(null, filière, niveau)`, comme
+  pour un code de poste de ce profil ; les modules sans question grisés. Sans
+  filière ou sans niveau, celle d'un code qui n'en porte pas (le socle), et un
+  avis d'une ligne dit de terminer le test pour choisir un profil : la vue de
+  l'agent n'a plus « Composer le programme ».
+- Le test s'ouvre sur `/accueil` (`actionDemarrerEssai`, et l'interrupteur de
+  l'administration sans page gardée, `basculerVue`) ; la page « Tester en
+  apprenant » ne propose plus « au choix, à l'écran ». Le profil de
+  l'interrupteur se garde encore depuis une adresse qui en porte un.
+- Sortie : le bandeau « Mode test … Terminer le test » est hors du menu, dans
+  l'en-tête de chaque page ; l'interrupteur « Vue apprenant » de
+  l'administration reste en tête du volet et de l'accès rapide.
+- Entraînement : `entrainementPermis` hors profil imposé vaut vrai (question
+  140 : « le tutorat, l'administration et le mode test gardent
+  l'entraînement ») ; inchangé, le mode test montre donc « M'entraîner » au
+  réglage et « Refaire les ratées » au corrigé.
+- Site sans base : anciens écrans (`vueDeLAgent` faux).
+
+**Vérifié.** `npm run verifier` : 554 tests (deux nouveaux sur `vueDeLAgent` :
+ses cas, et pour toute session, profil imposé ⇒ vue de l'agent, mode test ⇒
+aucun contrôle, entraînement permis, seul le module sans question fermé ;
+`test/essai.test.ts` suit l'arrivée sur `/accueil`). Chaîne complète verte,
+deux passes de 123 étapes, aucune erreur de page, les trois lignes de
+console connues (deux 403, un frame-ancestors). Le parcours de bout en bout
+démarre le test de l'administration au profil Chimiothérapie N2 : arrivée sur
+l'accueil en pastilles au profil choisi, liens vers le quiz, plus de chemin,
+menu en quatre entrées, pas de barre de recherche, « Terminer le test »
+visible ; « Mes résultats » sans composition ni modules ; réglage en trois
+pastilles avec « M'entraîner », aucun choix de tirage, niveau cible du profil
+dans « Détails » ; corrigé en pastilles, ni « Nouveau tirage » ni « Revoir le
+module », phrase d'habilitation ; rapport ESSAI émis, base identique avant et
+après. Interrupteur : arrivée sur l'accueil sans profil et son avis, menu de
+l'agent, profil gardé depuis l'adresse d'un module puis repris. Tutorat : même
+arrivée. Profil N1a : module sans question grisé, sans lien, et un module
+ouvert menant à son quiz. Garde-fous 44 px et 14 px verts à chaque étape.
+Sonde hors dépôt (base locale vidée, 1366 à 320 px, avec et sans mode zone) :
+accueil avec et sans profil, réglage (Détails fermés et ouverts), corrigé,
+« Mes résultats » et Repères du mode test sans aucun débord ; « Terminer le
+test » dans l'écran à 390 et 320 px.
 
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 

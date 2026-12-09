@@ -226,8 +226,9 @@ traces déjà enregistrées restent. L'écran « Régler l'évaluation » de l'a
 (question 115) tient en trois pastilles (questions, seuil, éliminatoires), une
 phrase de règles, un bouton « M'évaluer » (tirage Habilitation) et, si
 permis, « M'entraîner » (Découverte) ; tirage Complet, bande de garde,
-réservées, répartition et niveau cible passent dans « Détails ». Le tutorat,
-l'administration et le mode test gardent le réglage complet. Le corrigé de
+réservées, répartition et niveau cible passent dans « Détails ». Le tutorat et
+l'administration gardent le réglage complet ; le mode test montre celui de
+l'agent (question 142), avec « M'entraîner » : l'entraînement y reste permis. Le corrigé de
 l'agent (question 117) met le verdict et le score en grand, puis une pastille
 par question (juste ou fausse, lien vers son détail), seules les ratées
 dépliées, la fiche de synthèse et les boutons « Module suivant », « Rapport de
@@ -256,7 +257,14 @@ recherche, carte « Mon programme » et liste des modules disparaissent. Sans
 parcours fixé, l'accueil réunit les modules de l'intégration puis ceux du
 seul maintien. Son menu (question 129) tient en quatre entrées : Accueil,
 « Mes résultats », Repères et « Vos données », sans barre de recherche ; Mode
-zone et Quitter restent. Un code de poste ouvre sur le programme de son
+zone et Quitter restent. **Le mode test** (« Tester en apprenant », question
+142) montre cette vue de l'agent — accueil en pastilles sur le profil choisi au
+départ du test (fiche de ce profil, intégration puis seul maintien), réglage et
+corrigé réduits, « Mes résultats », menu en quatre entrées —, avec sa sortie
+« Terminer le test » dans le bandeau de chaque page ; ses accès ne changent pas
+(ni programme de code, ni parcours, ni refus d'entraînement). La présentation
+suit `vueDeLAgent`, les contrôles `profilImpose` (`lib/profil-impose.ts`). Le
+site sans base garde les anciens écrans. Un code de poste ouvre sur le programme de son
 code — filière et niveau, ou programme à la carte, fixés par le tuteur ou
 l'administrateur — sans pouvoir le changer, et n'ouvre que les modules de ce
 programme : page, documents et évaluation (05/10/2026, question 101). Un
@@ -515,7 +523,7 @@ les mêmes écrans.
 | Rôles, codes, sessions, limiteur | `lib/auth.ts`, `lib/limiteur.ts` |
 | Réglages d'exploitation | `lib/config.ts`, `.env.example` |
 | Actions d'administration | `app/actions.ts`, `app/admin/**/actions.ts` |
-| Accueil après la connexion : les modules de l'agent en pastilles (question 109), le chemin en mode test, le circuit de la gestion (question 91) | `app/accueil/page.tsx` ; grille de l'agent `components/GrilleModules.tsx` ; étapes et arrêts `content/accueil.ts` ; chemin `components/CheminAgent.tsx` ; programme d'arrivée `lib/arrivee.ts`, à garder d'accord avec `app/page.tsx` |
+| Accueil après la connexion : les modules de l'agent en pastilles (question 109), mode test compris (question 142), le chemin sur le site sans base, le circuit de la gestion (question 91) | `app/accueil/page.tsx` ; grille de l'agent `components/GrilleModules.tsx` ; étapes et arrêts `content/accueil.ts` ; chemin `components/CheminAgent.tsx` ; programme d'arrivée `lib/arrivee.ts`, à garder d'accord avec `app/page.tsx` |
 | Barre de filtres des listes : recherche, listes, « Plus de filtres », puces (question 91, lot 3) | `components/BarreFiltres.tsx` ; lecture et compte `content/filtres.ts` ; ce que retient chaque liste `content/filtres-listes.ts` |
 | Volet de navigation (barre latérale, tiroir) | `components/Menu.tsx`, `components/Navigation.tsx` ; liens composés dans `app/layout.tsx` |
 | Repères (dispositif, barème, programme, niveaux, questions) | `app/reperes/page.tsx` |
