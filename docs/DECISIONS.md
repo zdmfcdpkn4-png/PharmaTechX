@@ -8719,6 +8719,18 @@ absent sans permission, présent et menant à l'entraînement une fois permis ;
 banque insuffisante (module hors périmètre) : « M'évaluer » grisé et sa
 raison. Les évaluations des codes de poste partent de « M'évaluer ».
 
+**Relecture du lot 2 (09/12/2026).** Écrans de l'agent mesurés à 1366, 1024,
+820, 768, 390 et 320 px, avec et sans mode zone (rattachement, accueil,
+réglage avec et sans entraînement, « Détails » ouverts, passation, corrigé,
+« Mes résultats », Repères, fiche de l'agent) : un seul débord, antérieur au
+lot, corrigé — en mode zone à 320 px, « Je ne sais pas » d'une QIM sortait de
+5 px de la page ; le libellé passe à la ligne dans sa pastille. Côté serveur,
+aucun chemin du poste ne contourne le rattachement ni la permission
+d'entraînement (correction, traces, sauvegarde en cours, documents, émission,
+rejeu des ratées). Écarté : les images des questions (`/api/images`) restent
+servies à toute session ; elles ne s'obtiennent que par le quiz, fermé sans
+rattachement, et la vérification de session du parcours s'en sert.
+
 ## Cibles tactiles : 44 px dès que le pointeur est un doigt (08/12/2026, question 116, choix a)
 
 **Question.** Sur iPad en paysage, les items du tiroir (32 px), les croix de

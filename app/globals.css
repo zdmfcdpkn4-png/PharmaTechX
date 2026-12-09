@@ -1875,6 +1875,9 @@ button.ar-groupe { cursor: pointer; }
     color: var(--marque-contraste);
   }
   .proposition .jugement label:has(input:focus-visible) { outline: 3px solid var(--marque); outline-offset: 2px; }
+  /* Mode zone à 320 px (relecture du lot 2, 09/12/2026) : en 18 px, « Je ne sais pas » sortait de 5 px de la page ;
+     le libellé passe à la ligne dans sa pastille plutôt que de déborder. */
+  html[data-zone="1"] .proposition .jugement label { white-space: normal; text-align: center; line-height: 1.15; }
 }
 
 /* =============================================================================

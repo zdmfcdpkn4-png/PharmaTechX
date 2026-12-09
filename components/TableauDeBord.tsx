@@ -605,7 +605,6 @@ export function TableauDeBord({
     }
   };
 
-
   const blocDocuments = (
     <>
       {documentsReserves > 0 && documents.length === 0 && (
@@ -648,7 +647,6 @@ export function TableauDeBord({
           )}
         </>
       )}
-
     </>
   );
 
