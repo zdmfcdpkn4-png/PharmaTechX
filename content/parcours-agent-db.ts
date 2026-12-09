@@ -21,27 +21,30 @@ interface LigneParcours {
   agent_id: number;
   modules: unknown;
   fermes: unknown;
+  entrainement: unknown;
   modifie_par: string;
   modifie_le: string;
 }
 
 function versParcours(l: LigneParcours): ParcoursEnregistre {
-  return { ...lireParcours(l.modules, l.fermes), agentId: l.agent_id, modifiePar: l.modifie_par, modifieLe: l.modifie_le };
+  return { ...lireParcours(l.modules, l.fermes, l.entrainement), agentId: l.agent_id, modifiePar: l.modifie_par, modifieLe: l.modifie_le };
 }
 
 export async function lireParcoursAgent(agentId: number): Promise<ParcoursEnregistre | null> {
   const r = await sql<LigneParcours>`
-    SELECT agent_id, modules, fermes, modifie_par, modifie_le::text
+    SELECT agent_id, modules, fermes, entrainement, modifie_par, modifie_le::text
     FROM parcours_agent WHERE agent_id = ${agentId}`;
   return r.rows[0] ? versParcours(r.rows[0]) : null;
 }
 
 export async function ecrireParcoursAgent(agentId: number, p: ParcoursAgent, par: string): Promise<void> {
   await sql`
-    INSERT INTO parcours_agent (agent_id, modules, fermes, modifie_par)
-    VALUES (${agentId}, ${JSON.stringify(p.modules)}::jsonb, ${JSON.stringify(p.fermes)}::jsonb, ${par})
+    INSERT INTO parcours_agent (agent_id, modules, fermes, entrainement, modifie_par)
+    VALUES (${agentId}, ${JSON.stringify(p.modules)}::jsonb, ${JSON.stringify(p.fermes)}::jsonb,
+            ${JSON.stringify(p.entrainement)}::jsonb, ${par})
     ON CONFLICT (agent_id) DO UPDATE SET
-      modules = EXCLUDED.modules, fermes = EXCLUDED.fermes, modifie_par = EXCLUDED.modifie_par, modifie_le = NOW()`;
+      modules = EXCLUDED.modules, fermes = EXCLUDED.fermes, entrainement = EXCLUDED.entrainement,
+      modifie_par = EXCLUDED.modifie_par, modifie_le = NOW()`;
 }
 
 /** Retour au programme du code : vrai si un parcours existait. */

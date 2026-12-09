@@ -8567,6 +8567,24 @@ de l'écran « Tests » (question 110). `docs/RGPD.md`, qui range les
 entraînements parmi les données « jamais traitées », est à corriger avec le
 DPO avant la mise en service. Aucune suppression en base.
 
+**Fait (09/12/2026).** Colonne `parcours_agent.entrainement` (JSONB, vide
+par défaut), ajoutée par la migration idempotente de `lib/schema.ts`. Règle
+pure dans `content/parcours-agent.ts` (relue, saisie et appliquée parmi les
+modules du parcours) et `entrainementPermis` (`lib/profil-impose.ts`). Sur la
+fiche de l'agent, une case « entraînement permis » par ligne, décochée par
+défaut, inactive hors du parcours ; le compte s'affiche à l'enregistrement et
+sur la fiche. Pour un code de poste, le serveur refuse la correction d'un
+entraînement non permis, la trace de sa fin et sa sauvegarde en cours ; la
+page du quiz ne le propose pas, ni « Retravailler les ratées ». Le tutorat,
+l'administration et le mode test gardent l'entraînement. Question 141 :
+rien n'est supprimé ; un entraînement permis s'enregistre comme avant.
+
+**Vérifié.** `npm run verifier` : 552 tests (trois nouveaux). Parcours de bout
+en bout : agent sans parcours (réglage sans entraînement, 403 en correction et
+en trace) ; agent au parcours, case décochée (refus), cochée sur sa fiche
+(entraînement corrigé, trace conservée et listée sur la fiche), décochée de
+nouveau (refus) ; case inactive hors du parcours.
+
 ## Toucher une pastille ouvre le quiz (08/12/2026, question 112, choix a)
 
 **Question.** Une pastille ou une carte ouvre la page du module ; le bouton

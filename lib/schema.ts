@@ -539,6 +539,9 @@ export const SCHEMA: string[] = [
      modifie_par TEXT NOT NULL,
      modifie_le  TIMESTAMPTZ NOT NULL DEFAULT NOW()
    )`,
+  // Entraînement fermé par défaut (question 140, 08/12/2026) : modules du parcours
+  // où le tutorat permet l'entraînement. Vide par défaut : aucun entraînement.
+  `ALTER TABLE parcours_agent ADD COLUMN IF NOT EXISTS entrainement JSONB NOT NULL DEFAULT '[]'::jsonb`,
 
   // ── Supabase : API de données (voir l'en-tête) ─────────────────────────────
   ...TABLES.map((t) => `ALTER TABLE ${t} ENABLE ROW LEVEL SECURITY`),

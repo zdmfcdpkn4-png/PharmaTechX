@@ -6756,6 +6756,20 @@ Source : Procédure statistiques — section 5`;
   await pi.fill("#rattachement input[name=code]", "2468");
   await pi.click("#rattachement button:has-text('Rattacher ma progression')");
   await pi.waitForURL(/\/accueil\?progression=ok/);
+  // Entraînement fermé par défaut (question 140) : un agent sans parcours ne s'entraîne jamais — ni à l'écran, ni
+  // par une requête forgée, ni par une trace.
+  await pi.goto(BASE + "/module/critere-b1-02/evaluation");
+  await pi.waitForSelector("text=Régler l'évaluation");
+  assert.equal(await pi.locator("input[name=mode]").count(), 1, "sans parcours : l'évaluation seule, aucun entraînement proposé");
+  const entrainementSansParcours = await pi.request.post(BASE + "/api/evaluation", {
+    data: { moduleId: "critere-b1-02", reponses: {}, mode: "entrainement", difficulte: "decouverte" },
+  });
+  assert.equal(entrainementSansParcours.status(), 403, "sans parcours : entraînement refusé par le serveur");
+  assert.match((await entrainementSansParcours.json()).erreur, /pas permis l'entraînement/);
+  const traceSansParcours = await pi.request.post(BASE + "/api/progression", {
+    data: { nature: "entrainement", moduleId: "critere-b1-02", justes: 1, total: 1, points: 1, tirage: "e2e" },
+  });
+  assert.equal(traceSansParcours.status(), 403, "sans parcours : fin d'entraînement refusée");
   // Le programme : la composition du code, montrée, rien à choisir ; le menu ne propose plus de composer.
   const profilMontre = async () => (await pi.locator("#composer").innerText()).replace(/\s+/g, " ");
   await pi.goto(BASE + "/");
@@ -7117,6 +7131,43 @@ Source : Procédure statistiques — section 5`;
   assert.match(await page.locator("section[aria-labelledby='t-parcours-agent'] > p.legende").first().innerText(), zacAcquis ? /Avancement : 1 acquis sur/ : /Avancement : aucun acquis sur/);
   await capture("fiche-parcours-avancement", page.locator("section[aria-labelledby='t-parcours-agent']"));
 
+  // Entraînement fermé par défaut (question 140), même au parcours : ni proposé, ni corrigé, ni tracé. Le tutorat
+  // le permet sur un module : l'agent s'y entraîne, et la trace s'enregistre comme avant (question 141) ;
+  // décoché, il se referme.
+  const entrainementZac = () =>
+    pp.request.post(BASE + "/api/evaluation", { data: { moduleId: "comportement-zac", reponses: {}, mode: "entrainement", difficulte: "decouverte" } });
+  const traceEntrainementZac = () =>
+    pp.request.post(BASE + "/api/progression", {
+      data: { nature: "entrainement", moduleId: "comportement-zac", justes: 1, total: 2, points: 1, tirage: "Découverte · e2e" },
+    });
+  await pp.goto(BASE + "/module/comportement-zac/evaluation");
+  await pp.waitForSelector("text=Régler l'évaluation");
+  assert.equal(await pp.locator("input[name=mode]").count(), 1, "parcours sans case cochée : aucun entraînement proposé");
+  assert.equal((await entrainementZac()).status(), 403, "parcours sans case cochée : entraînement refusé");
+  assert.equal((await traceEntrainementZac()).status(), 403, "parcours sans case cochée : trace d'entraînement refusée");
+  await page.goto(urlFiche);
+  await page.waitForLoadState("networkidle");
+  assert.equal(await page.locator("input[name=entrainement]:checked").count(), 0, "fiche : « entraînement permis » décoché par défaut");
+  assert.equal(await page.locator(`input[name=entrainement][value='${horsParcours}']`).isDisabled(), true, "entraînement permis : suppose d'être au parcours");
+  await cocher(page.locator("input[name=entrainement][value='comportement-zac']"), true);
+  await page.click(`button:has-text("Enregistrer le parcours de ${agentImpose}")`);
+  await page.waitForURL(/ok=parcours&n=\d+&f=\d+&h=\d+&e=1$/);
+  await page.waitForSelector("[role=status]:has-text('1 avec entraînement permis')");
+  await page.waitForSelector("text=Entraînement permis sur 1 module.");
+  assert.equal(await page.locator("input[name=entrainement][value='comportement-zac']").isChecked(), true, "entraînement permis relu");
+  await pp.goto(BASE + "/module/comportement-zac/evaluation");
+  await pp.waitForSelector("text=Régler l'évaluation");
+  assert.equal(await pp.locator("input[name=mode]").count(), 2, "permis : l'entraînement est proposé");
+  assert.equal((await entrainementZac()).status(), 200, "permis : entraînement corrigé");
+  assert.deepEqual(await (await traceEntrainementZac()).json(), { ok: true }, "permis : la trace d'entraînement s'enregistre (question 141)");
+  await page.goto(urlFiche);
+  await page.waitForSelector("table.tableau td:text-is('Entraînement')");
+  await cocher(page.locator("input[name=entrainement][value='comportement-zac']"), false);
+  await page.click(`button:has-text("Enregistrer le parcours de ${agentImpose}")`);
+  await page.waitForURL(/ok=parcours&n=\d+&f=\d+&h=\d+&e=0$/);
+  assert.equal((await entrainementZac()).status(), 403, "décoché : l'entraînement se referme");
+  await page.waitForSelector("table.tableau td:text-is('Entraînement')");
+
   // Le tutorat rouvre le module : il s'ouvre à l'agent.
   await page.goto(urlFiche);
   await page.waitForLoadState("networkidle");
@@ -7213,7 +7264,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent, rattaché par son code personnel, voit ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
+  await ok("parcours d'un agent (question 103, choix a) : tout le programme du code coché au départ, l'ordre seul enregistré et relu, le glisser suivi jusqu'au bout ; resserré sur sa fiche à trois modules de son code relié, rangés, un module fermé, aperçu dans l'ordre ; l'agent, rattaché par son code personnel, voit ses seuls modules dans cet ordre, le fermé grisé et refusé (page, évaluation, correction, trace), le hors-parcours refusé, le suivant saute le fermé ; rouvert, il s'ouvre ; entraînement fermé par défaut, permis par la case de la fiche puis refermé, la trace conservée (questions 140 et 141) ; avancement par module sur la fiche (lecture, verdict daté de l'évaluation passée rattaché, coche de l'aperçu si acquis) ; module hors périmètre ajouté en tête (carte, page, document, évaluation, correction, trace) puis retiré, refusé hors programme ; retiré, le programme revient ; purgé avec la progression ; journalisé");
 
   // 14d quaterdecies. tuteur en formation (06/10/2026, question 104, choix b) : un code de tutorat se relie à un
   //          identifiant depuis l'administration ; le tuteur garde sa session de tutorat et bascule « En formation »

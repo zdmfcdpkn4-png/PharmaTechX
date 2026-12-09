@@ -5,24 +5,24 @@ import { appliquerAuProgramme, appliquerParcours, composerParcours, lireParcours
 // ── Question 103 (choix a, 05/10/2026) : parcours d'un agent, composé sur sa fiche par le tutorat
 
 test("parcours relu : identifiants seuls, sans doublon, fermés pris parmi les modules", () => {
-  assert.deepEqual(lireParcours(["a", "b", "a", 3, null], ["b", "z", "b"]), { modules: ["a", "b"], fermes: ["b"] });
-  assert.deepEqual(lireParcours("pas une liste", undefined), { modules: [], fermes: [] });
-  assert.deepEqual(lireParcours(["a"], ["a"]), { modules: ["a"], fermes: ["a"] }, "un parcours d'un seul module, fermé");
+  assert.deepEqual(lireParcours(["a", "b", "a", 3, null], ["b", "z", "b"]), { modules: ["a", "b"], fermes: ["b"], entrainement: [] });
+  assert.deepEqual(lireParcours("pas une liste", undefined), { modules: [], fermes: [], entrainement: [] });
+  assert.deepEqual(lireParcours(["a"], ["a"]), { modules: ["a"], fermes: ["a"], entrainement: [] }, "un parcours d'un seul module, fermé");
 });
 
 test("parcours saisi : l'ordre de la liste, gardé aux cochés et aux candidats", () => {
   const candidats = ["s1", "s2", "f1", "f2", "f3"];
   const p = composerParcours(["f2", "s1", "f1", "s2", "f3"], ["s1", "f2", "f3"], ["f3"], candidats);
-  assert.deepEqual(p, { modules: ["f2", "s1", "f3"], fermes: ["f3"] });
+  assert.deepEqual(p, { modules: ["f2", "s1", "f3"], fermes: ["f3"], entrainement: [] });
 });
 
 test("parcours saisi : rien d'étranger, aucun doublon, un fermé non coché ne compte pas", () => {
   const candidats = ["s1", "s2", "f1"];
   const p = composerParcours(["intrus", "f1", "f1", 42, "s1"], ["f1", "intrus", "s2", "s1"], ["intrus", "s2", "s1"], candidats);
   // s2 est coché mais la liste rangée l'omet : il se range à la suite, dans l'ordre des candidats.
-  assert.deepEqual(p, { modules: ["f1", "s1", "s2"], fermes: ["s1", "s2"] });
-  assert.deepEqual(composerParcours(candidats, [], ["s1"], candidats), { modules: [], fermes: [] }, "rien de coché : parcours vide");
-  assert.deepEqual(composerParcours([], ["s2"], [], candidats), { modules: ["s2"], fermes: [] }, "coché sans ordre : l'ordre des candidats");
+  assert.deepEqual(p, { modules: ["f1", "s1", "s2"], fermes: ["s1", "s2"], entrainement: [] });
+  assert.deepEqual(composerParcours(candidats, [], ["s1"], candidats), { modules: [], fermes: [], entrainement: [] }, "rien de coché : parcours vide");
+  assert.deepEqual(composerParcours([], ["s2"], [], candidats), { modules: ["s2"], fermes: [], entrainement: [] }, "coché sans ordre : l'ordre des candidats");
 });
 
 const m = (id: string) => ({ id, titre: `Module ${id}` });
@@ -76,6 +76,24 @@ test("parcours saisi avec des candidats hors périmètre : retenus s'ils sont co
   const perimetre = ["s1", "s2"];
   const hors = ["h1", "h2"];
   const p = composerParcours(["h2", "s1"], ["s1", "h2", "h1"], ["h2"], [...perimetre, ...hors]);
-  assert.deepEqual(p, { modules: ["h2", "s1", "h1"], fermes: ["h2"] }, "h1 coché mais absent de la liste : à la suite, dans l'ordre des candidats");
-  assert.deepEqual(composerParcours(["z"], ["z"], [], [...perimetre, ...hors]), { modules: [], fermes: [] }, "un module qui n'est ni du périmètre ni publié n'est pas retenu");
+  assert.deepEqual(p, { modules: ["h2", "s1", "h1"], fermes: ["h2"], entrainement: [] }, "h1 coché mais absent de la liste : à la suite, dans l'ordre des candidats");
+  assert.deepEqual(composerParcours(["z"], ["z"], [], [...perimetre, ...hors]), { modules: [], fermes: [], entrainement: [] }, "un module qui n'est ni du périmètre ni publié n'est pas retenu");
+});
+
+// ── Question 140 (choix a, 08/12/2026) : entraînement fermé par défaut, permis module par module
+
+test("entraînement permis : relu et saisi parmi les modules du parcours, vide par défaut", () => {
+  assert.deepEqual(lireParcours(["a", "b"], [], ["b", "z", 7]).entrainement, ["b"], "relu : un module étranger ne compte pas");
+  assert.deepEqual(lireParcours(["a", "b"], []).entrainement, [], "colonne absente ou vide : aucun entraînement");
+  const candidats = ["s1", "s2", "f1"];
+  const p = composerParcours(["f1", "s1", "s2"], ["f1", "s1"], [], candidats, ["s1", "s2", "intrus"]);
+  assert.deepEqual(p.entrainement, ["s1"], "saisi : coché au parcours seulement, rien d'étranger");
+  assert.deepEqual(composerParcours(["s1"], ["s1"], [], candidats).entrainement, [], "case décochée par défaut");
+});
+
+test("entraînement permis appliqué au programme : parmi les modules présents seulement", () => {
+  const programme = { modules: [m("s1"), m("s2"), m("f1")], ouverts: new Set(["s1", "s2", "f1"]) };
+  const r = appliquerAuProgramme(programme, { modules: ["s1", "f1", "sorti"], fermes: [], entrainement: ["f1", "sorti", "s2"] });
+  assert.deepEqual([...r.entrainement], ["f1"], "s2 n'est pas au parcours, « sorti » n'est plus publié");
+  assert.deepEqual([...appliquerAuProgramme(programme, { modules: ["s1"], fermes: [] }).entrainement], [], "sans liste : aucun");
 });

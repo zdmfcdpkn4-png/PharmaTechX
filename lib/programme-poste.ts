@@ -64,6 +64,8 @@ export interface ParcoursPoste {
   ids: Set<string>;
   /** Ceux que le tutorat tient fermés. */
   fermes: Set<string>;
+  /** Ceux où le tutorat permet l'entraînement (question 140) ; ailleurs, l'agent ne s'entraîne pas. */
+  entrainement: Set<string>;
   /** Modules du parcours qui ne sont plus publiés : comptés, pas devinés. */
   absents: number;
   modifiePar: string;
@@ -162,6 +164,7 @@ const avecParcours = cache(async (acces: number | null, filiere: string | null, 
       modules: applique.modules,
       ids: applique.ids,
       fermes: applique.fermes,
+      entrainement: applique.entrainement,
       absents: applique.absents,
       modifiePar: enregistre.modifiePar,
       modifieLe: enregistre.modifieLe,

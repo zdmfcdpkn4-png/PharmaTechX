@@ -17,6 +17,11 @@
  * Ordre (question 56) et avant le programme à la carte du code ; sans
  * parcours, rien ne change.
  *
+ * Entraînement fermé par défaut (question 140, 08/12/2026) : à côté de chaque
+ * module, une case « entraînement permis », décochée par défaut, que le
+ * tutorat ou l'administration cochent. L'agent ne s'entraîne que sur les
+ * modules cochés ; un agent sans parcours ne s'entraîne jamais.
+ *
  * Module pur : testable sans base. La lecture et l'écriture sont dans
  * `content/parcours-agent-db.ts`, l'application au programme du code dans
  * `lib/programme-poste.ts`, l'avancement par module dans
@@ -28,18 +33,27 @@ export interface ParcoursAgent {
   modules: string[];
   /** Ceux d'entre eux que le tutorat tient fermés. */
   fermes: string[];
+  /** Ceux d'entre eux où l'entraînement est permis (question 140) ; vide par défaut. */
+  entrainement: string[];
+}
+
+/** Les chaînes d'une liste lue en base ou dans un formulaire ; rien d'autre. */
+function chaines(l: unknown): Set<string> {
+  return new Set(Array.isArray(l) ? l.filter((x): x is string => typeof x === "string") : []);
 }
 
 /**
- * Parcours relu depuis la base (deux colonnes JSON) : tout ce qui n'a pas la
+ * Parcours relu depuis la base (trois colonnes JSON) : tout ce qui n'a pas la
  * forme attendue est écarté, un doublon ne compte qu'une fois, et un module
- * « fermé » qui n'est pas du parcours ne l'est de rien.
+ * « fermé » ou « entraînement permis » qui n'est pas du parcours ne l'est de
+ * rien.
  */
-export function lireParcours(modules: unknown, fermes: unknown): ParcoursAgent {
+export function lireParcours(modules: unknown, fermes: unknown, entrainement?: unknown): ParcoursAgent {
   const ids = Array.isArray(modules) ? modules.filter((x): x is string => typeof x === "string") : [];
   const retenus = [...new Set(ids)];
-  const f = new Set(Array.isArray(fermes) ? fermes.filter((x): x is string => typeof x === "string") : []);
-  return { modules: retenus, fermes: retenus.filter((id) => f.has(id)) };
+  const f = chaines(fermes);
+  const e = chaines(entrainement);
+  return { modules: retenus, fermes: retenus.filter((id) => f.has(id)), entrainement: retenus.filter((id) => e.has(id)) };
 }
 
 /**
@@ -47,7 +61,8 @@ export function lireParcours(modules: unknown, fermes: unknown): ParcoursAgent {
  * aux seuls modules cochés (`coches`) et candidats — ceux que le code de poste
  * ouvre, puis les autres modules publiés, hors périmètre —, sans doublon ; un
  * module coché que la liste omet se range à la suite, dans l'ordre des
- * candidats. Les modules fermés (`fermes`) sont pris parmi ceux du parcours.
+ * candidats. Les modules fermés (`fermes`) et ceux où l'entraînement est
+ * permis (`entrainement`, question 140) sont pris parmi ceux du parcours.
  * Rien d'étranger n'est retenu ; vide quand rien n'est coché.
  */
 export function composerParcours(
@@ -55,6 +70,7 @@ export function composerParcours(
   coches: readonly unknown[],
   fermes: readonly unknown[],
   candidats: readonly string[],
+  entrainement: readonly unknown[] = [],
 ): ParcoursAgent {
   const permis = new Set(candidats);
   const choisis = new Set(coches.filter((x): x is string => typeof x === "string"));
@@ -70,8 +86,9 @@ export function composerParcours(
     vus.add(id);
     modules.push(id);
   }
-  const aFermer = new Set(fermes.filter((x): x is string => typeof x === "string"));
-  return { modules, fermes: modules.filter((id) => aFermer.has(id)) };
+  const aFermer = chaines(fermes);
+  const aEntrainer = chaines(entrainement);
+  return { modules, fermes: modules.filter((id) => aFermer.has(id)), entrainement: modules.filter((id) => aEntrainer.has(id)) };
 }
 
 /**
@@ -106,6 +123,8 @@ export interface ParcoursApplique<T extends { id: string }> {
   horsPerimetre: Set<string>;
   /** Ce qui s'ouvre encore : les présents qui ont des questions, moins les fermés. */
   ouverts: Set<string>;
+  /** Ceux des présents où l'entraînement est permis (question 140). */
+  entrainement: Set<string>;
   /** Modules du parcours qui ne sont plus publiés : comptés, pas devinés. */
   absents: number;
 }
@@ -122,7 +141,7 @@ export interface ParcoursApplique<T extends { id: string }> {
  */
 export function appliquerAuProgramme<T extends { id: string }>(
   programme: { modules: readonly T[]; ouverts: ReadonlySet<string> },
-  parcours: ParcoursAgent,
+  parcours: Omit<ParcoursAgent, "entrainement"> & Partial<Pick<ParcoursAgent, "entrainement">>,
   catalogue: { modules: readonly T[]; ouverts: ReadonlySet<string> } = programme,
 ): ParcoursApplique<T> {
   const auProgramme = new Set(programme.modules.map((m) => m.id));
@@ -139,6 +158,7 @@ export function appliquerAuProgramme<T extends { id: string }>(
     fermes,
     horsPerimetre,
     ouverts: new Set(presents.filter((m) => aDesQuestions(m.id) && !fermes.has(m.id)).map((m) => m.id)),
+    entrainement: new Set((parcours.entrainement ?? []).filter((id) => ids.has(id))),
     absents: absents.length,
   };
 }

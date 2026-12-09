@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession, refusApiSansSession } from "@/lib/auth";
 import { baseConfiguree } from "@/lib/db";
 import { moduleExiste } from "@/content/store";
-import { LIBELLES_FERMETURE, profilImpose, refusDuPoste } from "@/lib/profil-impose";
+import { LIBELLES_FERMETURE, entrainementPermis, profilImpose, refusDuPoste } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 import {
   effacerEnCours,
@@ -50,9 +50,21 @@ export async function POST(request: Request) {
   // fixé et hors des modules qu'il tient fermés (question 103, choix a).
   const session = await getSession();
   const impose = profilImpose(session, baseConfiguree());
-  const fermeture = impose && session ? refusDuPoste(await programmeDuPoste(session, impose), moduleId) : null;
+  const duPoste = impose && session ? await programmeDuPoste(session, impose) : null;
+  const fermeture = duPoste ? refusDuPoste(duPoste, moduleId) : null;
   if (fermeture) {
     return NextResponse.json({ erreur: LIBELLES_FERMETURE[fermeture] }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  // Entraînement fermé par défaut (question 140) : ni fin d'entraînement ni entraînement en cours là où le
+  // tuteur ne l'a pas permis.
+  const entrainement =
+    corps.nature === "entrainement" ||
+    (corps.nature === "en_cours" && corps.etat !== null && typeof corps.etat === "object" && (corps.etat as { mode?: unknown }).mode === "entrainement");
+  if (entrainement && !entrainementPermis(Boolean(impose), duPoste?.parcours, moduleId)) {
+    return NextResponse.json(
+      { erreur: "Entraînement non permis sur ce module." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
   }
   const nombre = (v: unknown, max: number) => (typeof v === "number" && Number.isFinite(v) ? Math.min(max, Math.max(0, v)) : 0);
   let ok = false;

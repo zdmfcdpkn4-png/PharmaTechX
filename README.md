@@ -216,7 +216,13 @@ chaque rapport : une évaluation déjà passée se relit avec le barème de son
 
 Deux modes de passation : **évaluation** (correction à la fin, résultat porté
 au rapport) et **entraînement** (une question à la fois, correction
-immédiate avec justification et source, jamais enregistré ni comptabilisé).
+immédiate avec justification et source, jamais porté au rapport ; sa fin est
+notée pour l'agent rattaché). **Entraînement fermé par défaut** (questions
+140 et 141) : pour un code de poste, il ne s'ouvre que sur les modules où le
+tutorat ou l'administration a coché « entraînement permis » dans le parcours
+de l'agent (fiche Équipe › Personnel, colonne `parcours_agent.entrainement`) ;
+sans parcours, jamais. Le serveur refuse un entraînement non permis ; les
+traces déjà enregistrées restent.
 Au corrigé, chaque proposition d'un QCM ou d'une QIM porte une pastille
 verte « correct » (attendue ou vraie) ou rouge « incorrect » ; la QIM jugée
 en Vrai/Faux garde, sous la question, « Vous : … · Attendu : … » par ligne.

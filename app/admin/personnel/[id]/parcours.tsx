@@ -47,8 +47,14 @@ function plat(s: string): string {
  * L'aperçu montre le parcours tel que l'agent le verra : ses vignettes, dans
  * l'ordre, la coche sur les acquis, les fermés grisés.
  *
+ * Entraînement fermé par défaut (question 140, 08/12/2026) : une case
+ * « entraînement permis » par module, décochée par défaut ; l'agent ne
+ * s'entraîne que sur les modules cochés. Comme « fermé », elle suppose le
+ * module au parcours.
+ *
  * Le formulaire envoie l'ordre complet de la liste (`modules`), les modules
- * cochés (`parcours`) et les fermés (`fermes`) ; l'action les compose
+ * cochés (`parcours`), les fermés (`fermes`) et ceux où l'entraînement est
+ * permis (`entrainement`) ; l'action les compose
  * (`composerParcours`), sans rien retenir d'étranger aux candidats. Seul
  * l'ordre des modules cochés est conservé : un module décoché n'est plus
  * proposé, sa place dans la liste ne compte pas. Rien de coché : le bouton
@@ -72,8 +78,8 @@ export function ComposeurParcours({
   horsPerimetre: CandidatParcours[];
   /** Avancement par module, pour ceux qui ont une trace ; les autres n'ont pas commencé. */
   avancement: Record<string, AvancementAffiche>;
-  /** Parcours enregistré, s'il y en a un : modules dans l'ordre, fermés. */
-  initial: { modules: string[]; fermes: string[] } | null;
+  /** Parcours enregistré, s'il y en a un : modules dans l'ordre, fermés, entraînement permis. */
+  initial: { modules: string[]; fermes: string[]; entrainement: string[] } | null;
   action: (formData: FormData) => Promise<void>;
   actionRetrait: (formData: FormData) => Promise<void>;
 }) {
@@ -86,6 +92,10 @@ export function ComposeurParcours({
     () => new Set(initial ? initial.modules.filter((id) => connus.has(id)) : candidats.map((c) => c.id)),
   );
   const [fermes, setFermes] = useState(() => new Set((initial?.fermes ?? []).filter((id) => connus.has(id))));
+  // Entraînement fermé par défaut (question 140) : rien de coché sans parcours enregistré.
+  const [entrainement, setEntrainement] = useState(
+    () => new Set((initial?.entrainement ?? []).filter((id) => connus.has(id))),
+  );
   const proposes = useMemo(
     () => [...candidats, ...horsPerimetre.filter((h) => ajoutes.has(h.id))],
     [candidats, horsPerimetre, ajoutes],
@@ -118,9 +128,19 @@ export function ComposeurParcours({
       else suite.delete(id);
       return suite;
     });
-    // Un module qui quitte le parcours n'est plus « fermé » : il n'est plus rien.
-    if (!valeur) setFermes((s) => (s.has(id) ? new Set([...s].filter((x) => x !== id)) : s));
+    // Un module qui quitte le parcours n'est plus « fermé », ni ouvert à l'entraînement : il n'est plus rien.
+    if (!valeur) {
+      setFermes((s) => (s.has(id) ? new Set([...s].filter((x) => x !== id)) : s));
+      setEntrainement((s) => (s.has(id) ? new Set([...s].filter((x) => x !== id)) : s));
+    }
   };
+  const permettre = (id: string, valeur: boolean) =>
+    setEntrainement((s) => {
+      const suite = new Set(s);
+      if (valeur) suite.add(id);
+      else suite.delete(id);
+      return suite;
+    });
   const fermer = (id: string, valeur: boolean) =>
     setFermes((s) => {
       const suite = new Set(s);
@@ -138,11 +158,13 @@ export function ComposeurParcours({
   const avancementDe = (id: string): AvancementAffiche => avancement[id] ?? VIERGE;
   const apercu = ordre.filter((id) => coches.has(id));
   const nbFermes = apercu.filter((id) => fermes.has(id)).length;
+  const nbEntrainement = apercu.filter((id) => entrainement.has(id)).length;
   const nbHors = apercu.filter((id) => idsHors.has(id)).length;
   const nbAcquis = apercu.filter((id) => avancementDe(id).etat === "acquis").length;
   const complements = [
     nbFermes > 0 ? `${nbFermes} fermé${nbFermes > 1 ? "s" : ""}` : "",
     nbHors > 0 ? `${nbHors} hors périmètre` : "",
+    nbEntrainement > 0 ? `${nbEntrainement} avec entraînement permis` : "",
   ].filter(Boolean);
   const statut = `${apercu.length} module${apercu.length > 1 ? "s" : ""} au parcours${
     complements.length > 0 ? `, dont ${complements.join(" et ")}` : ""
@@ -187,6 +209,17 @@ export function ComposeurParcours({
                     onChange={(e) => fermer(el.id, e.target.checked)}
                   />
                   <span>fermé</span>
+                </label>
+                <label className="choix-parcours">
+                  <input
+                    type="checkbox"
+                    name="entrainement"
+                    value={el.id}
+                    checked={entrainement.has(el.id)}
+                    disabled={!coches.has(el.id)}
+                    onChange={(e) => permettre(el.id, e.target.checked)}
+                  />
+                  <span>entraînement permis</span>
                 </label>
               </>
             );

@@ -124,6 +124,21 @@ export function fermetureDeLaPage(
   });
 }
 
+/**
+ * Entraînement fermé par défaut (question 140, 08/12/2026) : un code de poste
+ * ne s'entraîne que sur un module de son parcours où le tutorat l'a permis ;
+ * sans parcours, jamais. Le tutorat, l'administration, le mode test et le site
+ * sans base (`impose` faux) gardent l'entraînement.
+ */
+export function entrainementPermis(
+  impose: boolean,
+  parcours: { entrainement: ReadonlySet<string> } | null | undefined,
+  moduleId: string,
+): boolean {
+  if (!impose) return true;
+  return parcours?.entrainement.has(moduleId) ?? false;
+}
+
 /** Ce qu'une route répond à un module fermé, en une phrase. */
 export const LIBELLES_FERMETURE: Record<MotifFermeture, string> = {
   "hors-programme": "Module hors de votre programme.",

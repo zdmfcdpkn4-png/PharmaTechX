@@ -23,7 +23,7 @@ import type { CibleScellee } from "@/content/cible";
 import { questionsSignalees } from "@/content/banque-db";
 import { baseConfiguree } from "@/lib/db";
 import { LIBELLES_ROLE, confirmerCodeDeTutorat, getSession, refusApiSansSession } from "@/lib/auth";
-import { profilImpose, refusDuPoste, type MotifFermeture } from "@/lib/profil-impose";
+import { entrainementPermis, profilImpose, refusDuPoste, type MotifFermeture } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 import { journaliser } from "@/lib/journal";
 import {
@@ -306,9 +306,17 @@ export async function POST(request: Request) {
   // programme (question 101, choix b) qui ont des questions (05/10/2026, demande directe).
   const sessionPoste = baseConfiguree() ? await getSession() : null;
   const impose = profilImpose(sessionPoste, baseConfiguree());
-  const fermeture = impose && sessionPoste ? refusDuPoste(await programmeDuPoste(sessionPoste, impose), mod.id) : null;
+  const duPoste = impose && sessionPoste ? await programmeDuPoste(sessionPoste, impose) : null;
+  const fermeture = duPoste ? refusDuPoste(duPoste, mod.id) : null;
   if (fermeture) {
     return NextResponse.json({ erreur: REFUS_EVALUATION[fermeture] }, { status: 403, headers: { "Cache-Control": "no-store" } });
+  }
+  // Entraînement fermé par défaut (question 140) : un code de poste ne s'entraîne que là où son tuteur l'a permis.
+  if (corps.mode === "entrainement" && !entrainementPermis(Boolean(impose), duPoste?.parcours, mod.id)) {
+    return NextResponse.json(
+      { erreur: "Votre tuteur n'a pas permis l'entraînement sur ce module : seule l'évaluation vous est ouverte." },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
   }
 
   const banque = banqueDuModule(mod);

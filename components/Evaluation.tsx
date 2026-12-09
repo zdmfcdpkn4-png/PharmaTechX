@@ -496,6 +496,7 @@ export function Evaluation({
   dejaVues = [],
   libellesNiveaux = LIBELLES_NIVEAU_QUESTION,
   niveauImpose = false,
+  entrainementPermis = true,
 }: {
   moduleId: string;
   moduleTitre: string;
@@ -543,6 +544,11 @@ export function Evaluation({
    * reprend quoi qu'envoie la page (`lib/profil-impose.ts`).
    */
   niveauImpose?: boolean;
+  /**
+   * Entraînement fermé par défaut (question 140) : faux pour un code de poste sur un module où son tuteur ne
+   * l'a pas permis. Ni « M'entraîner » ni « Refaire les ratées » ; le serveur refuse de toute façon.
+   */
+  entrainementPermis?: boolean;
 }) {
   const DIFFICULTES = difficultes(bareme);
   const MIN_QUESTIONS_HABILITATION = bareme.minQuestions;
@@ -1013,6 +1019,7 @@ export function Evaluation({
   };
 
   const boutonRatees = (idsRatees: string[]) => {
+    if (!entrainementPermis) return null;
     const ids = rateesRejouables(idsRatees);
     return ids.length > 0 ? (
       <button type="button" className="bouton bouton--secondaire" onClick={() => rejouerRatees(ids)}>
@@ -1179,6 +1186,7 @@ export function Evaluation({
               </span>
             </span>
           </label>
+          {entrainementPermis && (
           <label className={`option${mode === "entrainement" ? " est-choisie" : ""}`}>
             <input type="radio" name="mode" checked={mode === "entrainement"} onChange={() => setMode("entrainement")} />
             <span>
@@ -1190,6 +1198,7 @@ export function Evaluation({
               </span>
             </span>
           </label>
+          )}
         </fieldset>
         {identifiant && (
           <form action={actionDetacher} className="encart">

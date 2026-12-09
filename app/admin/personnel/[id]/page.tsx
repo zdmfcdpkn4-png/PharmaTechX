@@ -42,7 +42,7 @@ export default async function ProgressionAgent({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ ok?: string; erreur?: string; n?: string; f?: string; h?: string }>;
+  searchParams: Promise<{ ok?: string; erreur?: string; n?: string; f?: string; h?: string; e?: string }>;
 }) {
   const [{ id }, p, session] = await Promise.all([params, searchParams, getSession()]);
   if (!conservationActive()) notFound();
@@ -89,9 +89,11 @@ export default async function ProgressionAgent({
   const nbPurge = Number(p.n ?? 0);
   const nbFermes = Number(p.f ?? 0);
   const nbHors = Number(p.h ?? 0);
+  const nbEntrainement = Number(p.e ?? 0);
   const complementsOk = [
     nbFermes > 0 ? `${nbFermes} fermé${nbFermes > 1 ? "s" : ""}` : "",
     nbHors > 0 ? `${nbHors} hors périmètre` : "",
+    nbEntrainement > 0 ? `${nbEntrainement} avec entraînement permis` : "",
   ].filter(Boolean);
 
   return (
@@ -159,6 +161,10 @@ export default async function ProgressionAgent({
                 )}`
               : ""}
             . Avancement : {acquisDuParcours > 0 ? `${acquisDuParcours} acquis` : "aucun acquis"} sur {parcours.modules.length}.
+            {/* Entraînement fermé par défaut (question 140). */}
+            {parcours.entrainement.length > 0
+              ? ` Entraînement permis sur ${parcours.entrainement.length} module${parcours.entrainement.length > 1 ? "s" : ""}.`
+              : " Aucun entraînement permis."}
             {ecartesDuPerimetre > 0
               ? ` ${ecartesDuPerimetre} module${ecartesDuPerimetre > 1 ? "s" : ""} de son code ${ecartesDuPerimetre > 1 ? "restent" : "reste"} hors du parcours : ${ecartesDuPerimetre > 1 ? "ils ne lui sont pas proposés" : "il ne lui est pas proposé"}.`
               : ""}
@@ -168,7 +174,8 @@ export default async function ProgressionAgent({
           </p>
         ) : (
           <p className="legende">
-            Pas de parcours fixé : l&apos;agent voit tout le programme de son code de poste, dans l&apos;ordre ci-dessous.
+            Pas de parcours fixé : l&apos;agent voit tout le programme de son code de poste, dans l&apos;ordre ci-dessous,
+            sans entraînement.
           </p>
         )}
         {candidats.codes.length === 0 ? (
@@ -213,7 +220,7 @@ export default async function ProgressionAgent({
               candidats={candidatsParcours}
               horsPerimetre={horsPerimetre}
               avancement={avancementAffiche}
-              initial={parcours ? { modules: parcours.modules, fermes: parcours.fermes } : null}
+              initial={parcours ? { modules: parcours.modules, fermes: parcours.fermes, entrainement: parcours.entrainement } : null}
               action={actionFixerParcours}
               actionRetrait={actionRetirerParcours}
             />

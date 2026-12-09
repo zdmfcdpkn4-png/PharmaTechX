@@ -82,15 +82,17 @@ export async function actionFixerParcours(formData: FormData) {
     formData.getAll("parcours"),
     formData.getAll("fermes"),
     [...modules, ...horsPerimetre].map((m) => m.id),
+    // Entraînement fermé par défaut (question 140) : permis sur les seuls modules cochés.
+    formData.getAll("entrainement"),
   );
   if (p.modules.length === 0) redirect(`/admin/personnel/${agent.id}?erreur=parcours-vide`);
   const duPerimetre = new Set(modules.map((m) => m.id));
   const hors = p.modules.filter((id) => !duPerimetre.has(id)).length;
   await ecrireParcoursAgent(agent.id, p, `${LIBELLES_ROLE[s.role]} · ${s.libelle}`);
-  await journaliser(s, "parcours:agent", `agent:${agent.identifiant}`, { n: p.modules.length, fermes: p.fermes.length, horsPerimetre: hors });
+  await journaliser(s, "parcours:agent", `agent:${agent.identifiant}`, { n: p.modules.length, fermes: p.fermes.length, horsPerimetre: hors, entrainement: p.entrainement.length });
   revalidatePath("/");
   revalidatePath("/admin/personnel");
-  redirect(`/admin/personnel/${agent.id}?ok=parcours&n=${p.modules.length}&f=${p.fermes.length}&h=${hors}`);
+  redirect(`/admin/personnel/${agent.id}?ok=parcours&n=${p.modules.length}&f=${p.fermes.length}&h=${hors}&e=${p.entrainement.length}`);
 }
 
 /** Retour au programme entier du code : l'agent revoit tous ses modules, dans l'ordre d'avant. */

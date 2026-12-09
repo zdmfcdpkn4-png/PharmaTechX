@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   LIBELLES_FERMETURE,
   aDesQuestions,
+  entrainementPermis,
   accesLibre,
   documentDuProfil,
   fermetureDeLaPage,
@@ -222,4 +223,13 @@ test("chaque motif de fermeture a sa phrase pour les routes", () => {
   }
   assert.match(LIBELLES_FERMETURE["ferme-tutorat"], /tuteur/);
   assert.match(LIBELLES_FERMETURE["hors-parcours"], /parcours/);
+});
+
+test("entraînement fermé par défaut (question 140) : un code de poste, sur les seuls modules permis de son parcours", () => {
+  const parcours = { entrainement: new Set(["permis"]) };
+  assert.equal(entrainementPermis(true, parcours, "permis"), true, "case cochée par le tutorat");
+  assert.equal(entrainementPermis(true, parcours, "autre"), false, "case décochée : refusé");
+  assert.equal(entrainementPermis(true, null, "permis"), false, "sans parcours : jamais");
+  assert.equal(entrainementPermis(true, undefined, "permis"), false, "sans parcours : jamais");
+  assert.equal(entrainementPermis(false, null, "permis"), true, "tutorat, administration, mode test : comme avant");
 });

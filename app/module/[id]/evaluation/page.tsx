@@ -12,7 +12,7 @@ import {
 } from "@/content/store";
 import { lireIdProgramme } from "@/content/programmes";
 import { requeteProfil } from "@/content/ordres";
-import { accesLibre, fermetureDeLaPage, profilDeLaPage, profilImpose } from "@/lib/profil-impose";
+import { accesLibre, entrainementPermis, fermetureDeLaPage, profilDeLaPage, profilImpose } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
 import { HorsProgramme } from "@/components/HorsProgramme";
 import { syntheseDuModule } from "@/lib/synthese";
@@ -88,7 +88,11 @@ export default async function PageEvaluation({
       : await positionDansParcours("integration", mod.id, ouvert));
   // Le profil suit de page en page, même sans ordre propre : son niveau est le niveau cible du tirage (question 62).
   const requete = dansProgramme ? `?programme=${idProgramme}` : profil ? requeteProfil(profil) : "";
-  const enCours = ratt ? await lireEnCours(ratt.agentId, mod.id).catch(() => null) : null;
+  // Entraînement fermé par défaut (question 140) : pour un code de poste, sur les seuls modules où son tuteur l'a
+  // permis ; un entraînement laissé en plan ailleurs ne se reprend pas.
+  const entrainement = entrainementPermis(Boolean(impose), duPoste?.parcours, mod.id);
+  const enCoursLu = ratt ? await lireEnCours(ratt.agentId, mod.id).catch(() => null) : null;
+  const enCours = enCoursLu && enCoursLu.mode === "entrainement" && !entrainement ? null : enCoursLu;
   // Un document de synthèse déposé est réservé aux sessions ouvertes par un code (question 13, choix b).
   const synthesesVisibles = session ? syntheses : syntheses.filter((d) => !d.url.startsWith("/api/fichiers/"));
 
@@ -143,6 +147,7 @@ export default async function PageEvaluation({
         dejaVues={dejaVues}
         libellesNiveaux={libellesDe(nomsNiveaux)}
         niveauImpose={Boolean(impose)}
+        entrainementPermis={entrainement}
       />
     </article>
   );
