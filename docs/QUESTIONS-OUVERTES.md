@@ -377,6 +377,24 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+165. **Rapports émis avant le lot 3 : statut sous la règle de la question
+    158** — posée le 09/12/2026, confirmation d'un choix d'interprétation
+    du lot 3.
+
+    Les rapports antérieurs au lot 3 n'ont pas de statut scellé (colonne
+    vide) : il est recalculé à l'affichage en comparant la date d'émission
+    à `MISE_EN_SERVICE`.
+    - **a (recommandé)** : Les anciens gardent la comparaison de dates.
+      Contre : deux règles coexistent.
+    - **b** : La règle 158 pour les anciens aussi. Contre : des rapports
+      d'essai deviennent rétroactivement opposables.
+    - **c** : Sceller une fois en base le statut des anciens. Contre :
+      écriture dans la base de production, migration à valider.
+
+    Tranchée le même jour (choix a, réponse « À »). Seules les nouvelles
+    émissions suivent la question 158 ; un rapport à colonne vide garde la
+    comparaison de sa date d'émission au jour de mise en service.
+
 164. **Rapport de session : la ligne des questions réservées** — posée le
     09/12/2026, confirmation d'un choix d'interprétation du lot 3.
 
