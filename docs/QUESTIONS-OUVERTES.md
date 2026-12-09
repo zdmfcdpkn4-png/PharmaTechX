@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+150. **Code de poste relié : le code personnel encore demandé ?** — posée
+    le 09/12/2026, confirmation d'un choix d'interprétation du lot 2.
+
+    Le lot 2 a lu « rattache d'office » (question 99) comme « identifiant
+    pris du code » : sous un code relié, le code personnel reste exigé,
+    choisi la première fois.
+    - **a (recommandé)** : Garder le code personnel exigé. Contre : un code
+      de plus ; un oubli bloque l'agent jusqu'à réinitialisation.
+    - **b** : Rattacher d'office, sans code personnel. Contre : quiconque
+      connaît le code de poste agit sous l'identifiant de l'agent.
+    - **c** : Code personnel au seul moment d'émettre le rapport. Contre :
+      lectures et entraînements non garantis comme les siens.
+
+    Tranchée le même jour (choix a, réponse « À »). Inchangé.
+
 149. **Libellés du lot 4** — posée le 09/12/2026, à la relecture du lot 4.
 
     Accueil du pharmacien « Visas et résultats », onglet « Ancienneté » de
