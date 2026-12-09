@@ -7185,7 +7185,7 @@ Source : Procédure statistiques — section 5`;
   // « Mes résultats » (question 127) : le parcours fixé, plus de choix Intégration / Maintien.
   await pp.goto(BASE + "/");
   await pp.waitForSelector("h1:text-is('Mes résultats')");
-  assert.match(await pp.locator(".panneau-titre .sur-titre").first().innerText(), /votre parcours, fixé par le tutorat/);
+  assert.match(await pp.locator(".panneau-titre .sur-titre").first().textContent(), /votre parcours, fixé par le tutorat/);
   assert.equal(await pp.locator(".nav-sections").count(), 0, "parcours : plus de choix Intégration / Maintien");
   // Le module fermé : page, évaluation et correction refusées, avec le motif.
   await pp.goto(BASE + "/module/" + verrou);
