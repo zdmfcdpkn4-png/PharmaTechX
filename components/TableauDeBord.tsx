@@ -17,6 +17,7 @@ import type { TypeParcours } from "@/content/types";
 import { BarreBadges } from "./BarreBadges";
 import { VignetteModule } from "./VignetteModule";
 import { PastilleEtat } from "./PastilleEtat";
+import { useLecturesEntamees } from "./useLectures";
 import { pastilleDuModule } from "@/content/pastille-etat";
 import {
   AUCUN_FILTRE,
@@ -448,19 +449,7 @@ export function TableauDeBord({
 
   // Repères de lecture posés sur ce poste (`LectureModule`) : un module dont
   // la lecture est entamée est « en cours ». Lus après le montage seulement.
-  const [lectures, setLectures] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    try {
-      const ids = new Set<string>();
-      for (let i = 0; i < localStorage.length; i++) {
-        const cle = localStorage.key(i) ?? "";
-        if (cle.startsWith("fp-lecture-") && cle !== "fp-lecture-dernier") ids.add(cle.slice("fp-lecture-".length));
-      }
-      setLectures(ids);
-    } catch {
-      /* stockage refusé : l'état se lit sur les seules évaluations */
-    }
-  }, []);
+  const lectures = useLecturesEntamees();
   // Modules que le tutorat tient fermés dans le parcours de l'agent (question 103, choix a).
   const fermes = useMemo(() => new Set(parcoursAgent?.fermes ?? []), [parcoursAgent]);
   const etatDe = (m: ModuleResume): EtatModule =>

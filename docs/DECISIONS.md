@@ -8487,6 +8487,27 @@ l'accueil sont à réécrire.
 
 **Réalisation.** Après celle de la question 106, dont elle dépend.
 
+**Fait (09/12/2026).** Pour une session de poste hors mode test (tuteur en
+formation compris), `/accueil` montre « Mes modules » : `components/
+GrilleModules.tsx`, une pastille par module du programme d'arrivée
+(`lib/arrivee.ts` : parcours de l'agent, sinon programme à la carte, sinon
+fiche à son profil), vignette de 72 px, titre sur trois lignes au plus,
+pastille d'état commune ; lien nommé « titre — état ». Un module sans question
+ou fermé par le tutorat reste grisé, sans lien. En tête : « Étapes 1 et 2 sur
+6 : le dispositif » et la phrase d'habilitation. Aucun encart de
+rattachement (question 121). Le mode test et le site sans base gardent le
+chemin, comme le tutorat et l'administration leur circuit : lecture de
+« pour le seul profil poste », à corriger si le mode test doit montrer la
+grille. `test/accueil.test.ts` reste valable (le chemin sert encore au mode
+test).
+
+**Vérifié.** `npm run verifier` vert. Parcours de bout en bout : accueil de
+l'intérimaire (trois pastilles dans l'ordre du programme à la carte, vignette
+de 72 px, pastille et nom accessible de chacune), accueil du profil imposé
+(module sans question grisé « Fermé — pas encore ouvert »), accueil du
+parcours (ordre du parcours, module fermé grisé « Fermé — par le tutorat »,
+détail entier et aucun débord à 320 et 390 px).
+
 ## Un écran « Tests » pour l'administration (08/12/2026, question 110, choix a)
 
 **Question.** Aucun écran ne liste tous les tests. Rapports lit les 300 plus

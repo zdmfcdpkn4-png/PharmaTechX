@@ -233,7 +233,11 @@ synthèse déposée par les tuteurs ; PDF et images en ligne, autres fichiers
 par un lien), les **questions ratées se retravaillent** en entraînement sur
 ces questions seulement, et le **module suivant du parcours** est proposé.
 La page d'un module situe celui-ci dans sa liste (socle ou filière) avec le
-précédent et le suivant. Un code de poste ouvre sur le programme de son
+précédent et le suivant. L'accueil d'un code de poste (question 109) est la
+grille de ses modules en pastilles, dans l'ordre de son parcours : vignette,
+titre court, pastille d'état ; un module sans question ou fermé par le
+tutorat y reste grisé, sans lien ; les six étapes se réduisent à une ligne
+« Étapes 1 et 2 sur 6 » qui mène au dispositif. Un code de poste ouvre sur le programme de son
 code — filière et niveau, ou programme à la carte, fixés par le tuteur ou
 l'administrateur — sans pouvoir le changer, et n'ouvre que les modules de ce
 programme : page, documents et évaluation (05/10/2026, question 101). Un
@@ -492,7 +496,7 @@ les mêmes écrans.
 | Rôles, codes, sessions, limiteur | `lib/auth.ts`, `lib/limiteur.ts` |
 | Réglages d'exploitation | `lib/config.ts`, `.env.example` |
 | Actions d'administration | `app/actions.ts`, `app/admin/**/actions.ts` |
-| Accueil après la connexion : le chemin de l'agent, le circuit de la gestion (question 91) | `app/accueil/page.tsx` ; étapes et arrêts `content/accueil.ts` ; chemin de l'agent `components/CheminAgent.tsx` ; programme d'arrivée `lib/arrivee.ts`, à garder d'accord avec `app/page.tsx` |
+| Accueil après la connexion : les modules de l'agent en pastilles (question 109), le chemin en mode test, le circuit de la gestion (question 91) | `app/accueil/page.tsx` ; grille de l'agent `components/GrilleModules.tsx` ; étapes et arrêts `content/accueil.ts` ; chemin `components/CheminAgent.tsx` ; programme d'arrivée `lib/arrivee.ts`, à garder d'accord avec `app/page.tsx` |
 | Barre de filtres des listes : recherche, listes, « Plus de filtres », puces (question 91, lot 3) | `components/BarreFiltres.tsx` ; lecture et compte `content/filtres.ts` ; ce que retient chaque liste `content/filtres-listes.ts` |
 | Volet de navigation (barre latérale, tiroir) | `components/Menu.tsx`, `components/Navigation.tsx` ; liens composés dans `app/layout.tsx` |
 | Repères (dispositif, barème, programme, niveaux, questions) | `app/reperes/page.tsx` |

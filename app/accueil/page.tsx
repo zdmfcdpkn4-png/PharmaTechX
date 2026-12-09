@@ -13,6 +13,8 @@ import { aCoteDuCircuit, arretsCircuit, etatModules } from "@/content/accueil";
 import { getReferentiel } from "@/content/referentiel-db";
 import { Badge } from "@/components/Badge";
 import { CheminAgent } from "@/components/CheminAgent";
+import { GrilleModules } from "@/components/GrilleModules";
+import { profilImpose } from "@/lib/profil-impose";
 import { exigerRattachement, rattachement } from "@/lib/progression";
 
 export const dynamic = "force-dynamic";
@@ -24,6 +26,11 @@ export const dynamic = "force-dynamic";
  * Le bandeau, le menu et l'accès rapide ne changent pas ; le programme garde
  * son adresse (`/`). Les médaillons sont ceux du site, toujours légendés : rien
  * ne repose sur l'image seule.
+ *
+ * Pour l'agent — code de poste, tuteur en formation —, l'accueil est la grille
+ * de ses modules en pastilles (question 109, choix a, 08/12/2026) ; le chemin
+ * se réduit à une ligne. Le mode test et le site sans base gardent le chemin :
+ * le tutorat et l'administration ne changent pas.
  */
 export default async function Accueil({
   searchParams,
@@ -53,6 +60,43 @@ async function AccueilPoste({
   ]);
   const filiere = filieres.find((f) => f.id === session?.filiere)?.libelle;
   const profil = [filiere, session?.niveau].filter(Boolean).join(" · ");
+  const confirmation = ratt && p.progression === "ok" && (
+    <p className="encart encart--ok" role="status" id="rattachement">
+      Progression rattachée à <code>{ratt.identifiant}</code> : vos évaluations, entraînements et lectures sont
+      conservés sous cet identifiant.
+    </p>
+  );
+  // L'agent (question 109) : ses modules en pastilles, dans l'ordre de son parcours ; le chemin en une ligne.
+  if (profilImpose(session, baseConfiguree())) {
+    return (
+      <>
+        <section className="panneau-titre accueil-titre">
+          <p className="sur-titre">{profil || "Poste de travail"}</p>
+          <h1>Mon habilitation</h1>
+          <p>
+            Étapes 1 et 2 sur 6 : <Link href="/reperes#dispositif">le dispositif</Link>.{" "}
+            <strong>Valider un module à l&apos;écran ne vaut pas habilitation.</strong>
+          </p>
+        </section>
+        {confirmation}
+        <section className="carte accueil-carte" aria-labelledby="t-mes-modules">
+          <h2 id="t-mes-modules">Mes modules</h2>
+          {programme.length > 0 ? (
+            <>
+              <p className="legende">Touchez un module pour l&apos;ouvrir ; grisé, il n&apos;est pas encore ouvert.</p>
+              <GrilleModules modules={programme} />
+            </>
+          ) : (
+            <p className="encart">Aucun module à votre programme : voyez votre tuteur.</p>
+          )}
+        </section>
+        <p className="accueil-liens">
+          <Link href="/">Mon programme</Link>
+          <Link href="/donnees-personnelles">Vos données</Link>
+        </p>
+      </>
+    );
+  }
   return (
     <>
       <section className="panneau-titre accueil-titre">
@@ -63,12 +107,7 @@ async function AccueilPoste({
           <strong>Valider un module à l&apos;écran ne vaut pas habilitation.</strong>
         </p>
       </section>
-      {ratt && p.progression === "ok" && (
-        <p className="encart encart--ok" role="status" id="rattachement">
-          Progression rattachée à <code>{ratt.identifiant}</code> : vos évaluations, entraînements et lectures sont
-          conservés sous cet identifiant.
-        </p>
-      )}
+      {confirmation}
       <section className="carte accueil-carte" aria-label="Les six étapes de l'habilitation">
         <CheminAgent programme={programme} evaluation={evaluation} requete={requete} questionsRequises={questionsRequises} />
       </section>

@@ -3185,17 +3185,38 @@ Justification : cf. procédure interne.`,
   await page.click("#rattachement button:has-text('Choisir ce code')");
   await page.waitForURL(/\/accueil\?progression=ok/);
   await page.waitForSelector("#rattachement:has-text('Progression rattachée à AG-001')");
-  // Accueil de l'agent (question 91, choix a) : six étapes, les quatre hors du site grisées, une seule courante.
+  // Accueil de l'agent en pastilles (question 109, choix a) : ses modules, dans l'ordre de son programme, chacun
+  // avec sa vignette de 72 px, son titre et sa pastille d'état ; le nom accessible porte le titre et l'état. Le
+  // chemin se réduit à une ligne, qui mène au dispositif ; la phrase d'habilitation reste en tête.
   await page.waitForSelector("h1:has-text('Mon habilitation')");
-  assert.equal(await page.locator(".chemin-etape").count(), 6, "six étapes");
-  assert.equal(await page.locator(".chemin-etape--hors").count(), 4, "quatre étapes hors du site");
-  assert.equal(await page.locator(".chemin-etape[aria-current=step]").count(), 1, "une étape courante, sur le site");
-  assert.equal(await page.locator(".chemin-etape--vers-site").count(), 1, "trait plein de l'étape 1 à l'étape 2 seulement");
-  await page.waitForSelector("text=Valider un module à l'écran ne vaut pas habilitation");
-  await ok("accueil de l'agent : six étapes, quatre grisées hors du site, une courante");
-  // Le chemin mène au programme du code (question 91) : « Mon programme » garde l'adresse du programme à la carte.
+  assert.equal(await page.locator(".chemin-etape").count(), 0, "plus de chemin en six étapes");
+  await page.locator(".accueil-titre p", { hasText: "Étapes 1 et 2 sur 6" }).locator("a[href='/reperes#dispositif']").waitFor();
+  await page.waitForSelector(".accueil-titre:has-text(\"Valider un module à l'écran ne vaut pas habilitation\")");
+  const pastillesAccueil = page.locator(".grille-pastilles > li");
+  assert.deepEqual(
+    await pastillesAccueil.evaluateAll((l) => l.map((x) => x.dataset.module)),
+    ["protection-operateur-cytotoxiques", "comportement-zac", "critere-b1-02"],
+    "une pastille par module, dans l'ordre du programme",
+  );
+  for (let i = 0; i < (await pastillesAccueil.count()); i++) {
+    const li = pastillesAccueil.nth(i);
+    const id = await li.getAttribute("data-module");
+    const { mot, detail } = await lirePastille(li);
+    const titre = (await li.locator(".pastille-module-titre").innerText()).trim();
+    const vignette = await li.locator(".pastille-module-vignette > *").first().evaluate((v) => Math.round(v.getBoundingClientRect().width));
+    assert.equal(vignette, 72, "vignette de 72 px : " + id);
+    if (await li.evaluate((x) => x.classList.contains("est-ferme"))) {
+      assert.equal(await li.locator("a").count(), 0, "module grisé, sans lien : " + id);
+    } else {
+      const a = li.locator("a.pastille-module-corps");
+      assert.equal(await a.getAttribute("href"), `/module/${id}`, "la pastille ouvre le module : " + id);
+      assert.equal(await a.getAttribute("aria-label"), `${titre} — ${detail ? `${mot} — ${detail}` : mot}`, "nom accessible : titre et état");
+    }
+  }
+  await ok("accueil de l'agent en pastilles (question 109) : un module par pastille, dans l'ordre du programme, vignette de 72 px, titre et état dans le nom accessible ; le chemin en une ligne vers le dispositif");
+  // « Mon programme » mène au programme du code (question 101) : le programme à la carte, sans rien à choisir.
   await page.click(".accueil-liens a:has-text('Mon programme')");
-  await page.waitForURL(/\?programme=\d+/);
+  await page.waitForURL((u) => new URL(u).pathname === "/");
   await page.waitForSelector("h2:has-text('Programme à la carte « Intérimaire test »')");
   assert.match(
     await page.locator(".panneau-titre .sur-titre").first().innerText(),
@@ -6835,6 +6856,12 @@ Source : Procédure statistiques — section 5`;
   assert.equal(correctionFermee.status(), 403, "poste : correction refusée hors programme");
   assert.equal((await pi.request.get(BASE + lienFerme)).status(), 403, "poste : document du module fermé refusé");
   assert.equal((await pi.request.get(BASE + lien)).status(), 200, "poste : document d'un module de son programme servi");
+  // Accueil en pastilles (question 109) : le module sans question, au programme, grisé et sans lien.
+  await pi.goto(BASE + "/accueil");
+  const tuileSansQuestion = pi.locator(`.grille-pastilles > li[data-module='${idSansQuestion}']`);
+  assert.equal(await tuileSansQuestion.locator("a").count(), 0, "accueil : le module sans question sans lien");
+  const etatSansQuestion = await lirePastille(tuileSansQuestion);
+  assert.deepEqual([etatSansQuestion.etat, etatSansQuestion.detail], ["ferme", "pas encore ouvert"], "accueil : le module sans question « Fermé »");
   // Rattaché, l'agent ne laisse de trace que dans son programme.
   const trace = (moduleId) => pi.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId } });
   assert.equal((await trace(idModule)).status(), 403, "poste : aucune trace sur un module fermé");
@@ -7072,8 +7099,24 @@ Source : Procédure statistiques — section 5`;
   } else {
     assert.ok(positionParcours.includes("dernier de la liste"), "le module fermé n'est jamais le suivant : " + positionParcours);
   }
+  // Accueil en pastilles (question 109) : les modules du parcours, dans son ordre ; le module fermé grisé, sans lien,
+  // « Fermé — par le tutorat ».
   await pp.goto(BASE + "/accueil");
-  await pp.waitForSelector(`.chemin-detail:has-text("sur ${choisis.length - 1} acquis")`);
+  assert.deepEqual(
+    await pp.locator(".grille-pastilles > li").evaluateAll((l) => l.map((x) => x.dataset.module)),
+    choisis,
+    "accueil : les pastilles du parcours, dans son ordre",
+  );
+  const pastilleVerrouAccueil = pp.locator(`.grille-pastilles > li[data-module='${verrou}']`);
+  assert.equal(await pastilleVerrouAccueil.locator("a").count(), 0, "accueil : le module fermé sans lien");
+  const etatVerrouAccueil = await lirePastille(pastilleVerrouAccueil);
+  assert.deepEqual([etatVerrouAccueil.mot, etatVerrouAccueil.detail], ["Fermé", "par le tutorat"], "accueil : « Fermé — par le tutorat »");
+  for (const largeur of [320, 390]) {
+    await pp.setViewportSize({ width: largeur, height: 780 });
+    await detailEntier(pastilleVerrouAccueil, ".pastille-module", `accueil, ${largeur} px`);
+    assert.equal(await pp.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `accueil, ${largeur} px : aucun débord`);
+  }
+  await pp.setViewportSize(vueParcours);
   // Rattaché : les traces ne se posent que sur les modules ouverts du parcours.
   const traceParcours = (moduleId) => pp.request.post(BASE + "/api/progression", { data: { nature: "lecture", moduleId } });
   const traceVerrou = await traceParcours(verrou);

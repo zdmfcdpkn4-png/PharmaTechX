@@ -4188,6 +4188,32 @@ details.groupe-modules > summary::after { margin-left: 0.25rem; }
 }
 .accueil-liens { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; }
 
+/* Accueil de l'agent en pastilles (question 109, choix a, 08/12/2026) : une
+   pastille par module, vignette de 72 px, titre court (trois lignes au plus,
+   le titre entier dans le nom accessible), pastille d'état. `min(…, 100%)` :
+   une colonne ne sort jamais de la carte, même à 320 px. Grisé : sans lien. */
+.grille-pastilles {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(10.5rem, 100%), 1fr));
+}
+.pastille-module { min-width: 0; }
+.pastille-module-corps {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem; height: 100%; min-height: var(--cible);
+  padding: 0.875rem 0.625rem; text-align: center; color: inherit; text-decoration: none;
+  background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon-sm);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+a.pastille-module-corps:hover, a.pastille-module-corps:focus-visible { border-color: var(--marque); box-shadow: 0 0 0 3px var(--marque-anneau); }
+.pastille-module-vignette { display: flex; justify-content: center; }
+.pastille-module-vignette .vignette-vide { width: 72px; height: 72px; font-size: var(--taille-19); }
+.pastille-module-titre {
+  font-weight: 650; font-size: var(--taille-16); line-height: 1.3; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+}
+.pastille-module.est-ferme .pastille-module-corps { background: var(--surface-douce); border-style: dashed; }
+.pastille-module.est-ferme .pastille-module-titre { color: var(--texte-doux); }
+.pastille-module.est-ferme .badge, .pastille-module.est-ferme .vignette-vide { filter: grayscale(1); opacity: 0.5; }
+
 .circuit { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 1rem 0.75rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 /* Le trait du circuit, à hauteur des médaillons. */
 .circuit::before { content: ""; position: absolute; left: 8%; right: 8%; top: 44px; height: 3px; border-radius: 2px; background: var(--marque); opacity: 0.3; }
