@@ -835,6 +835,28 @@ fieldset.question {
 .resultat-entete--indetermine { border-color: #8a5a00; }
 .resultat-entete--non-concluant { border-color: #7b8792; }
 .choix-difficulte .option.est-fermee { opacity: 0.55; cursor: not-allowed; }
+
+/* Réglage de l'évaluation, vue de l'agent (question 115, choix a) : trois
+   pastilles (questions, seuil, éliminatoires), une phrase de règles, un grand
+   bouton ; le reste dans « Détails ». `min(…, 100%)` : rien ne sort de la
+   carte à 320 px. */
+.reglage-agent { display: grid; gap: 0.875rem; }
+.reglage-agent > * { margin: 0; }
+.reglage-pastilles {
+  list-style: none; padding: 0; display: grid; gap: 0.625rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(8.5rem, 100%), 1fr));
+}
+.reglage-pastilles li {
+  display: grid; justify-items: center; gap: 0.125rem; padding: 0.75rem 0.5rem; text-align: center;
+  background: var(--surface); border: 1px solid var(--bord); border-radius: 999px;
+}
+.reglage-valeur { font-size: var(--taille-h2); font-weight: 700; line-height: 1.1; color: var(--marque); }
+.reglage-libelle { font-size: var(--taille-14); color: var(--texte-doux); }
+.reglage-regles { font-size: var(--taille-16); font-weight: 600; }
+.reglage-actions { margin-top: 0; }
+.bouton--grand { min-height: calc(var(--cible-large) + 0.5rem); padding: 0 2rem; font-size: var(--taille-19); }
+.reglage-raison { color: var(--texte-doux); font-size: var(--taille-14); }
+.reglage-agent .aide-repliee .choix-niveau { margin: 0 0 0.5rem; }
 .score { font-size: var(--taille-h1); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
 
 .correction {

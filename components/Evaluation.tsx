@@ -26,6 +26,7 @@ import { SchemaQuestion } from "./SchemaQuestion";
 import { OrdreQuestion } from "./OrdreQuestion";
 import { TrousQuestion } from "./TrousQuestion";
 import { PastillesQuestions } from "./PastillesQuestions";
+import { Aide } from "./Aide";
 
 /**
  * Moteur d'évaluation.
@@ -497,6 +498,7 @@ export function Evaluation({
   libellesNiveaux = LIBELLES_NIVEAU_QUESTION,
   niveauImpose = false,
   entrainementPermis = true,
+  vueAgent = false,
 }: {
   moduleId: string;
   moduleTitre: string;
@@ -549,6 +551,11 @@ export function Evaluation({
    * l'a pas permis. Ni « M'entraîner » ni « Refaire les ratées » ; le serveur refuse de toute façon.
    */
   entrainementPermis?: boolean;
+  /**
+   * Vue de l'agent — code de poste, tuteur en formation (questions 115, 117 et 122) : réglage en un bouton et
+   * trois pastilles, corrigé en pastilles. Le tutorat, l'administration et le mode test gardent leurs écrans.
+   */
+  vueAgent?: boolean;
 }) {
   const DIFFICULTES = difficultes(bareme);
   const MIN_QUESTIONS_HABILITATION = bareme.minQuestions;
@@ -1033,6 +1040,158 @@ export function Evaluation({
       Module suivant : {suivant.titre.length > 48 ? `${suivant.titre.slice(0, 48)}…` : suivant.titre}
     </Link>
   ) : null;
+
+  // ───────────────────────────────────────────── réglage du tirage, vue de l'agent
+  /*
+   * Écran « Régler l'évaluation » de l'agent (question 115, choix a) : trois pastilles — nombre de questions,
+   * seuil, éliminatoires —, une phrase de règles, « M'évaluer » (tirage Habilitation, mode évaluation) et,
+   * si le tutorat l'a permis sur ce module (question 140), « M'entraîner » (Découverte, entraînement). Le
+   * reste — tirage Complet, bande de garde, réservées, répartition, niveau cible — passe dans « Détails »
+   * (question 108). Restent visibles : l'évaluation interrompue, l'identité rattachée et le schéma à
+   * découvrir. Le seuil et la règle éliminatoire sont annoncés avant de commencer.
+   */
+  const lancer = (d: Difficulte, m: Mode) => {
+    setDifficulte(d);
+    setMode(m);
+    setDemarre(true);
+  };
+  if (vueAgent && !demarre && !resultat) {
+    const tirageHabilitation = tirer(banque, contexte("habilitation", "evaluation"), () => 0);
+    const nbQuestions = tirageHabilitation.length;
+    const nbEliminatoires = tirageHabilitation.filter((q) => q.eliminatoire).length;
+    const nbComplet = tirer(banque, contexte("complet", "evaluation"), () => 0).length;
+    const s = (n: number) => (n > 1 ? "s" : "");
+    return (
+      <section className="carte reglage-agent" aria-labelledby="t-reglage">
+        <h2 id="t-reglage">Régler l&apos;évaluation</h2>
+        {enCours && rattache && (
+          <div className="encart encart--attention" role="status">
+            <p style={{ margin: "0 0 .5rem" }}>
+              <strong>Une {enCours.mode === "entrainement" ? "séance d'entraînement" : "évaluation"} interrompue</strong> a été
+              conservée sous votre identifiant le{" "}
+              {new Date(enCours.maj).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" })} :{" "}
+              {enCours.libelle || `${enCours.questionIds.length} questions`}, {questionsRenseignees(enCours)} question
+              {s(questionsRenseignees(enCours))} renseignée{s(questionsRenseignees(enCours))}.
+            </p>
+            <div className="actions" style={{ marginTop: 0 }}>
+              <button type="button" className="bouton bouton--compact" onClick={() => reprendre(enCours)}>
+                Reprendre
+              </button>
+              <button type="button" className="bouton bouton--compact bouton--secondaire" onClick={effacerEnCours}>
+                Abandonner
+              </button>
+            </div>
+          </div>
+        )}
+        <ul className="reglage-pastilles" aria-label="L'évaluation en bref">
+          <li>
+            <span className="reglage-valeur">{nbQuestions}</span>
+            <span className="reglage-libelle">question{s(nbQuestions)}</span>
+          </li>
+          <li>
+            <span className="reglage-valeur">{seuil}&nbsp;%</span>
+            <span className="reglage-libelle">seuil de réussite</span>
+          </li>
+          <li>
+            <span className="reglage-valeur">{nbEliminatoires}</span>
+            <span className="reglage-libelle">éliminatoire{s(nbEliminatoires)}</span>
+          </li>
+        </ul>
+        <p className="reglage-regles">
+          Réussite à {seuil}&nbsp;%. Une erreur à une éliminatoire = non acquis ; sous {MIN_QUESTIONS_HABILITATION} questions,
+          non concluant.
+        </p>
+        {nbADecouvrir > 0 && (
+          <p className="encart">
+            {nbADecouvrir > 1 ? `${nbADecouvrir} schémas à découvrir` : "Un schéma à découvrir"} : s&apos;il est tiré, votre
+            tuteur, assis à côté de vous, juge chaque cache et confirme par son propre code à la validation.
+          </p>
+        )}
+        {identifiant && (
+          <form action={actionDetacher} className="encart">
+            Rattaché à l&apos;identifiant <strong>{identifiant}</strong> : vos évaluations sont conservées sous
+            cet identifiant.{" "}
+            <button type="submit" className="bouton bouton--compact bouton--secondaire">
+              Ce n&apos;est pas moi : me détacher
+            </button>
+          </form>
+        )}
+        <div className="actions reglage-actions">
+          <button
+            type="button"
+            className="bouton bouton--grand"
+            disabled={!banqueSuffisante}
+            onClick={() => lancer("habilitation", "evaluation")}
+          >
+            M&apos;évaluer
+          </button>
+          {entrainementPermis && (
+            <button type="button" className="bouton bouton--secondaire" onClick={() => lancer("decouverte", "entrainement")}>
+              M&apos;entraîner
+            </button>
+          )}
+          <Link href={`/module/${moduleId}${requete}`} className="bouton bouton--secondaire">
+            Revoir le module
+          </Link>
+        </div>
+        {!banqueSuffisante && (
+          <p className="reglage-raison" role="note">
+            « M&apos;évaluer » est fermé : {bilanEvaluation.admises} question{s(bilanEvaluation.admises)} validée
+            {s(bilanEvaluation.admises)} à votre niveau, {MIN_QUESTIONS_HABILITATION} requises.
+          </p>
+        )}
+        <Aide titre="Détails">
+          <div className="choix-niveau">
+            <div className="champ">
+              <span className="champ-titre">Niveau cible</span>
+              <p style={{ margin: 0 }}>
+                <strong>
+                  {niveauCible
+                    ? (niveaux.find((n) => n.code === niveauCible)?.libelle ?? niveauCible)
+                    : "Non précisé — questions de tous niveaux"}
+                </strong>{" "}
+                <span className="legende">— celui de votre code d&apos;accès</span>
+              </p>
+            </div>
+          </div>
+          <p>
+            Questions tirées au sort dans la banque du module : {bilanEvaluation.admises} admise{s(bilanEvaluation.admises)}{" "}
+            à votre niveau sur {banque.length}. {majuscule(plafondEnPhrase(plafond, libellesNiveaux))}, selon le barème ;
+            répartition du tirage :{" "}
+            {ORDRE_NIVEAUX.map((n) => ({ n, k: repartir(bareme.tirages.habilitation, bareme.repartitions[plafond], plafond)[n] }))
+              .filter(({ k }) => k > 0)
+              .map(({ n, k }) => `${nomDansPhrase(n, libellesNiveaux)} ${k}`)
+              .join(", ")}
+            . Les questions éliminatoires et obligatoires sont toujours posées.
+          </p>
+          <p>
+            Bande de garde : {libelleBande(bareme)} ; dans cette bande, le verdict est indéterminé et le tuteur
+            l&apos;arbitre au visa du rapport.
+            {nbReservees > 0
+              ? ` ${nbReservees} question${s(nbReservees)} réservée${s(nbReservees)} à l'évaluation, jamais posée${s(nbReservees)} en entraînement, ${nbReservees > 1 ? "sont tirées" : "est tirée"} en priorité.`
+              : ""}
+            {nbDejaVues > 0
+              ? nbDejaVues > 1
+                ? ` Les ${nbDejaVues} que vous avez déjà vues corrigées ne reviennent que si la banque n'offre pas assez d'autres questions.`
+                : " Celle que vous avez déjà vue corrigée ne revient que si la banque n'offre pas assez d'autres questions."
+              : ""}
+            {annonceEcartees(bilanEvaluation.remplacees, bilanEvaluation.nonRemplacees)}
+          </p>
+          <p>
+            Tirage Complet : les {nbComplet} questions de la banque, en une évaluation.{" "}
+            <button
+              type="button"
+              className="bouton bouton--compact bouton--secondaire"
+              disabled={!banqueSuffisante}
+              onClick={() => lancer("complet", "evaluation")}
+            >
+              M&apos;évaluer sur toute la banque
+            </button>
+          </p>
+        </Aide>
+      </section>
+    );
+  }
 
   // ───────────────────────────────────────────────────── réglage du tirage
   if (!demarre && !resultat) {

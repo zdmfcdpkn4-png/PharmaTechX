@@ -222,7 +222,12 @@ notée pour l'agent rattaché). **Entraînement fermé par défaut** (questions
 tutorat ou l'administration a coché « entraînement permis » dans le parcours
 de l'agent (fiche Équipe › Personnel, colonne `parcours_agent.entrainement`) ;
 sans parcours, jamais. Le serveur refuse un entraînement non permis ; les
-traces déjà enregistrées restent.
+traces déjà enregistrées restent. L'écran « Régler l'évaluation » de l'agent
+(question 115) tient en trois pastilles (questions, seuil, éliminatoires), une
+phrase de règles, un bouton « M'évaluer » (tirage Habilitation) et, si
+permis, « M'entraîner » (Découverte) ; tirage Complet, bande de garde,
+réservées, répartition et niveau cible passent dans « Détails ». Le tutorat,
+l'administration et le mode test gardent le réglage complet.
 Au corrigé, chaque proposition d'un QCM ou d'une QIM porte une pastille
 verte « correct » (attendue ou vraie) ou rouge « incorrect » ; la QIM jugée
 en Vrai/Faux garde, sous la question, « Vous : … · Attendu : … » par ligne.

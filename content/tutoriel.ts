@@ -73,7 +73,7 @@ const POSTE: EtapeTutoriel[] = [
   {
     titre: "L'évaluation et son rapport",
     texte:
-      "Le barème, le seuil et la bande de garde sont annoncés avant de commencer, jamais après. Une évaluation terminée produit un rapport détaillé, question par question.",
+      "Le seuil et la règle des questions éliminatoires sont annoncés avant de commencer ; la bande de garde et le reste du barème, dans « Détails ». Une évaluation terminée produit un rapport détaillé, question par question.",
     href: "/reperes#evaluation",
     lien: "Lire le barème",
   },

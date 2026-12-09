@@ -148,6 +148,7 @@ export default async function PageEvaluation({
         libellesNiveaux={libellesDe(nomsNiveaux)}
         niveauImpose={Boolean(impose)}
         entrainementPermis={entrainement}
+        vueAgent={Boolean(impose)}
       />
     </article>
   );

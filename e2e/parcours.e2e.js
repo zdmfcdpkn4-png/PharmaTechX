@@ -6791,7 +6791,7 @@ Source : Procédure statistiques — section 5`;
   // par une requête forgée, ni par une trace.
   await pi.goto(BASE + "/module/critere-b1-02/evaluation");
   await pi.waitForSelector("text=Régler l'évaluation");
-  assert.equal(await pi.locator("input[name=mode]").count(), 1, "sans parcours : l'évaluation seule, aucun entraînement proposé");
+  assert.equal(await pi.locator("button:has-text(\"M'entraîner\")").count(), 0, "sans parcours : l'évaluation seule, aucun entraînement proposé");
   const entrainementSansParcours = await pi.request.post(BASE + "/api/evaluation", {
     data: { moduleId: "critere-b1-02", reponses: {}, mode: "entrainement", difficulte: "decouverte" },
   });
@@ -6817,10 +6817,28 @@ Source : Procédure statistiques — section 5`;
   await pi.waitForSelector("#composer h2:has-text('Mon programme')");
   assert.equal(await pi.locator("text=Intérimaire test").count(), 0, "poste : le programme de l'adresse est ignoré");
   // L'évaluation : le niveau cible du code, montré sans choix, même sous une adresse forgée…
+  // Écran « Régler l'évaluation » de l'agent (question 115) : trois pastilles, une phrase de règles, « M'évaluer » ;
+  // le reste, niveau cible compris, dans « Détails », replié.
   await pi.goto(BASE + "/module/critere-b1-02/evaluation?parcours=integration&filiere=chimiotherapie&niveau=N2");
-  await pi.waitForSelector(".choix-niveau");
+  const reglage = pi.locator("section.reglage-agent");
+  await reglage.waitFor();
+  const pastillesReglage = await reglage.locator(".reglage-pastilles li").evaluateAll((l) => l.map((x) => x.innerText.replace(/\s+/g, " ").trim()));
+  assert.equal(pastillesReglage.length, 3, "trois pastilles : " + pastillesReglage.join(" | "));
+  assert.match(pastillesReglage[0], /^\d+ questions?$/, "pastille : le nombre de questions");
+  assert.match(pastillesReglage[1], /^\d+ % seuil de réussite$/, "pastille : le seuil");
+  assert.match(pastillesReglage[2], /^\d+ éliminatoires?$/, "pastille : le nombre d'éliminatoires");
+  assert.match(await reglage.locator(".reglage-regles").innerText(), /Réussite à \d+ %\. Une erreur à une éliminatoire = non acquis ; sous \d+ questions, non concluant\./);
+  assert.equal(await reglage.locator("button:text-is(\"M'évaluer\")").isEnabled(), true, "« M'évaluer » ouvert");
+  assert.equal(await reglage.locator("input[name=difficulte], input[name=mode]").count(), 0, "ni tirage ni mode à choisir");
+  const details = reglage.locator("details.aide-repliee");
+  assert.equal(await details.evaluate((d) => d.open), false, "« Détails » replié par défaut");
+  assert.equal(await details.locator(":scope > summary").innerText(), "Détails");
+  await details.locator(":scope > summary").click();
+  await details.locator("text=Bande de garde").waitFor();
+  await details.locator("button:has-text(\"M'évaluer sur toute la banque\")").waitFor();
   assert.equal(await pi.locator("select[name=niveauCible]").count(), 0, "poste : niveau cible sans choix");
   assert.match(await pi.locator(".choix-niveau .champ").innerText(), /N1a[\s\S]*celui de votre code d'accès/);
+  await capture("reglage-agent", reglage);
   // … et le serveur reprend celui du code, quoi qu'envoie la page. Les évaluations de cette étape portent sur B1-02 :
   // rattaché, l'agent les voit conservées, et la fiche lit plus loin la seule lecture laissée sur le socle B1-04.
   const forgee = await pi.request.post(BASE + "/api/evaluation", {
@@ -6830,8 +6848,7 @@ Source : Procédure statistiques — section 5`;
   assert.equal((await forgee.json()).cible.niveau, "N1a", "poste : niveau cible du code, pas celui de la requête");
   // Rattaché sous son code relié : un rapport ne s'émet que sous l'identifiant du code (question 99), sans le saisir.
   await pi.goto(BASE + "/module/critere-b1-02/evaluation");
-  await pi.check("input[name=difficulte] >> nth=2"); // Complet
-  await pi.click("button:has-text('Commencer')");
+  await pi.click("button:text-is(\"M'évaluer\")");
   await pi.waitForSelector("fieldset.question");
   await pi.locator("fieldset.question label.option input").first().check();
   await pi.click("button:has-text(\"Valider l'évaluation\")");
@@ -6859,7 +6876,7 @@ Source : Procédure statistiques — section 5`;
   assert.equal(await pi.locator("h2:has-text('Présentation')").count(), 0, "poste : rien du module fermé");
   await pi.goto(BASE + "/module/" + idModule + "/evaluation");
   await pi.waitForSelector("h1:has-text(\"Ce module n'est pas à votre programme\")");
-  assert.equal(await pi.locator("button:has-text('Commencer')").count(), 0, "poste : aucune évaluation du module fermé");
+  assert.equal(await pi.locator("button:has-text(\"M'évaluer\")").count(), 0, "poste : aucune évaluation du module fermé");
   const correctionFermee = await pi.request.post(BASE + "/api/evaluation", {
     data: { moduleId: idModule, reponses: {}, mode: "evaluation", difficulte: "complet" },
   });
@@ -6929,7 +6946,7 @@ Source : Procédure statistiques — section 5`;
   await page.waitForTimeout(300);
   await page.click("button:has-text('quitter')");
   await page.waitForURL(/\/connexion/);
-  await ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sans rattachement (question 121), quiz, évaluation, entraînement, trace et document refusés, « me détacher » ramène au rattachement ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
+  await ok("profil imposé au code de poste : programme montré sans choix, menu sans « Composer le programme », adresse et requête forgées ignorées, programme d'un autre code caché ; la gestion compose encore ; sans rattachement (question 121), quiz, évaluation, entraînement, trace et document refusés, « me détacher » ramène au rattachement ; réglage de l'agent en trois pastilles, une phrase de règles et « M'évaluer », le reste dans « Détails » (question 115) ; sous un code relié, rapport émis sous son seul identifiant ; hors programme (question 101, b), page, évaluation, correction, document et trace refusés, liens des Repères ôtés ; module sans question (05/10/2026) visible, grisé et fermé à l'apprenant comme au mode test, ouvert à l'administration, jamais proposé en précédent ni en suivant");
 
   // 14d terdecies. parcours d'un agent (question 103, choix a, 05/10/2026) : composé sur sa fiche parmi les
   //          modules que son code de poste relié lui ouvre — cochés, rangés, le dernier fermé —, l'aperçu les
@@ -7140,8 +7157,7 @@ Source : Procédure statistiques — section 5`;
   // Évaluation passée rattaché : la fiche la montre en avancement du module, verdict daté et chiffré ; la vignette de
   // l'aperçu porte la coche quand ce verdict est « acquis » (06/10/2026).
   await pp.goto(BASE + "/module/comportement-zac/evaluation");
-  await pp.check("input[name=difficulte] >> nth=2");
-  await pp.click("button:has-text('Commencer')");
+  await pp.click("button:text-is(\"M'évaluer\")");
   await pp.waitForSelector("fieldset.question");
   await pp.locator("fieldset.question label.option input").first().check();
   await pp.click("button:has-text(\"Valider l'évaluation\")");
@@ -7195,7 +7211,7 @@ Source : Procédure statistiques — section 5`;
     });
   await pp.goto(BASE + "/module/comportement-zac/evaluation");
   await pp.waitForSelector("text=Régler l'évaluation");
-  assert.equal(await pp.locator("input[name=mode]").count(), 1, "parcours sans case cochée : aucun entraînement proposé");
+  assert.equal(await pp.locator("button:has-text(\"M'entraîner\")").count(), 0, "parcours sans case cochée : aucun entraînement proposé");
   assert.equal((await entrainementZac()).status(), 403, "parcours sans case cochée : entraînement refusé");
   assert.equal((await traceEntrainementZac()).status(), 403, "parcours sans case cochée : trace d'entraînement refusée");
   await page.goto(urlFiche);
@@ -7210,7 +7226,11 @@ Source : Procédure statistiques — section 5`;
   assert.equal(await page.locator("input[name=entrainement][value='comportement-zac']").isChecked(), true, "entraînement permis relu");
   await pp.goto(BASE + "/module/comportement-zac/evaluation");
   await pp.waitForSelector("text=Régler l'évaluation");
-  assert.equal(await pp.locator("input[name=mode]").count(), 2, "permis : l'entraînement est proposé");
+  assert.equal(await pp.locator("button:has-text(\"M'entraîner\")").count(), 1, "permis : « M'entraîner » est proposé");
+  // « M'entraîner » : tirage Découverte, une question à la fois, correction immédiate.
+  await pp.click("button:has-text(\"M'entraîner\")");
+  await pp.waitForSelector(".barre-passation .legende:has-text('entraînement')");
+  await pp.waitForSelector("button:has-text('Vérifier')");
   assert.equal((await entrainementZac()).status(), 200, "permis : entraînement corrigé");
   assert.deepEqual(await (await traceEntrainementZac()).json(), { ok: true }, "permis : la trace d'entraînement s'enregistre (question 141)");
   await page.goto(urlFiche);
@@ -7274,8 +7294,11 @@ Source : Procédure statistiques — section 5`;
   );
   await pp.waitForSelector("a:has-text('Document hors programme')");
   assert.equal((await pp.request.get(BASE + lienFerme)).status(), 200, "hors périmètre : le document du module est servi");
+  // Banque insuffisante (question 115) : « M'évaluer » grisé, sa raison en une ligne.
   await pp.goto(BASE + "/module/" + idModule + "/evaluation");
-  await pp.waitForSelector("button:has-text('Commencer')");
+  assert.equal(await pp.locator("button:text-is(\"M'évaluer\")").isDisabled(), true, "banque insuffisante : « M'évaluer » grisé");
+  assert.match(await pp.locator(".reglage-raison").innerText(), /« M'évaluer » est fermé : \d+ questions? validées? à votre niveau, \d+ requises\./);
+  await capture("reglage-agent-banque-insuffisante", pp.locator("section.reglage-agent"));
   const correctionHors = await pp.request.post(BASE + "/api/evaluation", {
     data: { moduleId: idModule, reponses: {}, mode: "evaluation", difficulte: "complet" },
   });
@@ -7400,8 +7423,7 @@ Source : Procédure statistiques — section 5`;
   await pt.waitForURL(/\/accueil/);
   // Une évaluation passée en formation : le rapport s'émet sous l'identifiant du tuteur.
   await pt.goto(BASE + "/module/comportement-zac/evaluation");
-  await pt.check("input[name=difficulte] >> nth=2");
-  await pt.click("button:has-text('Commencer')");
+  await pt.click("button:text-is(\"M'évaluer\")");
   await pt.waitForSelector("fieldset.question");
   await pt.locator("fieldset.question label.option input").first().check();
   await pt.click("button:has-text(\"Valider l'évaluation\")");

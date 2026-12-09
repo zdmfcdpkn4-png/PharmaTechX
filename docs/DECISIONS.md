@@ -8694,6 +8694,31 @@ visite guidée qui la promet (`content/tutoriel.ts:76`) est à corriger.
 L'entraînement ne se fait plus que sur le tirage Découverte. Le parcours de
 bout en bout, qui clique environ 25 fois sur « Commencer », est à adapter.
 
+**Fait (09/12/2026).** Dans `components/Evaluation.tsx`, branche de réglage
+propre à la vue de l'agent (session de poste hors mode test, tuteur en
+formation compris) : trois pastilles calculées sur le tirage Habilitation
+(nombre de questions, seuil, éliminatoires posées), la phrase « Réussite à
+N %. Une erreur à une éliminatoire = non acquis ; sous N questions, non
+concluant. », « M'évaluer » (Habilitation, évaluation), « M'entraîner »
+(Découverte, entraînement) seulement si permis (question 140), « Revoir le
+module ». Restent visibles : évaluation interrompue (Reprendre /
+Abandonner), identité rattachée avec « Ce n'est pas moi : me détacher »,
+schéma à découvrir jugé par le tuteur. Banque insuffisante : « M'évaluer »
+grisé, raison en une ligne. « Détails » (composant `Aide`) : niveau cible du
+code, banque admise et répartition, bande de garde, réservées et déjà vues,
+écartées, et le tirage Complet (« M'évaluer sur toute la banque »). Phrase
+de la visite corrigée (`content/tutoriel.ts`) : la bande de garde est dans
+« Détails ». Le tutorat, l'administration et le mode test gardent le réglage
+complet (question 105 et lecture de « l'agent »).
+
+**Vérifié.** `npm run verifier` vert. Parcours de bout en bout, sous le profil
+imposé : trois pastilles et leur libellé, phrase de règles, « M'évaluer »
+ouvert, aucun choix de tirage ni de mode, « Détails » replié puis ouvert
+(bande de garde, tirage Complet, niveau cible du code) ; « M'entraîner »
+absent sans permission, présent et menant à l'entraînement une fois permis ;
+banque insuffisante (module hors périmètre) : « M'évaluer » grisé et sa
+raison. Les évaluations des codes de poste partent de « M'évaluer ».
+
 ## Cibles tactiles : 44 px dès que le pointeur est un doigt (08/12/2026, question 116, choix a)
 
 **Question.** Sur iPad en paysage, les items du tiroir (32 px), les croix de
