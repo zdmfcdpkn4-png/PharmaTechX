@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+152. **Verdict d'échec : « Reprise du module puis nouveau tirage »** —
+    posée le 09/12/2026, confirmation d'un choix d'interprétation du lot 2.
+
+    Le corrigé de l'agent n'a plus de bouton « Nouveau tirage » ; la phrase
+    vient de `lib/decision.ts` et n'est plus imprimée sur le rapport depuis
+    le lot 3.
+    - **b (recommandé)** : Dans la vue de l'agent seule, « Reprenez le
+      module, puis repassez le quiz. », sans toucher `lib/decision.ts`.
+      Contre : deux formulations de la même consigne.
+    - **a** : Garder la phrase. Contre : « tirage » est un mot de gestion ;
+      l'agent cherche un bouton disparu.
+    - **c** : Changer `lib/decision.ts` pour tous. Contre : toucher le
+      fichier protégé du verdict pour un libellé.
+
+    Tranchée le même jour (choix b, réponse « B »). À réaliser.
+
 151. **Accueil de l'agent : les modules du seul maintien** — posée le
     09/12/2026, confirmation d'un choix d'interprétation du lot 2.
 
