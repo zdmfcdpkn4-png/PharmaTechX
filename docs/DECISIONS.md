@@ -9289,6 +9289,24 @@ en pastilles (109), pastille qui ouvre le quiz (112), « Mes résultats »
 première fois ; sur un poste partagé, l'introduction se rejoue à chaque
 nouvelle session de navigateur.
 
+**Fait (09/12/2026, lot de l'agent).** Introduction intacte ; visite du poste
+toujours en cinq étapes (`content/tutoriel.ts`, version inchangée : rien ne la
+fait reparaître). Textes corrigés : « Vos modules » mène à l'accueil et dit
+les pastilles et le quiz ouvert par la pastille (109, 112) ; « Votre
+programme » mène au programme des Repères (la carte « Mon programme » a
+disparu, 127) et dit que « M'entraîner » n'apparaît que là où le tuteur l'a
+permis — la phrase « Découverte sert à lire et à s'entraîner » était devenue
+fausse avec les questions 115 et 140, du même jour ; « L'évaluation et son
+rapport » range la bande de garde dans « Détails » (115) ; « Votre
+progression » dit l'identifiant exigé avant tout module et mène à « Mes
+résultats » (121, 127). La visite du tutorat et celle de l'administration ne
+sont pas touchées (question 132 hors de ce lot).
+
+**Vérifié.** `npm run verifier` vert (`test/tutoriel.test.ts` : adresses,
+libellés, aucun écran d'administration, aucune invitation à composer). Le
+parcours de bout en bout parcourt les cinq étapes à la première connexion d'un
+code de poste et vérifie chaque texte corrigé.
+
 ## Version du modèle de rapport : aucune mention, un seul rendu (08/12/2026, question 135, choix c)
 
 **Question.** L'empreinte ne couvre pas le rendu : la nouvelle mise en page

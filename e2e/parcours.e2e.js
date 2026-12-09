@@ -3163,7 +3163,24 @@ Justification : cf. procédure interne.`,
   await page.click("button:has-text('Entrer')");
   // La session de poste mène d'abord à l'écran de rattachement : ni accueil, ni programme, ni module, ni quiz avant.
   await page.waitForURL((u) => new URL(u).pathname === "/rattachement");
-  await fermerVisite();
+  // Visite du poste (question 134) : ses cinq étapes, inchangées dans leur principe ; leurs textes suivent l'accueil en
+  // pastilles (109), le quiz ouvert par la pastille (112), « Mes résultats » (127), l'identifiant exigé (121), la
+  // bande de garde rangée dans « Détails » et l'entraînement permis par le tuteur (115, 140).
+  const visitePoste = page.locator(".visite");
+  await visitePoste.waitFor({ timeout: 8000 });
+  const textesVisite = [];
+  for (let i = 0; i < 5; i++) {
+    textesVisite.push((await visitePoste.innerText()).replace(/\s+/g, " "));
+    if (i < 4) await visitePoste.locator("button:has-text('Suivant')").click();
+  }
+  assert.match(textesVisite[0], /étape 1 sur 5/i, "visite du poste : cinq étapes");
+  assert.match(textesVisite[1], /L'accueil montre vos modules en pastilles[\s\S]*Toucher une pastille ouvre le quiz/);
+  assert.match(textesVisite[2], /« M'entraîner » ne paraît que sur les modules où votre tuteur a permis l'entraînement/);
+  assert.match(textesVisite[3], /bande de garde et le reste du barème, dans « Détails »/);
+  assert.match(textesVisite[4], /sans eux, aucun module ne s'ouvre[\s\S]*Mes résultats/);
+  for (const t of textesVisite) assert.doesNotMatch(t, /Le sommaire liste|Rattachez votre progression|Découverte sert à lire/, "visite : plus de texte devenu faux");
+  await page.keyboard.press("Escape");
+  await visitePoste.waitFor({ state: "detached", timeout: 3000 });
   await page.waitForSelector("h1:has-text('Qui êtes-vous ?')");
   for (const chemin of ["/accueil", "/", "/module/comportement-zac", "/module/comportement-zac/evaluation"]) {
     await page.goto(BASE + chemin);
