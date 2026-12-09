@@ -8762,7 +8762,8 @@ visite guidée (qui présente le Pilotage comme l'écran à ouvrir en premier)
 sont à reprendre.
 
 **Fait (09/12/2026, lot 4).** `app/accueil/page.tsx`, pour l'administration :
-titre « Visas et résultats » (le menu le reprend), la phrase « Valider un
+titre ~~« Visas et résultats » (le menu le reprend)~~ « Accueil » depuis la
+question 149, au menu aussi, la phrase « Valider un
 module à l'écran ne vaut pas habilitation » en tête ; « À viser » — les
 rapports visés par le tuteur, du plus ancien au plus récent, numéro cliquable,
 identifiant, module, date, « verrouillé par un signalement » s'il y a lieu ;
@@ -9223,7 +9224,9 @@ les retire aussi pour le tutorat), sans repli ni texte de remplacement :
   la correspondance tenue par le pharmacien responsable »), la note du retrait
   postérieur, l'aide de l'arbitrage, l'aide du visa du tuteur (reste
   l'avertissement « Vérifiez que l'identifiant … est bien celui de l'agent
-  évalué »), l'aide du visa du pharmacien, la note de l'annulation. Restent
+  évalué »), l'aide du visa du pharmacien (sauf « Il ne prononce pas
+  l'habilitation. », revenue au bouton par la question 148), la note de
+  l'annulation. Restent
   l'explication du verdict, les refus, verrous et avertissements.
 - Pilotage : l'introduction, la phrase « Lu sur les rapports émis… », l'encart
   du mode sans conservation, la ligne de fin (l'ancienneté et les questions
@@ -9233,7 +9236,8 @@ les retire aussi pour le tutorat), sans repli ni texte de remplacement :
   formulaires de révocation, de réinitialisation et de suppression restent.
 Non fait : les règles retirées ne sont redites ni dans les Repères ni dans la
 visite (coût accepté ci-dessus) — la consigne du lot excluait tout texte de
-remplacement ; à trancher, les Repères étant lus aussi par les postes.
+remplacement ; ~~à trancher, les Repères étant lus aussi par les postes~~
+tranché par la question 144 : redites nulle part.
 
 **Vérifié.** Tests : branches sur le rôle, ~~notices du tutorat présentes~~
 (retirées depuis, question 143), mentions exigées (correspondance, ancienneté, explication du verdict) toujours
@@ -9576,7 +9580,8 @@ viser par le tuteur, à viser par le pharmacien — vers Rapports filtré sur
 l'étape, et sur le module et le début de la période s'ils sont choisis ;
 chaque nombre est celui que montre la liste ouverte (même requête,
 `comptesParEtape`). Filière, niveau et bloc n'ont pas de filtre dans
-Rapports : sous eux, ces liens comptent au-delà du périmètre du cartouche.
+Rapports : sous eux, ces liens ~~comptent au-delà du périmètre du cartouche~~
+s'affichent sans chiffre depuis la question 146.
 « Ancienneté des quiz » passe dans Personnel, onglet « Ancienneté »
 (`/admin/personnel/anciennete`), réservé à l'administration, toujours sur les seuls rapports clos, avec la
 phrase « Aucune échéance n'est prononcée ici ». Redirigés pour
@@ -9663,8 +9668,9 @@ première fois ; sur un poste partagé, l'introduction se rejoue à chaque
 nouvelle session de navigateur.
 
 **Fait (09/12/2026, lot de l'agent).** Introduction intacte ; visite du poste
-toujours en cinq étapes (`content/tutoriel.ts`, version inchangée : rien ne la
-fait reparaître). Textes corrigés : « Vos modules » mène à l'accueil et dit
+toujours en cinq étapes (`content/tutoriel.ts`, version ~~inchangée : rien ne la
+fait reparaître~~ passée à 2 par la question 154, qui la fait reparaître une
+fois). Textes corrigés : « Vos modules » mène à l'accueil et dit
 les pastilles et le quiz ouvert par la pastille (109, 112) ; « Votre
 programme » mène au programme des Repères (la carte « Mon programme » a
 disparu, 127) et dit que « M'entraîner » n'apparaît que là où le tuteur l'a
@@ -10096,6 +10102,247 @@ tutorat, Rapports pages 1 et 2, Personnel, fiche de l'agent, fiches d'un
 rapport, Pilotage et Codes d'accès ne montrent que les écarts déjà connus
 (fiche de l'agent, fiche d'un rapport, Personnel à 390 et 320 px), ligne pour
 ligne, aucun débord de page.
+
+## Notices supprimées : redites nulle part (09/12/2026, question 144, choix a)
+
+**Question.** La question 123 prévoyait de redire les explications des notices
+supprimées dans les Repères ou la visite guidée ; le lot 4 ne l'a pas fait, la
+consigne étant de ne pas remplacer les notices. Depuis la question 143, le
+choix vaut aussi pour le tutorat.
+
+**Décidé.** Réponse « À » : rien nulle part. Les notices supprimées ne sont
+redites ni dans les Repères ni dans la visite ; la formation des tuteurs et
+des pharmaciens se fait de vive voix. Inchangé.
+
+**Coût accepté.** Un nouveau tuteur ou pharmacien n'a plus d'explication
+écrite de ces écrans.
+
+## Grille : la case d'un rapport émis sans rattachement (09/12/2026, question 145, choix a)
+
+**Question.** Depuis la question 121, aucun nouveau test ne se fait sans
+rattachement ; restent les rapports émis avant, sans évaluation conservée sous
+l'identifiant. Le lot 4 montre le verdict brut du dernier rapport non annulé,
+avec « rapport émis ».
+
+**Décidé.** Réponse « A » : ce verdict brut avec « rapport émis » est gardé.
+Inchangé.
+
+**Coût accepté.** Un rapport arbitré ensuite reste montré à son verdict brut.
+
+## Pilotage : liens sans chiffre sous un filtre filière, niveau ou bloc (09/12/2026, question 146, choix a)
+
+**Question.** « En attente d'un acte » donne trois liens chiffrés vers
+Rapports ; chaque chiffre est celui de la liste ouverte. Rapports n'a pas de
+filtre filière, niveau ni bloc : sous l'un d'eux, les liens comptaient
+au-delà du périmètre du reste du Pilotage.
+
+**Décidé.** Réponse « À » : sous un filtre filière, niveau ou bloc, les trois
+liens gardent leur cible et s'affichent sans chiffre. Sans ces filtres, rien
+ne change.
+
+**Coût accepté.** Sous ces filtres, il faut ouvrir la liste pour le nombre.
+
+**Fait (09/12/2026).** `lib/pilotage.ts` : `perimetreHorsRapports` (vrai dès
+qu'une filière, un niveau ou un bloc est choisi) et `libelleLienAttente`
+(« 1 à viser par le pharmacien » avec un nombre, « À viser par le
+pharmacien » sans). `app/admin/pilotage/page.tsx`, pour l'administration :
+sous ces filtres, `comptesParEtape` n'est pas lu et les trois liens portent le
+seul libellé de l'étape — « À arbitrer », « À viser par le tuteur », « À
+viser par le pharmacien » —, qui est aussi leur nom accessible ; leur cible
+(étape, et module et début de la période s'ils sont choisis) ne change pas.
+Le cartouche et le compte de la section, lus au périmètre du Pilotage, ne
+changent pas. Le tutorat garde sa liste (question 132).
+
+**Vérifié (09/12/2026).** Tests (`test/relecture-lot4.test.ts`) : les trois
+filtres retirent le chiffre, son absence ne laisse aucun nombre dans le
+libellé, la cible et les comptes sans filtre ne changent pas. Parcours de bout
+en bout, étape « question 146 » : sous filière, niveau puis bloc, les trois
+liens s'appellent « À arbitrer », « À viser par le tuteur », « À viser par le
+pharmacien », par leur texte comme par leur nom accessible, sans aucun
+chiffre ; le dernier ouvre Rapports filtré sur l'étape, où le rapport visé par
+le tuteur paraît ; sans ces filtres, « 1 à viser par le pharmacien ». Chaîne
+complète (verifier, build, deux passes du parcours sur base vide) : fin 0, 132
+étapes par passe (130 avant : les étapes « question 146 » et « question
+154 »), aucune « ERREUR PAGE », les trois mêmes lignes de console (deux 403
+attendus, un frame-ancestors). `npm run verifier` : 595 tests, 595 réussis
+(586 avant).
+
+## Accueil du pharmacien : les quatre chiffres gardés (09/12/2026, question 147, choix a)
+
+**Question.** La question 113 fixe quatre chiffres sur 30 jours ; le lot 4 a
+retenu rapports émis, critères acquis (après arbitrage), score moyen, agents
+évalués. Recommandé : remplacer « Score moyen » par « Non acquis ».
+
+**Décidé.** Réponse « À », contre la recommandation (b) : les quatre chiffres
+restent. Inchangé.
+
+**Coût accepté.** La moyenne n'éclaire aucune décision et peut rassurer à
+tort.
+
+## « Il ne prononce pas l'habilitation » au visa du pharmacien (09/12/2026, question 148, choix a)
+
+**Question.** Le lot 4 a retiré cette phrase de l'aide du visa du pharmacien
+(fiche d'un rapport), comme une notice. Elle dit la portée du geste au moment
+où le pharmacien clôt le rapport.
+
+**Décidé.** Réponse « À » : la phrase revient, en une ligne, près du bouton du
+visa du pharmacien.
+
+**Coût accepté.** Une ligne de texte de plus.
+
+**Fait (09/12/2026).** `app/admin/rapports/[id]/page.tsx` : « Il ne prononce
+pas l'habilitation. » suit le bouton « Apposer le visa pharmacien et clore »,
+dans la même rangée. C'est la phrase d'avant le lot 4, sans sa parenthèse
+« (chapitre IV de la fiche) » ni le reste de l'aide, qui restent retirés. Elle
+paraît là où paraît le formulaire du visa du pharmacien, donc pour
+l'administration seule : le tutorat ne voit pas ce visa et lit toujours « Le
+visa du pharmacien responsable demande un code d'administration ». Les
+contrôles d'accès ne changent pas.
+
+**Vérifié (09/12/2026).** Test : la phrase, une fois, dans la rangée du bouton
+du visa du pharmacien ; ce visa toujours réservé à l'administration. Parcours
+de bout en bout : la phrase au bouton avant le visa du pharmacien, une seule
+fois ; absente de la fiche visée par le tuteur ouverte en session de tutorat
+(étape « question 143 »). Sonde d'affichage : fiche d'un rapport visé par le
+tuteur sans écart nouveau, de 1 366 à 320 px. Captures à 1 280 et 390 px : la
+phrase à droite du bouton, puis dessous sur téléphone. Chaîne complète : voir
+la question 146.
+
+## Libellés du lot 4 : l'accueil du pharmacien s'appelle « Accueil » (09/12/2026, question 149, choix b)
+
+**Question.** Accueil du pharmacien « Visas et résultats », onglet
+« Ancienneté » de Personnel, mention de stockage et de conservation en tête
+du Barème (sous-menu Paramétrage).
+
+**Décidé.** Réponse « B » : l'accueil du pharmacien s'appelle « Accueil »
+(titre de la page et menu). « Ancienneté » et la place de la mention dans le
+Barème restent.
+
+**Coût accepté.** Le libellé n'annonce plus le nouveau contenu.
+
+**Fait (09/12/2026).** `app/accueil/page.tsx` : titre `h1` « Accueil » ; le
+reste de la page ne change pas (« À viser », les quatre chiffres, « Tous les
+tests », le circuit replié). `content/menu-gestion.ts` : le lien de l'accueil
+de l'administration s'appelle « Accueil », que la recherche « Aller à »
+trouve. Sous-titre du menu : aucun. Les autres rôles montrent « Le circuit »
+(tutorat) et « Mon habilitation » (poste), qui ne disent pas cet accueil, et
+« Visas et résultats » est écarté ; un sous-titre égal à l'intitulé du groupe
+n'est pas répété (`sousTitreOnglet`, `lib/rail.ts`, lu par le volet et par
+« Aller à ») : le menu montre « Accueil » seul. La visite de l'administration
+ne nommait pas cet écran : son texte et sa version ne changent pas.
+
+**Vérifié (09/12/2026).** Tests : titre, libellé du menu, aucun sous-titre
+répété, le tutorat garde « Le circuit », « Visas et résultats » écrit nulle
+part dans `app`, `components`, `content` et `lib`. Parcours de bout en bout :
+`h1` « Accueil » aux deux passages de l'accueil de l'administration, onglet du
+volet « Accueil » seul, sans sous-titre. Sonde d'affichage (copie de celle de
+la question 143 attendant ce titre) : journal identique ligne pour ligne.
+Chaîne complète : voir la question 146.
+
+## Code de poste relié : le code personnel encore demandé (09/12/2026, question 150, choix a)
+
+**Question.** Le lot 2 a lu « rattache d'office » (question 99) comme
+« identifiant pris du code » : sous un code relié, le code personnel reste
+exigé, choisi la première fois.
+
+**Décidé.** Réponse « À » : le code personnel reste exigé. Inchangé.
+
+**Coût accepté.** Un code de plus ; un oubli bloque l'agent jusqu'à
+réinitialisation.
+
+## Accueil de l'agent : les modules du seul maintien gardés (09/12/2026, question 151, choix a)
+
+**Question.** Pour un agent sans parcours ni programme à la carte, le lot 2
+ajoute sur l'accueil, après l'intégration, les modules du seul maintien, faute
+d'autre liste.
+
+**Décidé.** Réponse « À » : ils restent, après l'intégration. Inchangé.
+
+**Coût accepté.** Une grille plus longue en intégration.
+
+## Verdict d'échec : la consigne en mots de l'agent dans sa vue (09/12/2026, question 152, choix b)
+
+**Question.** Le corrigé de l'agent n'a plus de bouton « Nouveau tirage » ; la
+phrase « Reprise du module puis nouveau tirage » vient de `lib/decision.ts` et
+n'est plus imprimée sur le rapport depuis le lot 3.
+
+**Décidé.** Réponse « B » : dans la vue de l'agent seule, « Reprenez le
+module, puis repassez le quiz. », sans toucher `lib/decision.ts`.
+
+**Coût accepté.** Deux formulations de la même consigne.
+
+**Fait (09/12/2026).** `lib/verdict-agent.ts` : `expliquerVerdictAgent`
+reprend `expliquerVerdict` de `lib/decision.ts` et, pour un verdict brut non
+acquis seulement (échec éliminatoire, score sous la bande de garde), remplace
+la fin exacte « Reprise du module puis nouveau tirage. » par « Reprenez le
+module, puis repassez le quiz. ». Si la phrase de `lib/decision.ts` changeait,
+rien ne serait remplacé : l'explication d'origine s'afficherait, et le test le
+signalerait. `components/Evaluation.tsx` : le corrigé de la vue de l'agent
+(`vueAgent`, mode test compris, question 142) l'affiche ; le corrigé de la
+gestion et la fiche d'un rapport gardent `expliquerVerdict`. `lib/decision.ts`
+n'est pas touché.
+
+**Vérifié (09/12/2026).** Tests (`test/verdict-agent.test.ts`) : les deux
+échecs donnent la consigne de l'agent, mot pour mot, sans « tirage » ; la
+gestion garde « Reprise du module puis nouveau tirage. » ; acquis, indéterminé
+et non concluant inchangés ; un seul affichage remplacé, celui de la vue de
+l'agent. Parcours de bout en bout : corrigé d'un échec du profil imposé (une
+réponse sur dix) qui finit par « Reprenez le module, puis repassez le quiz. »
+; corrigé d'un échec de l'administration hors mode test qui finit par «
+Reprise du module puis nouveau tirage. ». Capture du mode test à 1 280 et 390
+px : échec éliminatoire, nouvelle consigne. Chaîne complète : voir la question
+146.
+
+## Retraits de la question 122 : la vue de l'agent seule (09/12/2026, question 153, choix a)
+
+**Question.** La question 122 retire la phrase d'habilitation de la barre de
+passation, de l'encart du module et de l'en-tête de l'évaluation ; le lot 2
+l'applique à la vue de l'agent seule (mode test compris).
+
+**Décidé.** Réponse « À » : vue de l'agent seule. Inchangé.
+
+**Coût accepté.** La phrase reste trois fois de plus pour la gestion.
+
+## Visite guidée corrigée : remontrée une fois aux agents (09/12/2026, question 154, choix b)
+
+**Question.** Le lot 2 a corrigé quatre étapes de la visite du poste sans
+changer sa version : un agent qui l'avait déjà vue ne la revoyait pas.
+
+**Décidé.** Réponse « B » : la version change ; la visite corrigée revient une
+fois pour chaque agent.
+
+**Coût accepté.** Une interruption à la prochaine connexion.
+
+**Fait (09/12/2026).** `content/tutoriel.ts` : la version, unique jusque-là
+(`VERSION_TUTORIEL`), devient une version par profil (`VERSIONS_TUTORIEL`) :
+poste 2, tutorat 1, administration 1. La visite vue est notée dans le
+`localStorage` du navigateur, sous une clé qui porte le profil et la version
+(`cleTutoriel`) ; `components/Tutoriel.tsx` ouvre la visite quand la clé
+manque et la pose à la fermeture. Celle du poste passe de
+`fp-tutoriel-poste-v1` à `fp-tutoriel-poste-v2` : l'ancienne clé ne la masque
+plus, elle revient une fois sur chaque navigateur. Celles du tutorat et de
+l'administration gardent leur clé : leur visite ne reparaît pas, la question
+149 n'ayant pas touché leur texte.
+
+**Vérifié (09/12/2026).** Tests : clés `fp-tutoriel-poste-v2`,
+`fp-tutoriel-tuteur-v1`, `fp-tutoriel-admin-v1`, lues et posées par le seul
+composant de la visite. Parcours de bout en bout, étape « question 154 » :
+après la visite du poste, les clés de version 2 pour le poste et de version 1
+pour le tutorat et l'administration ; un navigateur qui ne garde que la clé de
+version 1 du poste revoit la visite, une fois. Visite de l'administration :
+clé de version 1 dès la première connexion. Chaîne complète : voir la question
+146.
+
+## Mode test sans filière ou sans niveau : socle et avis gardés (09/12/2026, question 155, choix a)
+
+**Question.** Confirmation d'un choix d'interprétation de la question 142 :
+l'accueil du mode test sans filière ou sans niveau montre le socle (les
+modules d'un code sans filière ni niveau) et un avis d'une ligne, terminer le
+test pour choisir un profil.
+
+**Décidé.** Réponse « À » : socle et avis gardés. Inchangé.
+
+**Coût accepté.** Une ligne de plus en mode test.
 
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
