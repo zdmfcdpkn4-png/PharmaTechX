@@ -377,6 +377,25 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+146. **Pilotage : liens chiffrés sous un filtre filière, niveau ou bloc** —
+    posée le 09/12/2026, à la relecture du lot 4.
+
+    « En attente d'un acte » donne trois liens chiffrés vers Rapports ;
+    chaque chiffre est celui de la liste ouverte. Rapports n'a pas de filtre
+    filière, niveau ni bloc : sous l'un d'eux, les liens comptent au-delà du
+    périmètre du reste du Pilotage.
+    - **a (recommandé)** : Sous ces filtres, les liens gardent leur cible
+      mais perdent leur chiffre. Contre : il faut ouvrir la liste pour le
+      nombre.
+    - **b** : Ajouter filière, niveau et bloc aux filtres de Rapports.
+      Contre : trois filtres de plus sur un écran qu'on allège.
+    - **c** : Inchangé. Contre : des nombres incohérents entre eux sous un
+      filtre.
+
+    Tranchée le même jour (choix a, réponse « À »). Sous un filtre filière,
+    niveau ou bloc, les trois liens « En attente d'un acte » s'affichent sans
+    chiffre. À réaliser après la question 143.
+
 145. **Grille : la case d'un rapport émis sans rattachement** — posée le
     09/12/2026, à la relecture du lot 4.
 
