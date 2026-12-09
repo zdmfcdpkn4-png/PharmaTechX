@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+158. **Mise en service datée dans le futur : statut d'un rapport émis
+    avant** — posée le 09/12/2026, confirmation d'un choix
+    d'interprétation du lot 3.
+
+    Le lot 3 (question 136) scelle « phase d'essai » sur un rapport émis
+    avant la date de `MISE_EN_SERVICE`.
+    - **a (recommandé)** : « Phase d'essai » jusqu'au jour J. Contre : une
+      date trop tardive par erreur scelle « essai » des rapports réels.
+    - **b** : Refuser l'émission tant que la date est à venir. Contre : plus
+      d'essai réel avant la mise en service.
+    - **c** : En service dès qu'une date est renseignée. Contre : des
+      rapports d'essai auraient valeur opposable.
+
+    Tranchée le même jour (choix c, réponse « C »), contre la
+    recommandation. Dès que `MISE_EN_SERVICE` est renseignée, un rapport
+    émis est scellé « en service », quelle que soit la date ; sans date, il
+    reste « phase d'essai ». À réaliser. Conséquence acceptée : la phase
+    d'essai se fait sans date renseignée ; renseigner la date vaut mise en
+    service.
+
 157. **Repères : le programme cliquable dans la vue de l'agent ?** — posée
     le 09/12/2026, confirmation d'un choix d'interprétation de la question
     142.
