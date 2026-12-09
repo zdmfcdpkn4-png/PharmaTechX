@@ -377,6 +377,20 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+162. **Annexe du rapport : le détail d'une question coupé entre deux
+    pages ?** — posée le 09/12/2026, confirmation d'un choix
+    d'interprétation du lot 3.
+
+    Le lot 3 laisse un bloc de détail continuer sur la page suivante ; rien
+    n'est tronqué, visas et empreinte jamais séparés.
+    - **a (recommandé)** : Autoriser la coupure. Contre : une question à
+      cheval sur deux pages.
+    - **b** : L'interdire. Contre : des blancs et des pages de plus.
+    - **c** : L'interdire pour les questions courtes. Contre : une règle de
+      mise en page de plus.
+
+    Tranchée le même jour (choix a, réponse « À »). Inchangé.
+
 161. **Registre CSV et JSON du paquet : le statut essai / en service** —
     posée le 09/12/2026, confirmation d'un choix d'interprétation du lot 3.
 
