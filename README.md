@@ -317,8 +317,9 @@ l'identifiant ; statut, niveau et module en vue, le reste sous « Plus de
 filtres et tri » — dépôt, signalement ouvert, bloc, filière, niveau
 d'habilitation, obligatoires, statistiques, tri dans chaque module ; les
 filtres actifs en puces, chacune retire le sien. Au menu Questions : « À
-vérifier », qui porte le compteur, et « Signalées ». Calculs dans
-`content/filtres-banque.ts`.
+vérifier », qui porte le compteur, et « Signalées » (pour l'administration,
+« Signalées » ne reste que dans la recherche « Aller à » depuis la question
+128). Calculs dans `content/filtres-banque.ts`.
 
 `/admin/modules` — **modules déposés** (décision du 18/09/2026, question 10,
 à la manière des dépôts du Lecteur QIM · QCM) : le texte des 53 critères
@@ -344,7 +345,8 @@ dernière filière, et le tronc commun s'y lit sans s'y régler.
 
 **Squelette de la formation** (26/09/2026, question 81, choix a) : un
 sous-menu de l'Administration rassemble ce qui compose la formation, une page
-par élément. Droits inchangés : le tutorat lit les filières et le rattachement
+par élément ; pour l'administration, il forme avec les Réglages le sous-menu
+« Paramétrage » (question 128). Droits inchangés : le tutorat lit les filières et le rattachement
 des questions, et garde l'ordre et les programmes ; le reste est réservé à
 l'administration.
 - `/admin/filieres` et `/admin/niveaux` : l'ancien Référentiel, scindé ; une
@@ -493,6 +495,22 @@ sceau) ; le registre cumulatif s'exporte depuis `/admin/rapports`, et
 `/admin/personnel` tient les identifiants d'agents (création, clôture) et le
 répertoire par identifiant et par critère (export CSV).
 
+**Administration** (lot 4, 09/12/2026, questions 105, 110, 113, 118, 123,
+128, 132 et 133) : une variante propre aux codes d'administration ; le tutorat
+garde ses écrans. Le pharmacien arrive sur « Visas et résultats » : les
+rapports qui attendent son visa, quatre chiffres sur 30 jours au verdict
+retenu, le lien « Tous les tests », le circuit replié. Personnel porte quatre
+onglets — Répertoire, Grille (agents × modules en pastilles, filière ou bloc
+obligatoire), Tests (tous les tests réalisés, verdict brut ou retenu, étape)
+et Ancienneté des quiz —, les trois derniers refusés au tutorat par le
+serveur. Le Pilotage renvoie les questions manquées aux Statistiques et
+compte les rapports en attente par des liens vers Rapports filtré. La liste
+des rapports est paginée par 100, étape et verdict retenu filtrés en base
+(`lib/verdict-sql.ts`). Menu allégé : sans Formation, Questions à quatre
+liens, « Paramétrage » ; la recherche « Aller à » trouve encore tout. Les
+notices des écrans de gestion sont retirées. L'écran « Tests » attend l'avis
+du DPO avant sa mise en service.
+
 **Statistiques de réussite** (décision du 25/09/2026, question 78, choix a) :
 `/admin/statistiques`, pour le tutorat et l'administration, classe les
 modules sur la réussite au premier essai, avec son intervalle de confiance à
@@ -534,8 +552,11 @@ les mêmes écrans.
 | Stockage des documents | `lib/stockage.ts` ; images `lib/images.ts` |
 | Rôles, codes, sessions, limiteur | `lib/auth.ts`, `lib/limiteur.ts` |
 | Réglages d'exploitation | `lib/config.ts`, `.env.example` |
+| Menu du tutorat et de l'administration (menu allégé, recherche seule) | `content/menu-gestion.ts` ; rendu `components/Navigation.tsx`, `components/AccesRapide.tsx` |
+| Écran « Tests », grille agents × modules, ancienneté (administration) | `app/admin/personnel/{tests,grille,anciennete}` ; `lib/tests-db.ts`, `lib/grille-db.ts`, `content/grille-agents.ts` |
+| Verdict et étape d'un rapport calculés en base (pages, filtres) | `lib/verdict-sql.ts` ; pages `lib/rapports.ts` (`pageRapports`), curseur `content/filtres-listes.ts` |
 | Actions d'administration | `app/actions.ts`, `app/admin/**/actions.ts` |
-| Accueil après la connexion : les modules de l'agent en pastilles (question 109), mode test compris (question 142), le chemin sur le site sans base, le circuit de la gestion (question 91) | `app/accueil/page.tsx` ; grille de l'agent `components/GrilleModules.tsx` ; étapes et arrêts `content/accueil.ts` ; chemin `components/CheminAgent.tsx` ; programme d'arrivée `lib/arrivee.ts`, à garder d'accord avec `app/page.tsx` |
+| Accueil après la connexion : les modules de l'agent en pastilles (question 109), mode test compris (question 142), le chemin sur le site sans base, le circuit du tutorat (question 91), visas et résultats de l'administration (question 113, `content/administration.ts`) | `app/accueil/page.tsx` ; grille de l'agent `components/GrilleModules.tsx` ; étapes et arrêts `content/accueil.ts` ; chemin `components/CheminAgent.tsx` ; programme d'arrivée `lib/arrivee.ts`, à garder d'accord avec `app/page.tsx` |
 | Barre de filtres des listes : recherche, listes, « Plus de filtres », puces (question 91, lot 3) | `components/BarreFiltres.tsx` ; lecture et compte `content/filtres.ts` ; ce que retient chaque liste `content/filtres-listes.ts` |
 | Volet de navigation (barre latérale, tiroir) | `components/Menu.tsx`, `components/Navigation.tsx` ; liens composés dans `app/layout.tsx` |
 | Repères (dispositif, barème, programme, niveaux, questions) | `app/reperes/page.tsx` |

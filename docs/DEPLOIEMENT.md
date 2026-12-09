@@ -423,6 +423,10 @@ commit déployé (`commit` dans `/api/sante`, ou `git rev-parse HEAD`) :
 1. **DPO** : fiche de registre et texte d'information validés (`docs/RGPD.md`),
    base légale arrêtée, contrats de sous-traitance de Render et de Supabase
    et mécanismes de transfert vérifiés.
+   Depuis le 09/12/2026 (lot 4, question 110) : avis du DPO sur l'écran
+   « Tests » de l'administration (liste de tous les tests de tous les agents,
+   entraînements compris, finalité 4) et correction avec lui de la ligne
+   « Données jamais traitées » de `docs/RGPD.md`, avant sa mise en service.
 2. **DSI** : accord sur l'hébergement externe (service chez Render, base chez
    Supabase), nom de domaine, accès depuis le réseau de l'établissement,
    restriction des adresses sortantes, responsable des sauvegardes.
@@ -467,6 +471,9 @@ commit déployé (`commit` dans `/api/sante`, ou `git rev-parse HEAD`) :
    dans la colonne `rapports.mise_en_service`, ajoutée par la migration au
    démarrage ; un rapport émis avant se le voit déduire de sa date
    d'émission, sans écriture en base.
+   Le lot 4 (09/12/2026, question 133) ajoute de même, au démarrage, l'index
+   `rapports_emis` (`CREATE INDEX IF NOT EXISTS`, aucune ligne réécrite), qui
+   sert les pages de la liste des rapports.
 
 ## Vercel (repli, non retenu)
 

@@ -8335,11 +8335,34 @@ actuels. Partout où une donnée nouvelle apparaît — la vue de tous les tests
 en premier —, le refus au tutorat est fait par le serveur, pas par le seul
 masquage d'un lien.
 
-**Fait.** Rien dans le code : la décision cadre les questions de
+**Fait.** ~~Rien dans le code : la décision cadre les questions de
 l'administration qui en dépendent (écran « Tests », arrivée du pharmacien,
-menu allégé, Pilotage, liste des rapports).
+menu allégé, Pilotage, liste des rapports).~~ Correction (09/12/2026) : le
+lot 4 l'a réalisée dans le code, voir « Fait (09/12/2026) » ci-dessous.
 
 **Coût accepté.** Deux variantes à maintenir et à vérifier de bout en bout.
+
+**Fait (09/12/2026, lot 4).** Chaque écran partagé tranche sur le rôle de la
+session, jamais sur un lien masqué : `session.role === "admin"` choisit la
+variante de l'administration (accueil, menu, Personnel, fiche de l'agent,
+Rapports, fiche d'un rapport, Pilotage, codes d'accès) ; le tutorat suit
+l'ancienne branche, inchangée. Les trois écrans nouveaux (Tests, Grille,
+Ancienneté, sous `/admin/personnel/…`) ouvrent par `sessionRequise("admin")`
+avant toute lecture : sans session, renvoi à la connexion ; tutorat et poste,
+renvoi à « / » — la porte des écrans réservés existants. Les lectures et règles
+propres à la variante sont dans `content/administration.ts`,
+`content/menu-gestion.ts`, `content/grille-agents.ts`, `lib/tests-db.ts`,
+`lib/grille-db.ts` et `lib/verdict-sql.ts`. Les questions 123 et 133, qui ne
+disent pas « administration seule », héritent de ce cadre (arbitrage de
+l'audit : « les questions suivantes de l'administration en héritent ») : le
+tutorat garde ses notices et sa liste des 300 derniers rapports.
+
+**Vérifié.** Tests : chaque écran réservé appelle `sessionRequise("admin")` en
+premier et disparaît sans conservation ; chaque écran partagé branche sur le
+rôle ; menu, « À faire » et circuit du tutorat identiques, lien pour lien.
+Parcours de bout en bout : les trois écrans répondent par une redirection
+(307) au tutorat et à un code de poste, qui n'y arrivent jamais ; Personnel,
+Pilotage, Rapports, menu, accueil et « À faire » du tutorat inchangés.
 
 ## Un vocabulaire commun de pastilles d'état (08/12/2026, question 106, choix a)
 
@@ -8423,9 +8446,11 @@ les largeurs mesurées (1 920 à 390 px). La vérification du parcours n'a pas
 été touchée. Variantes écartées : couper les en-têtes (mots coupés dès
 1 280 px), tableau en bloc défilant (lignes plus courtes que le tableau).
 
-**Reste.** À 1 024 px ce tableau, contraint, garde des cellules broyées
+**Reste.** ~~À 1 024 px ce tableau, contraint, garde des cellules broyées
 (dates, étiquette « CLOS » et bouton « Rouvrir » coupés lettre par lettre) :
-défaut antérieur, chantier d'affichage à ouvrir à part.
+défaut antérieur, chantier d'affichage à ouvrir à part.~~ Correction
+(09/12/2026) : corrigé par le lot 4 (question 118) — les cellules courtes ne
+se coupent plus, la carte défile.
 
 ## Notices : une ligne visible, le reste replié (08/12/2026, question 108, choix a)
 
@@ -8535,6 +8560,43 @@ données « jamais traitées ».
 **Coût accepté.** Un écran nouveau, le plus gros chantier de la série. Un
 « acquis » brut voisine un « acquis » visé : le libellé « brut » et la
 phrase d'habilitation restent visibles (question 108).
+
+**Fait (09/12/2026, lot 4).** `/admin/personnel/tests`, onglet « Tests » de
+Personnel (onglets Répertoire, Grille, Tests, Ancienneté, administration
+seule, `components/OngletsPersonnel.tsx`) ; refusé au tutorat et au poste par
+le serveur, absent sans conservation (`notFound`). Requête `lib/tests-db.ts` :
+toutes les évaluations conservées — celles dont le rapport est annulé
+comprises —, tous les rapports sans évaluation conservée (agent non
+rattaché), annulés compris, et les entraînements sous le seul filtre Nature.
+Une évaluation émise ne compte qu'une fois : l'horodatage scellé la relie à
+son rapport en circuit, sinon au dernier annulé. Colonnes : date, AG-NNN,
+module, nature, score, verdict avec l'étiquette « brut » (non émis) ou
+« retenu » (verdict du rapport, après arbitrage), étape (« Non émis » ou
+celle du rapport). La date et l'étape ouvrent le rapport, sinon la fiche de
+l'agent ; l'identifiant ouvre la fiche. Filtres agent, module, étape, et sous
+« Plus de filtres » période, verdict, nature ; tous en base, en paramètres.
+Pages de 100, des plus récents aux plus anciens, sur le modèle du Journal.
+La phrase « Un verdict brut n'est pas un verdict visé ; valider un module à
+l'écran ne vaut pas habilitation » est en tête. Le score et le verdict d'un
+test émis sont ceux du rapport, calculés comme la liste des rapports
+(`lib/verdict-sql.ts`, question 133).
+
+**Préalable toujours ouvert.** L'avis du DPO sur cet usage (finalité 4 de
+`docs/RGPD.md`) et la correction, avec lui, de la ligne « Données jamais
+traitées … entraînements » de ce document ne sont pas obtenus : l'écran
+existe dans le code, il ne doit pas être mis en service avant eux.
+`docs/RGPD.md` n'est pas modifié.
+
+**Vérifié.** Tests : filtres lus de l'adresse (valeurs hors liste ignorées,
+période remise dans l'ordre, étape « non émis »), colonnes, lien de la ligne,
+étiquette brut / retenu, phrase d'habilitation ; sur la base locale, dans un
+schéma jetable : une évaluation émise une fois (son rapport en circuit plutôt
+que l'annulé), une non émise en « brut, non émis », un rapport seul annulé
+montré, un rapport sans trace montré, les entraînements sous le seul filtre
+Nature. Parcours de bout en bout : sur les sept essais du module des
+statistiques, sept lignes (cinq brutes, deux retenues), étape « non émis »
+5, « à arbitrer » 2, un agent 2, entraînements seuls sous Nature, curseur
+forgé ignoré.
 
 ## Rapport imprimé : une page 1 de synthèse, le détail en annexe (08/12/2026, question 111, choix a)
 
@@ -8689,6 +8751,30 @@ actuel.
 **Coût accepté.** Le test de l'accueil, le parcours de bout en bout et la
 visite guidée (qui présente le Pilotage comme l'écran à ouvrir en premier)
 sont à reprendre.
+
+**Fait (09/12/2026, lot 4).** `app/accueil/page.tsx`, pour l'administration :
+titre « Visas et résultats » (le menu le reprend), la phrase « Valider un
+module à l'écran ne vaut pas habilitation » en tête ; « À viser » — les
+rapports visés par le tuteur, du plus ancien au plus récent, numéro cliquable,
+identifiant, module, date, « verrouillé par un signalement » s'il y a lieu ;
+au-delà de dix, un lien vers Rapports filtré sur « À viser par le
+pharmacien » ; puis quatre chiffres sur 30 jours lus par `comptesPilotage`
+(verdict retenu après arbitrage, comme le Pilotage) : rapports émis, part des
+critères acquis, score moyen, agents évalués (« — » sans rapport) ; puis le
+lien « Tous les tests » ; puis le circuit et « À côté du circuit » dans un
+repli fermé. Stockage et conservation sont dits en tête de Réglages › Barème
+(`/admin/bareme`). Sans conservation : ni « À viser », ni chiffres, ni lien
+vers les tests ; le circuit replié seul. Le tutorat garde son accueil. Visite
+de l'administration (question 134) : l'étape « Le pilotage » ne le dit plus
+« l'écran à ouvrir en premier » et annonce l'accueil des rapports à viser.
+
+**Vérifié.** Tests : « À viser » ne retient que les rapports visés par le
+tuteur, du plus ancien ; les quatre chiffres et leur « — » ; ordre des quatre
+blocs dans la page, phrase d'habilitation, aucune mention du stockage sur
+l'accueil, mention en tête du Barème. Parcours de bout en bout : visa du
+tuteur posé, l'accueil montre « 1 rapport » à viser, cliquable, le circuit
+replié ; plus loin, quatre chiffres, « Tous les tests », blocs dans l'ordre,
+circuit déplié aux six arrêts aux mêmes comptes que « À faire ».
 
 ## Rapport imprimé : une annexe complète mais compacte (08/12/2026, question 114, choix a)
 
@@ -8890,6 +8976,35 @@ Un clic ouvre la fiche de l'agent. Réservée à l'administration (question
 traces : la grille ne doit pas le montrer « pas commencé » s'il a des
 rapports émis ; la façon de le signaler est à fixer à la réalisation.
 
+**Fait (09/12/2026, lot 4).** `/admin/personnel/grille`, onglet « Grille » de
+Personnel, refusé au tutorat et au poste par le serveur ; le Répertoire et son
+export restent. Sans filière ni bloc choisi : « Choisissez une filière ou un
+bloc. », pas de grille. Colonnes : les modules au programme (du code, ou
+déposés et publiés) de la filière — tronc commun compris, comme au Pilotage —
+et du bloc. Lignes : les agents actifs. Dans chaque case, la pastille de la
+question 106 avec son mot, et le détail fin (« lu », « entraîné »,
+« indéterminé », « pas commencé »…) ; lien vers la fiche de l'agent, cible
+pleine ; la colonne des agents reste en vue quand la carte défile. Mention
+« Avant arbitrage : ne vaut pas habilitation. » en tête. Agent non rattaché
+(fixé à la réalisation) : faute de toute évaluation conservée sur le module,
+la case prend le verdict brut scellé de son dernier rapport non annulé, avec
+le détail « rapport émis » ; elle n'est donc jamais « pas commencé » quand un
+rapport existe. Règles dans `content/grille-agents.ts`, lectures dans
+`lib/grille-db.ts`.
+
+Défaut connu du même écran corrigé : à 1 024 px, le tableau « Identifiants
+d'agents » broyait ses cellules (dates, « clos », « Rouvrir » coupés lettre
+par lettre). Ses cellules courtes ne se coupent plus (`.tableau-agents`) ; le
+tableau prend sa largeur et la carte défile de côté (règle du 08/12/2026).
+
+**Vérifié.** Tests : périmètre obligatoire, colonnes de la filière ou du bloc,
+déposés non publiés écartés ; cases d'après la trace, puis d'après le rapport
+émis le plus récent faute de trace, jamais remplacées par un rapport quand une
+évaluation est conservée. Parcours de bout en bout : sans périmètre, l'avis ;
+sous la filière Chimiothérapie, la colonne du module des statistiques, l'agent
+non rattaché « rapport émis », l'agent rattaché d'après sa trace, chaque
+pastille avec son mot, un clic vers la fiche.
+
 ## Rapport imprimé : une phrase de statut, des mentions non répétées (08/12/2026, question 119, choix a)
 
 **Question.** Environ 250 mots d'explication par rapport : encadré « ne vaut
@@ -9083,6 +9198,40 @@ disparaissent.
 ailleurs : Repères et visite guidée, à reprendre à la réalisation. Les
 étapes du parcours de bout en bout qui lisent ces notices sont à adapter.
 
+**Fait (09/12/2026, lot 4).** Pour l'administration seule (question 105 ;
+le tutorat garde ses notices), sans repli ni texte de remplacement :
+- Personnel : l'introduction ; sous « Identifiants d'agents », tout sauf la
+  phrase de la correspondance tenue hors du site (question 28).
+- Fiche de l'agent : l'introduction ; l'aide de 220 mots du composeur de
+  parcours (restent les codes reliés et, pour un tuteur, la phrase de
+  supervision).
+- Rapports : l'introduction, la notice de la purge toujours visible (son
+  avertissement s'affiche toujours après « Compter »), l'encart du mode sans
+  conservation.
+- Fiche d'un rapport : la note du paquet d'archivage, la consigne de la
+  mention à recopier, l'aide de l'édition avec le nom (reste « Reportez-vous à
+  la correspondance tenue par le pharmacien responsable »), la note du retrait
+  postérieur, l'aide de l'arbitrage, l'aide du visa du tuteur (reste
+  l'avertissement « Vérifiez que l'identifiant … est bien celui de l'agent
+  évalué »), l'aide du visa du pharmacien, la note de l'annulation. Restent
+  l'explication du verdict, les refus, verrous et avertissements.
+- Pilotage : l'introduction, la phrase « Lu sur les rapports émis… », l'encart
+  du mode sans conservation, la ligne de fin (l'ancienneté et les questions
+  manquées sont traitées par la question 132).
+- Codes d'accès (le « tableau d'administration ») : l'introduction et les cinq
+  aides du formulaire de création et de la liste ; les avertissements des
+  formulaires de révocation, de réinitialisation et de suppression restent.
+Non fait : les règles retirées ne sont redites ni dans les Repères ni dans la
+visite (coût accepté ci-dessus) — la consigne du lot excluait tout texte de
+remplacement ; à trancher, les Repères étant lus aussi par les postes.
+
+**Vérifié.** Tests : branches sur le rôle, notices du tutorat présentes,
+mentions exigées (correspondance, ancienneté, explication du verdict) toujours
+écrites, notice de purge retirée et avertissement gardé, aucun repli « Aide »
+ajouté. Parcours de bout en bout : Personnel, fiche de l'agent, Rapports,
+fiche d'un rapport, Pilotage et Codes d'accès sans les notices pour
+l'administration ; Personnel, Rapports et Pilotage du tutorat avec les leurs.
+
 ## Empreinte : complète une fois en page 1, 12 caractères ailleurs (08/12/2026, question 124, choix a)
 
 **Question.** Le rapport imprime 16 caractères de l'empreinte dans le pied
@@ -9258,6 +9407,26 @@ déjà repliés). Le programme n'est plus accessible directement avec les
 droits de gestion, seulement par la vue apprenant (mode test). Le parcours de
 bout en bout et la visite guidée (`content/tutoriel.ts`) sont à reprendre.
 
+**Fait (09/12/2026, lot 4).** Menu composé par `content/menu-gestion.ts`
+(le gabarit racine lui passe la session). Pour l'administration : groupe
+Formation hors du volet et du panneau ; Questions à quatre liens (Banque, À
+vérifier, Déposer, Mises en situation) ; Squelette et Réglages fondus en
+« Paramétrage » (pictogramme des réglages, dix liens). Les liens retirés
+— Formation, « Signalées », « Écrire une question » — portent
+`rechercheSeule` : ni le volet ni le panneau ne les montrent, la recherche
+« Aller à » les trouve ; 26 liens d'administration avant, 26 trouvables
+après. Le tutorat garde son menu lien pour lien. Visite de l'administration :
+« le sous-menu Squelette » devient « le sous-menu Paramétrage ».
+
+**Vérifié.** Tests : sous-menus et liens visibles de l'administration, liens
+de la recherche seule, Paramétrage, menu du tutorat inchangé, volet et
+panneau qui écartent ces liens hors d'une recherche. Parcours de bout en bout :
+volet sans Formation, cinq sous-menus, Questions à quatre liens, Paramétrage
+qui se déplie ; panneau sans Formation, « mes modules », « signalées » et
+« écrire une question » trouvés par la recherche puis de nouveau absents ;
+pictogrammes du volet et du tiroir ; menu du tutorat avec Formation,
+« Signalées » et Squelette.
+
 ## Menu du poste : ce qui sert au quiz (08/12/2026, question 129, choix a)
 
 **Question.** Pour le poste, le menu compte 9 à 11 entrées, surtout des
@@ -9387,6 +9556,31 @@ rapide.ts`), l'étape Suivre, la visite guidée et le parcours de bout en bout
 sont à rediriger. La liste déplacée garde la phrase « Aucune échéance n'est
 prononcée ici » (questions 49 et 123).
 
+**Fait (09/12/2026, lot 4).** Pour l'administration : chiffres-clés (dont
+« En attente d'un acte »), verdicts, évolution, répartition des scores et
+classement par critère gardés ; « Questions les plus manquées » remplacé par
+le lien « Questions les plus manquées : les Statistiques » (requête non lue) ;
+la liste « En attente d'un acte » devient trois liens chiffrés — à arbitrer, à
+viser par le tuteur, à viser par le pharmacien — vers Rapports filtré sur
+l'étape, et sur le module et le début de la période s'ils sont choisis ;
+chaque nombre est celui que montre la liste ouverte (même requête,
+`comptesParEtape`). Filière, niveau et bloc n'ont pas de filtre dans
+Rapports : sous eux, ces liens comptent au-delà du périmètre du cartouche.
+« Ancienneté des quiz » passe dans Personnel, onglet « Ancienneté »
+(`/admin/personnel/anciennete`), réservé à l'administration, toujours sur les seuls rapports clos, avec la
+phrase « Aucune échéance n'est prononcée ici ». Redirigés pour
+l'administration : « Quiz de plus de 24 mois » d'« À faire », et l'arrêt
+Suivre du circuit (lien « Ancienneté des quiz »). Le Pilotage, « À faire » et
+le circuit du tutorat ne changent pas ; sa visite non plus.
+
+**Vérifié.** Tests : renvoi aux Statistiques, liens vers Rapports, requêtes
+des questions manquées et de l'ancienneté non lues pour l'administration ;
+« À faire » et arrêt Suivre redirigés pour elle seule ; visite de
+l'administration corrigée, celle du tutorat intacte. Parcours de bout en bout :
+le lien « 1 à viser par le pharmacien » ouvre Rapports filtré sur ce seul
+rapport ; Pilotage de l'administration sans ancienneté ni questions manquées ;
+ancienneté dans Personnel, datée, sans échéance ; Pilotage du tutorat intact.
+
 ## Liste des rapports : pagination, filtres en base (08/12/2026, question 133, choix b)
 
 **Question.** La liste des rapports lit les 300 plus récents ; le verdict
@@ -9403,6 +9597,40 @@ quand restent sur la fiche du rapport et dans le registre CSV.
 **Coût accepté.** Pour savoir qui a visé et quand, il faut ouvrir le rapport
 ou le CSV. Le verdict retenu après arbitrage (`rapportRetenu`) doit être
 calculable en SQL : à vérifier à la réalisation.
+
+**Fait (09/12/2026, lot 4).** Pour l'administration (question 105) :
+`pageRapports` (`lib/rapports.ts`) lit une page de 100 rapports, des plus
+récents aux plus anciens, sous tous les filtres en base — module, recherche,
+période, et l'étape fine et le verdict retenu, qui portent donc sur tous les
+rapports. Pages sur le modèle du Journal : « ← Les plus récents »,
+« Rapports plus anciens → », curseur `suite` = instant d'émission à la
+microseconde et identifiant, validé par `lireCurseur` (forme et date réelle)
+puis passé en paramètres ; un curseur mal formé vaut la première page. Taille
+bornée entre 1 et 100. Le compte retenu et les nombres du filtre Statut
+(`comptesParEtape`) sortent de la même requête. Index ajouté de façon
+idempotente dans `lib/schema.ts` : `CREATE INDEX IF NOT EXISTS rapports_emis
+ON rapports (emis_le DESC, id DESC)`, sans réécriture de ligne. Le tutorat
+garde sa liste des 300 plus récents.
+
+« Calculable en SQL » vérifié : le verdict retenu que la page affiche
+(`decisionEnregistree`) recalcule `decider` sur le détail scellé moins les
+exclusions fixées ; il est transcrit une fois dans `lib/verdict-sql.ts`
+(points arrondis au centième, score arrondi comme `Math.round`, bande du
+barème scellé, éliminatoire, tirage minimal, puis arbitrage), sans toucher
+`lib/decision.ts`. Le Pilotage, lui, lit toujours le verdict brut scellé sans
+exclusions (`lib/pilotage-db.ts`, inchangé).
+
+**Vérifié.** Tests : curseur (aller-retour, formes et dates refusées, texte
+injecté refusé), requêtes paginées sans autre interpolation que des fragments
+constants, taille bornée, index idempotent avant la sécurité des lignes ; sur
+la base locale, dans un schéma jetable, 400 rapports tirés au hasard
+(barèmes, exclusions, éliminatoires, notes fractionnaires, arbitrages) : même
+verdict brut, verdict retenu, score et étape en SQL que `decisionEnregistree`,
+rapport par rapport, les quatre verdicts représentés ; pages de 7 sous cinq
+combinaisons de filtres, chaque rapport retenu une fois, dans l'ordre, compte
+égal ; curseur hors des lignes, page vide. Parcours de bout en bout : chaque
+option du filtre Statut montre le nombre qu'elle annonce, étapes et verdicts
+font le total, curseur forgé ignoré.
 
 ## Introduction et visite guidée inchangées (08/12/2026, question 134, choix c)
 
@@ -9658,6 +9886,21 @@ vide, 124 étapes chacune (une de plus : le statut scellé de la question
 136), garde-fous actifs, 0 erreur de page, les trois mêmes lignes de console
 (deux 403 attendus, un refus d'encadrement attendu) ; « fin 0 ».
 
+**Vérifié (fin du lot 4, 09/12/2026).** Après les questions 105, 110, 113,
+118, 123, 128, 132 et 133 : `chaine.sh` — `npm run verifier` (583 tests, dont
+17 nouveaux ; sans `DATABASE_URL`, 581 verts et 2 ignorés, les deux preuves sur
+base locale), `npm run build`, deux passes du parcours de bout en bout sur
+base vide, 129 étapes chacune (cinq de plus : arrivée du pharmacien et lien
+chiffré, écran « Tests », grille, liste des rapports et notices, refus et
+écrans du tutorat), garde-fous actifs, 0 erreur de page, les trois mêmes
+lignes de console (deux 403 attendus, un refus d'encadrement attendu) ;
+« fin 0 ». Sonde hors dépôt (base locale remplie de 130 rapports, 12 agents),
+de 1 366 à 320 px, avec et sans mode zone : accueil de l'administration
+(circuit replié et déplié), Tests, Grille (bloc, filière à 41 colonnes, sans
+périmètre), Ancienneté, Personnel, fiche de l'agent, Rapports (pages 1 et 2,
+filtres), fiche d'un rapport, Pilotage, Codes d'accès, Barème : aucun débord,
+aucune cellule broyée, aucune erreur de page.
+
 ## Mode test : la vue de l'agent (09/12/2026, question 142, choix a)
 
 **Question.** Le lot 2 réserve la vue de l'agent à une session de poste hors
@@ -9743,8 +9986,9 @@ le correctif du débord du tableau « Identifiants d'agents ». ~~Restent à
 réaliser toutes les autres~~ ; plusieurs exigent une modification du schéma de
 la base (questions 136 et 140), à valider avant tout déploiement en
 production, et des avis extérieurs (DPO : questions 110 et 141).
-Correction (09/12/2026) : les lots 1, 2 et 3 en ont réalisé depuis la
-plupart (voir « Fait » sous chaque question) ; les colonnes des questions
+Correction (09/12/2026) : les lots 1, 2, 3 et 4 en ont réalisé depuis la
+plupart (voir « Fait » sous chaque question) ; l'avis du DPO sur l'écran
+« Tests » (question 110) reste à obtenir avant sa mise en service ; les colonnes des questions
 140 et 136 sont ajoutées par la migration, toujours à valider avant tout
 déploiement en production.
 
