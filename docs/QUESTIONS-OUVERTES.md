@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+181. **« Mes résultats » de l'agent : doublons et tuiles empilées** —
+    posée le 10/12/2026, audit de design (D14).
+
+    À 390 px, 2 672 px de haut : « se détacher » trois fois, trois boutons
+    de rapport en trois styles, quatre tuiles empilées, « 1 évaluation(s) ».
+    - **a (recommandé)** : Un seul « Se détacher » (le bouton ; le repli
+      « en partant » gardé seulement s'il dit autre chose) ; tuiles en
+      2 × 2 sur téléphone ; pluriel accordé ; « Télécharger le rapport de
+      session » en bouton secondaire sous les rapports. Contre : retouche
+      de la question 127.
+    - **b** : Pluriel et tuiles seulement. Contre : doublons gardés.
+    - **c** : Laisser. Contre : page chargée.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+
 180. **Menu de l'agent : champ de recherche et « ⌘K » inutiles** — posée
     le 10/12/2026, audit de design (D13).
 
