@@ -377,6 +377,29 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+189. **Police : Aptos peu probable dans le navigateur, rapport sans police
+    embarquée** — posée le 10/12/2026, audit de design (D22).
+
+    Charte : Gilroy pour la communication (p. 8), Aptos pour la
+    bureautique (p. 9). Pile du site « Aptos, Inter, … », Inter servie par
+    le site (décision du 23/09/2026). Aptos, police « cloud » de
+    Microsoft 365, n'est sans doute pas vue du navigateur
+    `[à vérifier sur un poste : document.fonts.check("16px Aptos")]`. Le
+    rapport (`lib/rapport.ts`) n'a aucun `@font-face` : sur un poste sans
+    Aptos ni Inter, il s'imprime en police système et sa mise en page,
+    mesurée en Inter, peut bouger.
+    - **a (recommandé)** : Le rapport embarque Inter latin
+      (`inter-latin-wght-normal.woff2`, 48 Ko, ≈ 65 Ko en `data:`, toutes
+      graisses), comme les logos (question 20) ; Aptos garde la tête de
+      pile. Contre : ≈ 65 Ko par rapport et par paquet d'archivage ; Inter
+      n'est pas une police de la charte.
+    - **b** : Vérifier Aptos sur un poste d'abord. Contre : mise en page
+      dépendante du poste.
+    - **c** : Licence web Gilroy `[à vérifier]`. Contre : coût, délai,
+      deux polices.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+
 188. **Rapport imprimé : bloc adresse et éléments d'identité** — posée le
     10/12/2026, audit de design (D21).
 
