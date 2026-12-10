@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+185. **Journal : codes et JSON bruts** — posée le 10/12/2026, audit de
+    design (D18).
+
+    Actions « progression:code-defini » (tronqué), « creation-code » ;
+    cibles « agent:AG-020 », « acces:3 » ; détails en JSON brut ; mots
+    coupés dès 1366 px. Administration seulement
+    (`app/admin/journal/page.tsx`).
+    - **a (recommandé)** : Action en mots (« Code personnel défini »), code
+      technique en légende pour la recherche ; cible lisible (« AG-020 ») ;
+      détails en liste « clé : valeur » dans un repli. Contre : une table
+      de libellés à tenir par action.
+    - **b** : Action et cible insécables, détails repliés. Contre : jargon
+      gardé.
+    - **c** : Laisser. Contre : l'auditeur lit du JSON.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+
 184. **États vides : cinq façons de dire « rien »** — posée le 10/12/2026,
     audit de design (D17).
 
