@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+173. **Pastille « À faire » qui ouvre un quiz fermé** — posée le
+    10/12/2026, audit de design (D6).
+
+    La pastille dit « À faire » dès une question validée (question 102) et
+    mène au quiz (question 112), où « M'évaluer » peut être grisé (par
+    exemple 9 questions validées pour 10 requises).
+    - **a (recommandé)** : Banque insuffisante au niveau de l'agent :
+      « Fermé · banque en cours », grisé, sans lien. Contre : revient sur la
+      question 102 pour l'accueil de l'agent ; tirage calculé par module.
+    - **b** : « À faire » mène alors au cours. Contre : deux comportements.
+    - **c** : En l'état. Contre : un toucher pour rien.
+
+    Tranchée le même jour (choix a, réponse « a »). Accueil de l'agent
+    seulement ; coût serveur à mesurer. À réaliser.
+
 172. **Réglage de l'évaluation : « M'évaluer » sous la ligne de
     flottaison** — posée le 10/12/2026, audit de design (D5).
 
