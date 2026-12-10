@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+184. **États vides : cinq façons de dire « rien »** — posée le 10/12/2026,
+    audit de design (D17).
+
+    Base vide, administration : en-têtes de colonnes puis « Aucun
+    rapport. » / « Aucun test. » ; « Aucun signalement. » hors carte ;
+    Pilotage à 9 tuiles « 0 » ou « — » et graphiques vides. Seul l'agent
+    sans module lit quoi faire (« voyez votre tuteur »).
+    - **a (recommandé)** : Un composant « État vide » unique : une phrase
+      d'une ligne, pourquoi c'est vide et quoi faire, lien s'il y a lieu ;
+      en-têtes de tableau masqués sans ligne. Contre : une phrase par
+      écran, à garder sur une ligne (question 123).
+    - **b** : En-têtes masqués seulement. Contre : forme incohérente.
+    - **c** : Laisser. Contre : vide ou panne, on ne sait pas.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+
 183. **« Rapports à viser » : trois nombres sous les mêmes mots** — posée le
     10/12/2026, audit de design (D16).
 
