@@ -377,6 +377,27 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+191. **Couleurs dérivées hors palette** — posée le 10/12/2026, audit de
+    design (D24).
+
+    Charte, p. 10 : primaires « déclinées en modifiant l'opacité ». Le site
+    emploie aussi `#b41f4d` (sur-titres, « important »), `#003f65`
+    (survol) et des couleurs d'état `#1f6b45`, `#8a5a00`, `#99271f`. Motif :
+    le rose de la charte `#e82a63` fait 4,25:1 sur blanc, sous l'AA de
+    4,5:1 pour un texte de moins de 24 px ; `#b41f4d` 6,47:1 ; `#005586`
+    7,94:1 (recalculés). La charte ne dit rien des couleurs d'état
+    `[à vérifier]`.
+    - **a (recommandé)** : Foncés gardés pour le petit texte, soumis à la
+      communication comme « déclinaisons accessibles » ; rose de la charte
+      pur pour aplats, filets et texte de 24 px et plus. Contre : deux
+      roses à l'écran.
+    - **b** : Rose de la charte seul ; petit texte rose en bleu. Contre :
+      sur-titres sans rose.
+    - **c** : Rose de la charte partout. Contre : échec AA à 14 px.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser ; soumission
+    des déclinaisons à la communication (action du demandeur).
+
 190. **Sur-titres et intitulés en chasse fixe** — posée le 10/12/2026,
     audit de design (D23).
 
