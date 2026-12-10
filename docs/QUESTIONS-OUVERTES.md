@@ -377,6 +377,20 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+179. **Corrigé : le verdict « Critère non acquis » écrit en bleu** —
+    posée le 10/12/2026, audit de design (D12).
+
+    Le titre du verdict est en couleur de marque, acquis ou non ; seul le
+    cadre est rouge (`app/globals.css:843`). Le rapport imprimé colore le
+    verdict.
+    - **a (recommandé)** : Couleur et pictogramme de l'état (vert, rouge,
+      ambre), comme les pastilles (question 106). Contre : un titre rouge
+      peut paraître sévère.
+    - **b** : Titre bleu précédé de la pastille. Contre : deux indications.
+    - **c** : Laisser. Contre : écran et rapport divergent.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+
 178. **Rythme vertical : de 2 à 74 px entre deux blocs** — posée le
     10/12/2026, audit de design (D11).
 
