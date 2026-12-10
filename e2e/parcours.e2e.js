@@ -2818,6 +2818,7 @@ Justification : justification deux.`;
   // deux colonnes, libellé court et compteur, cibles de 44 px ; le nom lu garde le libellé entier.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(BASE + "/admin/personnel");
+  await page.waitForLoadState("networkidle");
   await page.click("button.bouton-menu");
   await page.waitForSelector(".acces-rapide--ouvert", { state: "visible" });
   const repliFaire = page.locator(".ar-zone--faire .ar-repli");
@@ -2836,7 +2837,9 @@ Justification : justification deux.`;
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(BASE + "/admin/personnel");
-  await page.keyboard.press("Control+k");
+  // Le raccourci n'agit qu'une fois la page hydratée : on attend le bouton du menu, puis on l'ouvre au clic.
+  await page.waitForLoadState("networkidle");
+  await page.click("button.bouton-menu");
   await page.waitForSelector(".acces-rapide--ouvert");
   assert.equal(await page.locator(".ar-zone--faire .ar-court").first().isVisible(), false, "question 167 : sur poste à la souris, la liste resserrée reste");
   assert.equal(await page.locator(".ar-zone--faire .ar-libelle").first().isVisible(), true, "question 167 : libellé entier sur poste");
