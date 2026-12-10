@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+170. **Corrigé de l'agent : les actions tout en bas** — posée le
+    10/12/2026, audit de design (D3).
+
+    À 390 px, 10 questions dont 7 ratées : « Mes modules » commence à
+    9 758 px sur 10 190 ; le verdict est à 538 px. « « Mes résultats » »
+    se coupe avant son guillemet fermant.
+    - **a (recommandé)** : Rangée d'actions reprise sous le verdict et les
+      pastilles, gardée en bas. Contre : rangée en double.
+    - **b** : Toutes les questions repliées. Contre : revient sur la
+      question 117.
+    - **c** : Barre fixe en bas. Contre : une deuxième barre fixe.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser, avec
+    l'espace insécable avant le guillemet fermant.
+
 169. **Logos recouverts par le bouton « Mode zone » à petite largeur** —
     posée le 10/12/2026, audit de design (D2).
 
