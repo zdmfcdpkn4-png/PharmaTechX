@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+172. **Réglage de l'évaluation : « M'évaluer » sous la ligne de
+    flottaison** — posée le 10/12/2026, audit de design (D5).
+
+    Le haut du bouton est à 1 044 px à 390 px (écran de 844), à 983 px à
+    1024 px (écran de 900) ; le seuil est écrit trois fois au-dessus.
+    - **a (recommandé)** : « M'évaluer » après la phrase de règles ; encart
+      d'identité en une ligne sous le bouton ; phrase de seuil de l'en-tête
+      retirée. Contre : l'identifiant vient après le bouton.
+    - **b** : Pastilles sur une ligne, phrase de seuil retirée. Contre :
+      gain de 120 px seulement.
+    - **c** : Fil d'habilitation masqué. Contre : contraire à la question
+      122.
+
+    Tranchée le même jour (choix a, réponse « a »). Touche l'ordre de la
+    question 115, pas son contenu. À réaliser.
+
 171. **Barre de passation : un quart de l'écran de téléphone** — posée le
     10/12/2026, audit de design (D4).
 
