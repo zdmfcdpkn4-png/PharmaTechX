@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+167. **Accès rapide : resserrer « À faire » sur écran tactile** — posée le
+    10/12/2026, première question de la sous-session de design.
+
+    Sur écran tactile, chaque ligne de « À faire » a 44 px de haut
+    (question 139) et 4 px d'écart, pour un libellé d'une ligne de 14 px :
+    environ 25 px de vide par ligne.
+    - **a (recommandé)** : Lignes de 36 px sans écart pour « À faire » et
+      « Aller à », mode zone à 52 px. Contre : revient en partie sur la
+      question 139.
+    - **b** : 44 px gardés, écart supprimé, filet fin entre les lignes.
+      Contre : gain d'environ 4 px par ligne.
+    - **c** : « À faire » en grille de pastilles sur deux colonnes, libellé
+      court et compteur, 44 px gardés. Contre : libellés à raccourcir,
+      lecture moins linéaire.
+
+    Tranchée le même jour (choix c, réponse « c »), contre la
+    recommandation. Sur écran tactile ou étroit, « À faire » devient une
+    grille de pastilles sur deux colonnes, cibles de 44 px (52 px en mode
+    zone) ; le nom lu garde le libellé entier. À réaliser.
+
 166. **Sous-session « design du site » : quel périmètre ?** — posée le
     09/12/2026, à la demande d'une sous-session de design.
 
