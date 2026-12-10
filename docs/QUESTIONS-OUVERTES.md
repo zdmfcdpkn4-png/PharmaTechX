@@ -377,6 +377,18 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+182. **Accès rapide, « Aller à » : bandeaux lourds et espacés** — posée le
+    10/12/2026, audit de design (D15).
+
+    Bandeaux de groupe en capitales, graisse 800 ; 35 px de haut et 12 px
+    d'écart sur poste, 44 et 14 px sur téléphone ; 2 px entre les liens.
+    - **a (recommandé)** : 4 px entre bandeaux, casse normale, graisse 700.
+      Contre : groupes un peu moins distincts des liens.
+    - **b** : Écart seul. Contre : capitales lourdes gardées.
+    - **c** : Laisser. Contre : tiroir haut.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+
 181. **« Mes résultats » de l'agent : doublons et tuiles empilées** —
     posée le 10/12/2026, audit de design (D14).
 
