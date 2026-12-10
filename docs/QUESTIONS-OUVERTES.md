@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+178. **Rythme vertical : de 2 à 74 px entre deux blocs** — posée le
+    10/12/2026, audit de design (D11).
+
+    À 1366 px : 57 puis 71 px sur l'accueil de l'agent, 57 puis 74 px sur
+    celui de l'administration, 72 px sous le fil d'habilitation du
+    réglage, mais 2 px entre deux cartes qui se touchent.
+    - **a (recommandé)** : Un écart unique de 24 px entre blocs
+      (`--ecart-bloc`), fil d'habilitation à 12 px de la page. Contre :
+      écrans plus denses, tout le site à revoir à l'œil.
+    - **b** : 12 px dans un groupe, 32 px entre groupes. Contre : groupes à
+      décider écran par écran.
+    - **c** : Laisser. Contre : environ 140 px perdus par écran.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+
 177. **Rapport de session à trois critères : visas seuls en page 2** —
     posée le 10/12/2026, audit de design (D10, point connu a).
 
