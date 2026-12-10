@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+176. **Mots coupés dans les tableaux** — posée le 10/12/2026, audit de
+    design (D9, point connu b).
+
+    `table.tableau td { overflow-wrap: anywhere; }` coupe entre deux lettres
+    quelconques : « Mes résultats » de l'agent, fiche de l'agent, fiche d'un
+    rapport (tableau des visas), Personnel, Journal.
+    - **a (recommandé)** : La règle du lot 4 pour tous les tableaux :
+      coupure entre les mots, dates, identifiants, numéros, statuts et
+      verdicts insécables, cadre défilant ; `anywhere` réservé aux
+      « Détails » du Journal. Contre : plus de défilement de côté sur
+      téléphone.
+    - **b** : Lignes en cartes sous 600 px. Contre : un gabarit par
+      tableau.
+    - **c** : Césure française. Contre : mots toujours coupés.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+
 175. **Accueil de l'agent : vignette vide sur 7 modules sur 13** — posée
     le 10/12/2026, audit de design (D8).
 
