@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+180. **Menu de l'agent : champ de recherche et « ⌘K » inutiles** — posée
+    le 10/12/2026, audit de design (D13).
+
+    Le tiroir de l'agent (4 entrées) garde « Rechercher un écran… », qui
+    prend le focus sur poste ; « ⌘K » s'affiche sur téléphone. La question
+    129 n'a retiré que la recherche de l'en-tête.
+    - **a (recommandé)** : Pas de champ de recherche dans le tiroir du
+      poste ; « ⌘K » masqué au pointeur tactile pour tous. Contre : plus de
+      point d'entrée clavier, Tab suffit pour 4 entrées.
+    - **b** : Seulement « ⌘K » masqué au doigt. Contre : un champ pour 4
+      liens.
+    - **c** : Laisser. Contre : une aide clavier sur écran tactile.
+
+    Tranchée le même jour (choix a, réponse « a »). Prolonge la question
+    129. À réaliser.
+
 179. **Corrigé : le verdict « Critère non acquis » écrit en bleu** —
     posée le 10/12/2026, audit de design (D12).
 
