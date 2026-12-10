@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+188. **Rapport imprimé : bloc adresse et éléments d'identité** — posée le
+    10/12/2026, audit de design (D21).
+
+    Charte, p. 14 à 17 : « CHD Vendée » et adresse en pied, Aptos 9 pt
+    bleu, plus une barre de couleur selon le modèle. Le rapport n'a qu'un
+    filet rose sous l'en-tête et un pied gris (statut, numéro, empreinte).
+    - **a (recommandé)** : Ligne d'adresse bleue 9 pt en pied de chaque
+      page, sans barre pleine. Contre : une ligne de plus par page
+      (question 177).
+    - **b** : Adresse et barre verticale rose et bleue. Contre : encre ;
+      barre rognée par les imprimantes `[à vérifier]`.
+    - **c** : Laisser : le rapport est un enregistrement qualité, pas un
+      courrier. Contre : seul support imprimé sans l'adresse.
+
+    Tranchée le même jour (choix c, réponse « C »). Rien à réaliser : le
+    pied du rapport reste tel quel.
+
 187. **Logo de l'établissement (CHD Vendée) absent** — posée le
     10/12/2026, audit de design (D20).
 
