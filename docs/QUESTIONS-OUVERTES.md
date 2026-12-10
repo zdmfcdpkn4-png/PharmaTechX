@@ -377,6 +377,27 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+187. **Logo de l'établissement (CHD Vendée) absent** — posée le
+    10/12/2026, audit de design (D20).
+
+    Charte : « Chaque établissement apposera son propre logo » (p. 7),
+    « positionné en haut à droite » (p. 14 à 17). Site et rapport portent
+    à droite le monogramme « P » ; « CHD Vendée » en texte seulement. Aucun
+    fichier de logo CHD disponible : à demander à la Direction de la
+    communication.
+    - **a (recommandé)** : Logo CHD en haut à droite du rapport (page 1) et
+      de l'en-tête du site ; monogramme « P » dessous. En attendant le
+      fichier, emplacement prêt avec le texte « CHD Vendée », sans
+      imitation du logo. Contre : en-tête plus chargé ; dépend d'un
+      fichier externe ; revient sur la question 41.
+    - **b** : Rapport imprimé seulement. Contre : écran et papier
+      divergent.
+    - **c** : Faire valider l'en-tête actuel. Contre : écart maintenu.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser ; fichier
+    du logo CHD à obtenir auprès de la communication (action du
+    demandeur).
+
 186. **Logo Hôpitaux de Vendée sous le minimum de la charte** — posée le
     10/12/2026, audit de design (D19).
 
