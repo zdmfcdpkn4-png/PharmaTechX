@@ -377,6 +377,20 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+171. **Barre de passation : un quart de l'écran de téléphone** — posée le
+    10/12/2026, audit de design (D4).
+
+    La barre fixe du quiz fait 215 px sur 844 (26 %) à 390 et 320 px ; la
+    légende « tout ou rien » est répétée sous 9 questions sur 10.
+    - **a (recommandé)** : Sous 600 px, une ligne : « 3 / 10 » et le bouton ;
+      titre, pastilles et légende masqués à cette largeur. Contre : on ne
+      voit plus quelles questions restent.
+    - **b** : Sous 600 px, barre non fixe en fin de questionnaire. Contre :
+      compteur absent pendant la lecture.
+    - **c** : En l'état. Contre : un quart de l'écran pris.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+
 170. **Corrigé de l'agent : les actions tout en bas** — posée le
     10/12/2026, audit de design (D3).
 
