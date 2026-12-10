@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+168. **Accès rapide : libellé et détail qui se chevauchent** — posée le
+    10/12/2026, audit de design (D1).
+
+    Dans « Aller à », le détail ne rétrécit pas et le libellé passe
+    dessous : chez l'agent, trois entrées sur quatre illisibles sur poste
+    (« Repères » × « Dispositif, barème, questions », 44 px) ; « RGPD »
+    chez le tutorat et l'administration (`app/globals.css:1661-1662`).
+    - **a (recommandé)** : Le détail toujours sous le libellé, en 14 px
+      gris. Contre : une ligne de plus par entrée.
+    - **b** : Le détail quitte l'accès rapide et ne reste que dans le
+      volet. Contre : sur téléphone, l'agent perd « Rapport et progression
+      · AG-… ».
+    - **c** : Détail coupé d'un « … ». Contre : « Dispo… » à 320 px.
+
+    Tranchée le même jour (choix b, réponse « b »), contre la
+    recommandation. À réaliser.
+
 167. **Accès rapide : resserrer « À faire » sur écran tactile** — posée le
     10/12/2026, première question de la sous-session de design.
 
