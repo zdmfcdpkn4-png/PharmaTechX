@@ -377,6 +377,21 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+174. **Accueil de l'agent : les modules fermés noient les ouverts** —
+    posée le 10/12/2026, audit de design (D7).
+
+    Profil Chimiothérapie N1a : 13 modules, 2 ouverts. À 390 px, la
+    première pastille est à 669 px (écran de 844) ; aucun module entier au
+    premier écran.
+    - **a (recommandé)** : Ouverts d'abord, dans l'ordre du parcours ;
+      fermés dans un repli « Pas encore ouverts (N) », fermé par défaut.
+      Contre : revient en partie sur la question 109.
+    - **b** : Fermés en lignes compactes sans vignette. Contre : deux
+      gabarits.
+    - **c** : Deux colonnes dès 340 px. Contre : cartes serrées.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+
 173. **Pastille « À faire » qui ouvre un quiz fermé** — posée le
     10/12/2026, audit de design (D6).
 
