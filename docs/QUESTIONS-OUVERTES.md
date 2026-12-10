@@ -377,6 +377,18 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+175. **Accueil de l'agent : vignette vide sur 7 modules sur 13** — posée
+    le 10/12/2026, audit de design (D8).
+
+    Un module sans illustration montre un cercle de 72 px qui ne contient
+    qu'un « · » (`components/GrilleModules.tsx:43`).
+    - **a (recommandé)** : Pictogramme du thème (jeu de la question 77), à
+      défaut le code du module. Contre : pictogramme répété.
+    - **b** : Pas de vignette. Contre : grille irrégulière (question 109).
+    - **c** : Laisser le point. Contre : cartes qui paraissent cassées.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+
 174. **Accueil de l'agent : les modules fermés noient les ouverts** —
     posée le 10/12/2026, audit de design (D7).
 
