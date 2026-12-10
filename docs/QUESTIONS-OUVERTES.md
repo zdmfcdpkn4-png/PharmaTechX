@@ -377,6 +377,22 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+190. **Sur-titres et intitulés en chasse fixe** — posée le 10/12/2026,
+    audit de design (D23).
+
+    Sur-titres de page, titres du tiroir, fil d'habilitation, étiquettes
+    de format du quiz, et sur-titre, référence et date du rapport en
+    `ui-monospace` 14 px, capitales espacées, `#b41f4d`. La charte (p. 8
+    et 9) ne connaît que Gilroy et Aptos.
+    - **a (recommandé)** : Police du corps (Aptos ou Inter), 14 px,
+      semi-gras, capitales légèrement espacées ; chasse fixe réservée à ce
+      qui se recopie (AG-001, RAP-…, empreinte, codes d'accès). Contre :
+      perte d'une signature visuelle ; tous les écrans changent d'aspect.
+    - **b** : Chasse fixe en casse normale. Contre : écart maintenu.
+    - **c** : Laisser. Contre : typographie la plus visible hors charte.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+
 189. **Police : Aptos peu probable dans le navigateur, rapport sans police
     embarquée** — posée le 10/12/2026, audit de design (D22).
 
