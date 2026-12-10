@@ -2825,8 +2825,17 @@ Justification : justification deux.`;
   if ((await repliFaire.count()) && (await repliFaire.getAttribute("aria-expanded")) === "false") await repliFaire.click();
   const pastillesFaire = page.locator(".ar-zone--faire a.ar-item");
   assert.equal(await pastillesFaire.count(), 5, "question 167 : cinq pastilles");
-  const boites = [];
-  for (let i = 0; i < 5; i++) boites.push(await pastillesFaire.nth(i).boundingBox());
+  // Mesurées dans la même image, une fois l'animation d'ouverture du tiroir terminée.
+  await page.waitForFunction(() => {
+    const t = document.querySelector(".acces-rapide--ouvert");
+    return t && t.getAnimations({ subtree: true }).every((a) => a.playState !== "running");
+  });
+  const boites = await page.evaluate(() =>
+    [...document.querySelectorAll(".ar-zone--faire a.ar-item")].map((n) => {
+      const r = n.getBoundingClientRect();
+      return { x: r.x, y: r.y, height: r.height };
+    }),
+  );
   assert.equal(new Set(boites.map((b) => Math.round(b.x))).size, 2, "question 167 : deux colonnes");
   assert.equal(Math.round(boites[0].y), Math.round(boites[1].y), "question 167 : les deux premières sur la même ligne");
   for (const b of boites) assert.ok(b.height >= 44, `question 167 : cible de 44 px au moins (${b.height})`);
