@@ -2814,6 +2814,35 @@ Justification : justification deux.`;
   await page.setViewportSize({ width: 1280, height: 900 });
   await ok("barre de recherche de l'en-tête (question 93, choix b) : champ sur poste, loupe sur tablette, rien sur téléphone, en-tête inchangé ; un clic ouvre l'accès rapide, curseur dans sa recherche, une lettre tapée l'ouvre filtré, Échap rend le focus à la barre");
 
+  // Question 167 (choix c, 10/12/2026) : sur téléphone, « À faire » est une grille de pastilles sur
+  // deux colonnes, libellé court et compteur, cibles de 44 px ; le nom lu garde le libellé entier.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(BASE + "/admin/personnel");
+  await page.click("button.bouton-menu");
+  await page.waitForSelector(".acces-rapide--ouvert", { state: "visible" });
+  const repliFaire = page.locator(".ar-zone--faire .ar-repli");
+  if ((await repliFaire.count()) && (await repliFaire.getAttribute("aria-expanded")) === "false") await repliFaire.click();
+  const pastillesFaire = page.locator(".ar-zone--faire a.ar-item");
+  assert.equal(await pastillesFaire.count(), 5, "question 167 : cinq pastilles");
+  const boites = [];
+  for (let i = 0; i < 5; i++) boites.push(await pastillesFaire.nth(i).boundingBox());
+  assert.equal(new Set(boites.map((b) => Math.round(b.x))).size, 2, "question 167 : deux colonnes");
+  assert.equal(Math.round(boites[0].y), Math.round(boites[1].y), "question 167 : les deux premières sur la même ligne");
+  for (const b of boites) assert.ok(b.height >= 44, `question 167 : cible de 44 px au moins (${b.height})`);
+  assert.equal(await page.locator(".ar-zone--faire .ar-libelle").first().isVisible(), false, "question 167 : libellé entier caché à l'écran");
+  assert.equal((await page.locator(".ar-zone--faire .ar-court").first().innerText()).trim(), "À viser", "question 167 : libellé court");
+  assert.match(await pastillesFaire.first().getAttribute("aria-label"), /^Rapports à viser, /, "question 167 : le nom lu garde le libellé entier");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "question 167 : aucun débord");
+  await page.keyboard.press("Escape");
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(BASE + "/admin/personnel");
+  await page.keyboard.press("Control+k");
+  await page.waitForSelector(".acces-rapide--ouvert");
+  assert.equal(await page.locator(".ar-zone--faire .ar-court").first().isVisible(), false, "question 167 : sur poste à la souris, la liste resserrée reste");
+  assert.equal(await page.locator(".ar-zone--faire .ar-libelle").first().isVisible(), true, "question 167 : libellé entier sur poste");
+  await page.keyboard.press("Escape");
+  await ok("question 167 : « À faire » en grille de pastilles sur téléphone (deux colonnes, 44 px, libellé court, nom lu entier) ; liste inchangée sur poste");
+
   // pastilles chiffrées du volet : présentes quand il y a quelque chose,
   // absentes à zéro — le volet est la carte, pas la file
   await page.goto(BASE + "/admin/questions?vue=liste");

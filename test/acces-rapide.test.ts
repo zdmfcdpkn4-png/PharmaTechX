@@ -102,3 +102,29 @@ test("barre de l'en-tête : une lettre tapée devient le début de la recherche,
   assert.equal(touche("k", { metaKey: true }), null, "⌘K aussi");
   assert.equal(touche("@", { ctrlKey: true, altKey: true }), null, "AltGr (Ctrl+Alt) : écarté");
 });
+
+// Question 167 (choix c, 10/12/2026) : « À faire » en grille de pastilles sur écran tactile ou étroit.
+test("question 167 : chaque item de « À faire » a un libellé court, le libellé entier reste le nom lu", () => {
+  for (const profil of ["tuteur", "admin"] as const) {
+    for (const i of itemsAFaire(profil, PLEIN, true)) {
+      assert.ok(i.court && i.court.length > 0 && i.court.length <= 16, `${profil} ${i.cle} : libellé court de 16 caractères au plus`);
+      assert.notEqual(i.court, i.libelle);
+      assert.match(nomAccessible({ libelle: i.libelle, nombre: i.nombre }), new RegExp(`^${i.libelle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}, `));
+    }
+  }
+});
+
+test("question 167 : la grille ne s'applique qu'à « À faire », sur écran tactile ou étroit, sans toucher la cible", async () => {
+  const { readFileSync } = await import("node:fs");
+  const css = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+  const bloc = css.slice(css.indexOf("@media (max-width: 61.9375rem), (pointer: coarse) {\n  .ar-zone--faire"));
+  assert.ok(bloc.length > 0, "bloc de la question 167 présent");
+  const fin = bloc.indexOf("\n}\n");
+  const regles = bloc.slice(0, fin);
+  assert.match(regles, /\.ar-zone--faire \.ar-zone-liens:not\(\[hidden\]\) \{\s*display: grid;/);
+  assert.match(regles, /min-height: var\(--cible\)/);
+  assert.doesNotMatch(regles, /min-height: (?!var\(--cible\))/);
+  for (const ligne of regles.split("\n").filter((l) => l.trim().endsWith("{"))) {
+    assert.match(ligne, /\.ar-zone--faire|@media/, `règle hors de « À faire » : ${ligne}`);
+  }
+});

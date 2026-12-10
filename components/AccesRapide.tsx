@@ -81,6 +81,8 @@ interface Entree {
   href: string;
   detail?: string;
   nombre?: number;
+  /** Libellé court de la pastille de « À faire » (question 167). */
+  court?: string;
   /** Intitulé du groupe, pour « Aller à ». */
   groupe?: string;
   /** Groupe repliable de « Aller à » ; absent pour une entrée directe (onglet RGPD). */
@@ -207,6 +209,7 @@ export function AccesRapide({
       cle: `faire:${i.cle}`,
       zone: "faire",
       libelle: i.libelle,
+      court: i.court,
       href: i.href,
       nombre: i.nombre,
     }));
@@ -543,6 +546,7 @@ export function AccesRapide({
                       aria-label={nomAccessible({ libelle: e.libelle, nombre: e.nombre ?? 0 })}
                     >
                       <span className="ar-libelle">{e.libelle}</span>
+                      {e.court ? <span className="ar-court" aria-hidden="true">{e.court}</span> : null}
                       <span className="ar-compte" aria-hidden="true">{e.nombre}</span>
                     </Link>
                   ))

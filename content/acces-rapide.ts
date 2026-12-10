@@ -48,9 +48,25 @@ export const AUCUN_COMPTE: ComptesAttente = {
 export interface ItemAttente {
   cle: keyof ComptesAttente;
   libelle: string;
+  /** Libellé court de la pastille, sur écran tactile ou étroit (question 167) ; le nom lu garde `libelle`. */
+  court?: string;
   href: string;
   nombre: number;
 }
+
+/**
+ * « À faire » en grille de pastilles sur deux colonnes, sur écran tactile ou
+ * étroit (question 167, choix c, 10/12/2026) : le libellé court tient dans une
+ * demi-largeur de téléphone ; le libellé entier reste le nom lu et le texte
+ * filtré par la recherche.
+ */
+export const LIBELLES_COURTS: Record<keyof ComptesAttente, string> = {
+  rapportsAViser: "À viser",
+  verdictsAArbitrer: "À arbitrer",
+  signalements: "Signalements",
+  contenusAVerifier: "À vérifier",
+  quizAnciens: "Quiz > 24 mois",
+};
 
 /** Au-delà, ce n'est plus un raccourci (§ 6.3 de la spécification). */
 export const PLAFOND_A_FAIRE = 5;
@@ -102,7 +118,7 @@ export function itemsAFaire(
   return ORDRE[profil]
     .filter((d) => !d.conservation || conservation)
     .slice(0, PLAFOND_A_FAIRE)
-    .map((d) => ({ cle: d.cle, libelle: d.libelle, href: d.href, nombre: comptes[d.cle] }));
+    .map((d) => ({ cle: d.cle, libelle: d.libelle, court: LIBELLES_COURTS[d.cle], href: d.href, nombre: comptes[d.cle] }));
 }
 
 /** Vrai si au moins un item est non nul : c'est ce qui allume la pastille du déclencheur. */
