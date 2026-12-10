@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+177. **Rapport de session à trois critères : visas seuls en page 2** —
+    posée le 10/12/2026, audit de design (D10, point connu a).
+
+    La page 1 demande 1 032 px pour 1 000 ; visas, note et pied partent
+    seuls en page 2, remplie au quart et sans aucun en-tête (ni logo, ni
+    titre, ni numéro), comme la page de repli du pire cas individuel.
+    - **a (recommandé)** : Compacter la page 1 (cases de visa 40 → 30 px,
+      légende sur 2 lignes, identification sur 1 ligne) ; au-delà de la
+      marge, le dernier critère accompagne les visas en page 2, jamais les
+      visas seuls ; toute page de repli reçoit l'en-tête d'une ligne de
+      l'annexe. Contre : revient sur la question 111 ; case de signature
+      de 8 mm, à vérifier à l'impression.
+    - **b** : Page 2 « Visas » assumée, avec récapitulatif. Contre : deux
+      pages avant les annexes.
+    - **c** : Règle actuelle et en-tête sur les pages de repli. Contre :
+      signature toujours séparée de la synthèse.
+
+    Tranchée le même jour (choix a, réponse « a »). À réaliser ; touche
+    les questions 160 et 164.
+
 176. **Mots coupés dans les tableaux** — posée le 10/12/2026, audit de
     design (D9, point connu b).
 
