@@ -377,6 +377,25 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+166. **Sous-session « design du site » : quel périmètre ?** — posée le
+    09/12/2026, à la demande d'une sous-session de design.
+
+    - **a (recommandé)** : Nouvel audit de design de tout le site, rendu en
+      questions validées une à une, puis réalisées par lots. Contre :
+      plusieurs dizaines de questions avant tout changement visible.
+    - **b** : Corriger seulement les deux points ouverts (visas du rapport
+      de session en page 2, mots coupés à petite largeur). Contre : aucune
+      vue d'ensemble.
+    - **c** : Refonte de l'identité visuelle sur la charte des Hôpitaux de
+      Vendée (octobre 2025). Contre : changement visible partout, à faire
+      valider par la communication.
+
+    Tranchée le 10/12/2026 (réponse libre : « l'ensemble de ces points,
+    ainsi que commencer par revoir l'apparence du menu hamburger, trop
+    d'espace entre les items du menu À faire »). Les trois volets : audit
+    complet, deux points ouverts, conformité à la charte. On commence par
+    l'espacement de « À faire » dans l'accès rapide.
+
 165. **Rapports émis avant le lot 3 : statut sous la règle de la question
     158** — posée le 09/12/2026, confirmation d'un choix d'interprétation
     du lot 3.
