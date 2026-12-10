@@ -63,7 +63,7 @@ export interface ItemAttente {
 export const LIBELLES_COURTS: Record<keyof ComptesAttente, string> = {
   rapportsAViser: "À viser",
   verdictsAArbitrer: "À arbitrer",
-  signalements: "Signalements",
+  signalements: "Signalés",
   contenusAVerifier: "À vérifier",
   quizAnciens: "Quiz > 24 mois",
 };
