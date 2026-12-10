@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+169. **Logos recouverts par le bouton « Mode zone » à petite largeur** —
+    posée le 10/12/2026, audit de design (D2).
+
+    À 320 px, le bouton couvre 40 px sur 68 du logo des Hôpitaux de Vendée
+    à la connexion (6 à 14 px une fois connecté) ; à 390 px, le mandala de
+    l'unité. La charte demande 5 mm de blanc autour du logo (p. 13).
+    - **a (recommandé)** : Sous 400 px, mandala masqué et bouton en icône.
+      Contre : revient sur la question 130.
+    - **b** : Sous 400 px, « Mode zone » dans l'accès rapide. Contre : un
+      geste de plus.
+    - **c** : En-tête sur deux lignes sous 400 px. Contre : 50 px de moins
+      pour le contenu.
+
+    Tranchée le même jour (réponse libre : « supprimer le mode zone »).
+    Le mode zone est supprimé : bouton, réglage du poste, règles
+    `html[data-zone]` et tests. Les cibles restent à 44 px sur écran
+    tactile (question 139). Revient sur la question 130 et sur la
+    décision A6. Conséquence acceptée : plus d'agrandissement pour le
+    travail ganté en zone à atmosphère contrôlée. À réaliser.
+
 168. **Accès rapide : libellé et détail qui se chevauchent** — posée le
     10/12/2026, audit de design (D1).
 
