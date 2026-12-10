@@ -377,6 +377,26 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+186. **Logo Hôpitaux de Vendée sous le minimum de la charte** — posée le
+    10/12/2026, audit de design (D19).
+
+    Charte (oct. 2025) : « Taille minimum du logo : 21x10 mm » (p. 12),
+    « au moins 5 mm d'espace blanc autour de lui » (p. 13). Mesures :
+    rapport page 1, 6,9 mm de haut et 3,2 mm de blanc ; en-tête d'annexe
+    5,8 mm (question 163) ; écran 7 à 8 mm CSS. `[à vérifier]` : 21 × 10
+    ne suit pas les proportions du fichier (2,6:1) ; lu comme « au moins
+    10 mm de haut », à confirmer par la communication.
+    - **a (recommandé)** : Rapport imprimé à 10 mm de haut (≈ 38 px) en
+      page 1 et en annexe, 5 mm de blanc autour ; écran inchangé tant que
+      la communication n'a pas dit que la règle vaut pour l'écran.
+      Contre : en-tête d'annexe ≈ 27 → 40 px ; bandeau de page 1 plus
+      haut, en tension avec la question 177 ; revient sur la 163.
+    - **b** : Page 1 seulement. Contre : annexes sous le minimum.
+    - **c** : Attendre l'avis de la communication. Contre : le rapport
+      circule sous le minimum.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+
 185. **Journal : codes et JSON bruts** — posée le 10/12/2026, audit de
     design (D18).
 
