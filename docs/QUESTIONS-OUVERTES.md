@@ -377,6 +377,25 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+183. **« Rapports à viser » : trois nombres sous les mêmes mots** — posée le
+    10/12/2026, audit de design (D16).
+
+    Administration : accueil « 52 en attente », carte « À viser » 26, menu
+    « À faire » « Rapports à viser 38 » et « Verdicts à arbitrer 14 ». Les
+    chiffres sont justes (`lib/attente.ts`) : 26 attendent le visa du
+    pharmacien ; 38 y ajoutent les 12 qui attendent celui du tuteur ;
+    52 = 38 + 14. Les mots ne le disent pas.
+    - **a (recommandé)** : Libellés qui disent ce qu'ils comptent :
+      « À viser par le pharmacien : 26 » ; « Rapports à viser (tuteur et
+      pharmacien) : 38 », la pastille courte restant « À viser » ;
+      « 52 en attente d'un visa ou d'un arbitrage ». Contre : libellés
+      plus longs.
+    - **b** : « À faire » ne compte, pour l'administration, que le visa du
+      pharmacien. Contre : les 12 en attente du tuteur y disparaissent.
+    - **c** : Laisser. Contre : deux chiffres sous le même mot.
+
+    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+
 182. **Accès rapide, « Aller à » : bandeaux lourds et espacés** — posée le
     10/12/2026, audit de design (D15).
 
