@@ -195,7 +195,7 @@ zones fixes laissaient à « Aller à » 161 px sur un iPhone 15 dans Safari et
 55 px sur un iPhone SE. L'intitulé « À faire » est donc un bouton : replié, il
 porte le **total** de la file (« À faire, 8 en attente », « À faire,
 aucun »), en gris à zéro. La zone est dépliée par défaut ; le repli est gardé
-sur le poste, comme le mode zone. Pendant une recherche, ses résultats
+sur le poste. Pendant une recherche, ses résultats
 s'affichent même repliée. La règle 1 tient : aucun item ne va et vient de
 lui-même, c'est l'utilisateur qui replie la zone entière.
 
@@ -225,6 +225,13 @@ pour l'agent — avec une maison pour pictogramme ; un sixième sous-menu,
 personnel. Réglages, réduit au barème et à la signature, n'apparaît plus au
 tutorat.
 
+Depuis la question 168 (choix b, réalisée le 11/12/2026), une entrée de
+« Aller à » ne porte plus de détail (« Dispositif, barème, questions »,
+« Vos données et vos droits ») : il ne rétrécissait pas et le libellé
+passait dessous. Le volet le garde ; « Reprendre » garde le sien. Depuis la
+question 182 (choix a), les bandeaux sont en casse normale, graisse 700, à
+4 px les uns des autres.
+
 ### 3.4 Le champ de recherche
 
 Filtre **par préfixe et par sous-chaîne** sur les intitulés visibles des trois
@@ -232,6 +239,10 @@ zones. Pas de recherche plein texte dans les modules ni dans les questions :
 ce serait un autre composant, avec d'autres exigences (pertinence, pagination,
 droits d'accès question par question). **Hors périmètre, et à dire
 explicitement** pour que personne ne l'attende.
+
+Le tiroir du poste n'a pas de champ (question 180, choix a, réalisée le
+11/12/2026) : quatre entrées se parcourent à la tabulation, et le panneau
+prend le focus à l'ouverture. `⌘K` et `/` l'ouvrent toujours.
 
 ---
 
@@ -292,10 +303,10 @@ et « À faire » s'insérant au-dessus de « Aller à ».
 | Largeur | `min(19rem, 86vw)` — inchangée |
 | Entrée | translation depuis la gauche, 260 ms (celle du tiroir actuel) |
 | Cible tactile | **44 px** de haut par item |
-| Recherche | présente, mais **sans focus automatique** (§ 4.1) |
+| Recherche | présente, mais **sans focus automatique** (§ 4.1) ; absente du tiroir du poste (question 180) |
 | Clavier virtuel | le panneau défile ; la zone « À faire » reste au-dessus du pli |
 | « À faire » | repliable, total sur l'intitulé, état gardé sur le poste (question 75) : « Aller à » passe de 155 à 395 px sur un iPhone 15 dans Safari, de 49 à 289 px sur un iPhone SE |
-| Interrupteur de la vue apprenant | administration seulement (question 94, choix a) : dans la ligne du titre, entre le titre et `×`. La ligne garde ses 54 px, la cible de 44 px (52 en mode zone) se loge dans son blanc ; à 320 px, le libellé passe sur deux lignes |
+| Interrupteur de la vue apprenant | administration seulement (question 94, choix a), et tuteur en formation (« En formation », question 104) : sur sa propre ligne sous le titre, au-dessus de la recherche, pleine largeur, libellé à gauche, curseur à droite, cible de 44 px ; la croix `×` garde seule le coin (question 192, choix a, 11/12/2026 : dans la ligne du titre, il recouvrait la croix à 320 px) |
 
 ### 5.2 Au-dessus de 62 rem — poste de travail
 
@@ -315,7 +326,7 @@ point 3) ; la colonne de lecture reste découverte, ni assombrie ni floutée.
 | Hauteur | toute la hauteur de la fenêtre ; zones « Reprendre » et « À faire » **jamais** dans la partie défilante |
 | Position | à gauche, sur le volet ; son bord s'arrête 8 px avant la colonne de lecture |
 | Cible | 32 px par item, comme le volet sur poste |
-| Raccourci annoncé | `⌘K` en gris à droite du champ, une fois |
+| Raccourci annoncé | `⌘K` en gris à droite du champ, une fois ; masqué au pointeur tactile (question 180, choix a) |
 | Interrupteur de la vue apprenant | en haut du volet, pas dans le tiroir (question 94, choix a) |
 
 ### 5.3 Impression

@@ -392,7 +392,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       curseur sans mot ne dit pas qu'il change la session.
     - **c** : Laisser. Contre : croix masquée.
 
-    Tranchée le 11/12/2026 (choix a, réponse « À »). À réaliser.
+    Tranchée le 11/12/2026 (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 191. **Couleurs dérivées hors palette** — posée le 10/12/2026, audit de
     design (D24).
@@ -562,7 +562,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       pharmacien. Contre : les 12 en attente du tuteur y disparaissent.
     - **c** : Laisser. Contre : deux chiffres sous le même mot.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 182. **Accès rapide, « Aller à » : bandeaux lourds et espacés** — posée le
     10/12/2026, audit de design (D15).
@@ -574,7 +574,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **b** : Écart seul. Contre : capitales lourdes gardées.
     - **c** : Laisser. Contre : tiroir haut.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 181. **« Mes résultats » de l'agent : doublons et tuiles empilées** —
     posée le 10/12/2026, audit de design (D14).
@@ -589,7 +589,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **b** : Pluriel et tuiles seulement. Contre : doublons gardés.
     - **c** : Laisser. Contre : page chargée.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026.
 
 180. **Menu de l'agent : champ de recherche et « ⌘K » inutiles** — posée
     le 10/12/2026, audit de design (D13).
@@ -605,7 +605,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Laisser. Contre : une aide clavier sur écran tactile.
 
     Tranchée le même jour (choix a, réponse « a »). Prolonge la question
-    129. À réaliser.
+    129. Réalisée le 11/12/2026.
 
 179. **Corrigé : le verdict « Critère non acquis » écrit en bleu** —
     posée le 10/12/2026, audit de design (D12).
@@ -619,7 +619,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **b** : Titre bleu précédé de la pastille. Contre : deux indications.
     - **c** : Laisser. Contre : écran et rapport divergent.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026.
 
 178. **Rythme vertical : de 2 à 74 px entre deux blocs** — posée le
     10/12/2026, audit de design (D11).
@@ -683,7 +683,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **b** : Pas de vignette. Contre : grille irrégulière (question 109).
     - **c** : Laisser le point. Contre : cartes qui paraissent cassées.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026.
 
 174. **Accueil de l'agent : les modules fermés noient les ouverts** —
     posée le 10/12/2026, audit de design (D7).
@@ -698,7 +698,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       gabarits.
     - **c** : Deux colonnes dès 340 px. Contre : cartes serrées.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026.
 
 173. **Pastille « À faire » qui ouvre un quiz fermé** — posée le
     10/12/2026, audit de design (D6).
@@ -713,7 +713,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : En l'état. Contre : un toucher pour rien.
 
     Tranchée le même jour (choix a, réponse « a »). Accueil de l'agent
-    seulement ; coût serveur à mesurer. À réaliser.
+    seulement ; coût serveur à mesurer. Réalisée le 11/12/2026.
 
 172. **Réglage de l'évaluation : « M'évaluer » sous la ligne de
     flottaison** — posée le 10/12/2026, audit de design (D5).
@@ -729,7 +729,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       122.
 
     Tranchée le même jour (choix a, réponse « a »). Touche l'ordre de la
-    question 115, pas son contenu. À réaliser.
+    question 115, pas son contenu. Réalisée le 11/12/2026.
 
 171. **Barre de passation : un quart de l'écran de téléphone** — posée le
     10/12/2026, audit de design (D4).
@@ -743,7 +743,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       compteur absent pendant la lecture.
     - **c** : En l'état. Contre : un quart de l'écran pris.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026.
 
 170. **Corrigé de l'agent : les actions tout en bas** — posée le
     10/12/2026, audit de design (D3).
@@ -757,7 +757,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       question 117.
     - **c** : Barre fixe en bas. Contre : une deuxième barre fixe.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser, avec
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026, avec
     l'espace insécable avant le guillemet fermant.
 
 169. **Logos recouverts par le bouton « Mode zone » à petite largeur** —
@@ -778,7 +778,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     `html[data-zone]` et tests. Les cibles restent à 44 px sur écran
     tactile (question 139). Revient sur la question 130 et sur la
     décision A6. Conséquence acceptée : plus d'agrandissement pour le
-    travail ganté en zone à atmosphère contrôlée. À réaliser.
+    travail ganté en zone à atmosphère contrôlée. Réalisée le 11/12/2026.
 
 168. **Accès rapide : libellé et détail qui se chevauchent** — posée le
     10/12/2026, audit de design (D1).
@@ -795,7 +795,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Détail coupé d'un « … ». Contre : « Dispo… » à 320 px.
 
     Tranchée le même jour (choix b, réponse « b »), contre la
-    recommandation. À réaliser.
+    recommandation. Réalisée le 11/12/2026.
 
 167. **Accès rapide : resserrer « À faire » sur écran tactile** — posée le
     10/12/2026, première question de la sous-session de design.

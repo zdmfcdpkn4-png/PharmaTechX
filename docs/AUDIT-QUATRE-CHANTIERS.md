@@ -1,5 +1,8 @@
 # Audit des quatre chantiers — questions à trancher (08/12/2026)
 
+> Note du 11/12/2026 : le mode zone cité dans cet audit (question 130,
+> notamment) a été supprimé (question 169, `docs/DECISIONS.md`).
+
 Quatre audits en lecture seule (administration, vue de l'agent, rapports, design et ergonomie), chacun relu par un contradicteur, puis fusionnés. Rien n'a été modifié dans le code. Chaque proposition est une question fermée, posée une par une dans `docs/QUESTIONS-OUVERTES.md` à partir du numéro 105 ; l'ordre ci-dessous est celui de la pose, les décisions de système d'abord. La première option est la recommandation. Le site n'a pas été lancé pendant l'audit : les mesures à l'écran se font à la réalisation.
 
 ## Conflits entre chantiers

@@ -1,5 +1,9 @@
 # Audit fonctionnel et ergonomique — 24/09/2026
 
+> Note du 11/12/2026 : le mode zone cité dans cet audit a été supprimé
+> (question 169, `docs/DECISIONS.md`). Les mesures qui s'y rapportent sont
+> d'époque.
+
 Demandé le 24/09/2026. Le but est de trouver des axes d'optimisation concrets
 sur trois plans : l'engagement des apprenants, la clarté des évaluations et la
 gestion par les formateurs. Les propositions sont **itératives et greffées sur

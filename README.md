@@ -256,8 +256,9 @@ Intégration ou Maintien (tant qu'aucun parcours n'est fixé) restent ; tuiles,
 recherche, carte « Mon programme » et liste des modules disparaissent. Sans
 parcours fixé, l'accueil réunit les modules de l'intégration puis ceux du
 seul maintien. Son menu (question 129) tient en quatre entrées : Accueil,
-« Mes résultats », Repères et « Vos données », sans barre de recherche ; Mode
-zone et Quitter restent. **Le mode test** (« Tester en apprenant », question
+« Mes résultats », Repères et « Vos données », sans barre de recherche ni,
+dans le tiroir, de champ de recherche (question 180) ; Quitter reste (le mode
+zone est supprimé, question 169). **Le mode test** (« Tester en apprenant », question
 142) montre cette vue de l'agent — accueil en pastilles sur le profil choisi au
 départ du test (fiche de ce profil, intégration puis seul maintien), réglage et
 corrigé réduits, « Mes résultats », menu en quatre entrées —, avec sa sortie

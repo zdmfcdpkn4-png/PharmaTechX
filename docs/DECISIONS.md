@@ -10663,6 +10663,447 @@ la mise en service s'imprime « Phase d'essai », sans « Document qualité », 
 figure en `phase d'essai` au registre ; daté du jour, en service ; empreinte
 inchangée ; sa date d'émission et sa valeur scellée sont rétablies ensuite. Chaîne complète : voir la question 139.
 
+## Sous-session « design du site » : audit, deux points ouverts, charte (10/12/2026, question 166, réponse libre)
+
+**Question.** Périmètre d'une sous-session de design : nouvel audit de tout
+le site rendu en questions (a), les deux seuls points ouverts — visas du
+rapport de session en page 2, mots coupés à petite largeur (b) — ou refonte
+sur la charte des Hôpitaux de Vendée d'octobre 2025 (c).
+
+**Réponse.** « L'ensemble de ces points, ainsi que commencer par revoir
+l'apparence du menu hamburger, trop d'espace entre les items du menu À
+faire. »
+
+**Décidé.** Les trois volets : audit complet de design, rendu en questions
+fermées validées une à une (questions 168 à 191, constats D1 à D24), puis
+réalisées par lots ; les deux points ouverts y entrent (questions 176 et
+177) ; la conformité à la charte aussi (questions 185 à 191). On commence
+par l'espacement de « À faire » (question 167).
+
+**Coût accepté.** Plusieurs dizaines de questions avant le premier
+changement visible ; ce qui touche la charte est à faire valider par la
+communication.
+
+**Fait.** Lot A (questions 168 à 175, 179 à 183 et 192), réalisé le
+11/12/2026 : voir ces sections. Lot B (questions 176 à 178 et 184 à 191) :
+à réaliser.
+
+## Accès rapide : « À faire » en pastilles sur écran tactile ou étroit (10/12/2026, question 167, choix c)
+
+**Question.** Sur écran tactile, chaque ligne de « À faire » avait 44 px de
+haut (question 139) et 4 px d'écart pour un libellé d'une ligne de 14 px :
+environ 25 px de vide par ligne.
+
+**Décidé.** Réponse « c », contre la recommandation (a, lignes de 36 px) :
+sur écran tactile ou étroit (`(max-width: 61.9375rem), (pointer: coarse)`),
+« À faire » devient une grille de pastilles sur deux colonnes, libellé
+court et compteur, cibles de 44 px gardées ; le nom lu et la recherche
+gardent le libellé entier. À la souris sur poste large, la liste resserrée
+de 32 px reste.
+
+**Coût accepté.** Libellés à raccourcir ; lecture moins linéaire.
+
+**Fait (10/12/2026).** `content/acces-rapide.ts` : un libellé court par
+item (`LIBELLES_COURTS` : « À viser », « À arbitrer », « Signalés »,
+« À vérifier », « Quiz > 24 mois ») ; `components/AccesRapide.tsx` le pose
+à côté du libellé entier, que l'écran masque dans la grille et que le nom
+accessible garde ; `app/globals.css` : la grille, ses règles limitées à
+« À faire ». Le réglage à 52 px du mode zone a disparu avec lui (question
+169).
+
+**Vérifié (10/12/2026).** Tests : libellé court de 16 caractères au plus,
+distinct du libellé entier, nom lu entier ; règles de grille limitées à
+« À faire », cible inchangée. Parcours de bout en bout à 390 px, mesuré dans
+la même image après l'ouverture du tiroir : cinq pastilles, deux colonnes,
+44 px au moins, libellé court « À viser », nom lu entier, aucun débord ;
+liste inchangée sur poste à la souris. Chaîne complète du 10/12/2026 :
+609 tests, deux passes de 134 étapes, aucune erreur de page.
+
+## Accès rapide : « Aller à » sans détail (10/12/2026, question 168, choix b)
+
+**Question.** Dans « Aller à », le détail d'une entrée (« Dispositif,
+barème, questions », « Vos données et vos droits ») ne rétrécissait pas et
+le libellé passait dessous : chez l'agent, trois entrées sur quatre
+illisibles sur poste ; « RGPD » chez le tutorat et l'administration
+(constat D1).
+
+**Décidé.** Réponse « b », contre la recommandation (a, détail sous le
+libellé) : le détail quitte l'accès rapide et ne reste que dans le volet.
+
+**Coût accepté.** Sur téléphone, où le tiroir est le seul menu, l'agent n'y
+lit plus « Rapport et progression · AG-… ».
+
+**Fait (11/12/2026).** `components/AccesRapide.tsx` : les entrées directes
+de « Aller à » ne portent plus de détail, et le tiroir ne lit plus
+`sousTitreOnglet` ; la recherche trouve toujours l'entrée par le libellé
+de sa page. « Reprendre » garde son détail, sous le titre (question 75).
+Le volet (`components/Navigation.tsx`) ne change pas.
+
+**Vérifié (11/12/2026).** Tests : plus de détail dans les liens de « Aller
+à », un seul `ar-detail` (« Reprendre »), le volet garde le sien. Parcours
+de bout en bout : tiroir du poste sans détail, entrées « Accueil », « Mes
+résultats », « Repères », « RGPD ». Captures à 320, 390 et 1 280 px des
+tiroirs de l'agent, du tutorat et de l'administration : plus de
+chevauchement. Chaîne complète : voir la question 192.
+
+## Mode zone supprimé (10/12/2026, question 169, réponse libre)
+
+**Question.** À petite largeur, le bouton « Mode zone » recouvrait le logo
+des Hôpitaux de Vendée à la connexion (40 px sur 68 à 320 px), le mandala de
+l'unité à 390 px ; la charte demande 5 mm de blanc autour du logo (constat
+D2). Proposé : bouton en icône sous 400 px, mode zone dans l'accès rapide,
+ou en-tête sur deux lignes.
+
+**Réponse.** « Supprimer le mode zone. »
+
+**Décidé.** Le mode zone est supprimé : bouton, réglage du poste, règles
+`html[data-zone]` et tests. Les cibles restent à 44 px sur écran tactile
+(question 139). Revient sur la question 130 et sur la décision A6 du paquet
+A.
+
+**Coût accepté.** Plus d'agrandissement des cibles et du texte pour le
+travail ganté en zone à atmosphère contrôlée.
+
+**Fait (11/12/2026).** `components/ModeZone.tsx` supprimé, et son bouton de
+l'en-tête (`app/layout.tsx`) ; `app/globals.css` : la cible de 52 px et le
+corps de 18 px, la liste des composants agrandis (question 130), le bouton,
+ses réglages de téléphone et d'impression, et les règles propres au mode
+(barre de recherche, raccourci, propositions du QIM). La clé
+`fp-mode-zone` déjà écrite sur un poste n'est plus lue. Documentation :
+`docs/ACCES-RAPIDE.md` et les deux audits portent la mention de la
+suppression.
+
+**Vérifié (11/12/2026).** Tests : plus de composant, plus de `data-zone`,
+de `fp-mode-zone`, de `bouton-zone` ni de `ModeZone` dans le site ; cible
+de 44 px. Parcours de bout en bout : l'étape du mode zone remplacée par
+l'absence de bouton et de réglage, cible de 44 px ; menu du poste sans
+« Mode zone ». Captures de la connexion à 320 et 390 px : logos dégagés.
+Chaîne complète : voir la question 192.
+
+## Corrigé de l'agent : les actions reprises sous le verdict (10/12/2026, question 170, choix a)
+
+**Question.** À 390 px, pour 10 questions dont 7 ratées, « Mes modules »
+commençait à 9 758 px sur 10 190, le verdict à 538 px ; « « Mes
+résultats » » se coupait avant son guillemet fermant (constat D3).
+
+**Décidé.** Réponse « a » : la rangée d'actions est reprise sous le verdict
+et les pastilles, et gardée en bas ; espace insécable avant le guillemet
+fermant.
+
+**Coût accepté.** Rangée en double ; l'agent peut quitter sans lire ses
+erreurs.
+
+**Fait (11/12/2026).** `components/Evaluation.tsx`, corrigé de l'agent :
+une seule rangée (« Module suivant », « Rapport de session », « Mes
+modules », « Refaire les ratées » si permis), rendue sous les pastilles,
+avant les questions, et en bas. Espaces insécables dans « Mes résultats »
+de l'encart d'habilitation. Le corrigé de la gestion ne change pas.
+
+**Vérifié (11/12/2026).** Tests : pastilles, rangée, questions, rangée, dans
+cet ordre ; guillemets à espaces insécables. Parcours de bout en bout : les
+deux rangées portent « Rapport de session » et « Mes modules », la première
+entre les pastilles et la première question ; espaces insécables lus dans
+la page. Chaîne complète : voir la question 192.
+
+## Barre de passation : une ligne sous 600 px (10/12/2026, question 171, choix a)
+
+**Question.** La barre fixe du quiz prenait 215 px sur 844 (26 %) à 390 et
+320 px (constat D4).
+
+**Décidé.** Réponse « a » : sous 600 px, une ligne, « 3 / 10 » et le
+bouton ; titre, pastilles et légende masqués à cette largeur.
+
+**Coût accepté.** On ne voit plus quelles questions restent ; l'identifiant
+rattaché quitte la barre à cette largeur (il reste au récapitulatif).
+
+**Fait (11/12/2026).** `components/Evaluation.tsx` : la barre de
+l'évaluation (`barre-passation--evaluation`) porte un compte court ;
+`app/globals.css`, sous 37,4375 rem : une ligne sans retour, le compte à
+gauche, le bouton à droite, son libellé entier ; le détail est masqué à
+l'écran et reste lu par le lecteur d'écran, le compte court lui est tu ; le
+bouton de retour en haut passe au-dessus de la barre, qu'il recouvrait. Interprétation retenue : la
+barre de l'entraînement, une question à la fois, qui dit « rien n'est
+enregistré », ne change pas.
+
+**Vérifié (11/12/2026).** Tests : compte court, détail masqué à l'écran,
+une ligne, rien hors de cette largeur. Parcours de bout en bout à 390 px,
+mesuré dans la même image : « 1 / 10 », compte et bouton sur la même ligne,
+détail masqué, barre de 80 px au plus ; sur poste, la barre entière. Chaîne
+complète : voir la question 192.
+
+## Réglage de l'évaluation : « M'évaluer » sous la phrase de règles (10/12/2026, question 172, choix a)
+
+**Question.** Le haut du bouton « M'évaluer » était à 1 044 px à 390 px
+(écran de 844), à 983 px à 1 024 px ; le seuil était écrit trois fois
+au-dessus (constat D5).
+
+**Décidé.** Réponse « a » : « M'évaluer » après la phrase de règles ;
+encart d'identité en une ligne sous le bouton ; phrase de seuil de l'en-tête
+retirée. Touche l'ordre de la question 115, pas son contenu.
+
+**Coût accepté.** L'identifiant vient après le bouton.
+
+**Fait (11/12/2026).** `components/Evaluation.tsx`, réglage de l'agent :
+pastilles, phrase de règles, rangée « M'évaluer », raison d'un bouton
+fermé, puis « Rattaché à AG-… · Ce n'est pas moi » en une ligne (le bouton
+garde le nom « Ce n'est pas moi : me détacher »), puis l'encart du schéma à
+découvrir et « Détails ». `app/module/[id]/evaluation/page.tsx` : la phrase
+« Seuil … ; une erreur à une question éliminatoire… » n'est plus écrite
+pour l'agent (mode test compris) ; la gestion la garde.
+
+**Vérifié (11/12/2026).** Tests : règles, bouton, identité, schéma dans cet
+ordre ; phrase de seuil seulement hors de la vue de l'agent. Parcours de
+bout en bout : en-tête sans seuil, ordre mesuré, ligne d'identité lue,
+détachement par son nom. Captures à 320, 390 et 1 280 px. Chaîne complète :
+voir la question 192.
+
+## Accueil de l'agent : « Fermé · banque en cours » (10/12/2026, question 173, choix a)
+
+**Question.** La pastille disait « À faire » dès une question validée
+(question 102) et menait au quiz (question 112), où « M'évaluer » pouvait
+être grisé, par exemple 9 questions validées pour 10 requises (constat D6).
+
+**Décidé.** Réponse « a » : si la banque est insuffisante au niveau de
+l'agent, la pastille dit « Fermé · banque en cours », grisée, sans lien.
+Accueil de l'agent seulement ; revient sur la question 102 pour lui ;
+tirage calculé par module.
+
+**Coût accepté.** Un calcul par module à l'accueil ; un module ouvert au
+tutorat paraît fermé à l'agent.
+
+**Fait (11/12/2026).** Règle pure `tirageHabilitationPossible`
+(`content/tirage.ts`) : celle de « M'évaluer », la banque admise au profil
+— plafond du niveau, étiquettes de filière et de niveau, sans les questions
+au signalement ouvert — devant réunir le minimum concluant du barème.
+`lib/arrivee.ts` (`modulesABanqueInsuffisante`) l'applique aux seuls
+modules qui s'ouvriraient, au niveau et à la filière de la session, comme
+la page du quiz ; une lecture en échec ne ferme rien. `components/GrilleModules.tsx`
+écrit « Fermé · banque en cours » (le tutorat qui ferme un module passe
+avant). Interprétations retenues : la règle l'emporte aussi sur un verdict
+déjà obtenu, puisque la pastille n'a plus de lien ; l'accueil seul change —
+le cours du module reste ouvert, et les liens « précédent » et « suivant »
+des autres modules y mènent toujours.
+
+**Coût mesuré.** Par module ouvert, la lecture du module complet (barème,
+réglages, questions validées), puis une lecture des signalements pour tous.
+Temps jusqu'au premier octet de l'accueil de l'agent, base locale, profil
+Chimiothérapie N1a (2 modules ouverts sur 13), médiane de 12 chargements :
+34 ms avant, 43 et 45 ms après (deux séries), soit une dizaine de
+millisecondes de plus.
+
+**Vérifié (11/12/2026).** Tests : 10 questions pour 10 requises ouvrent,
+9 ferment ; une question au signalement ouvert, des questions d'un autre
+niveau ou au-dessus du plafond sont écartées ; nom lu « Fermé — banque en
+cours ». Parcours de bout en bout : le module hors périmètre ajouté au
+parcours, dont « M'évaluer » est grisé, est « Fermé · banque en cours »,
+sans lien, dans le repli, détail entier à 320 et 390 px. Chaîne complète :
+voir la question 192.
+
+## Accueil de l'agent : ouverts d'abord, fermés dans un repli (10/12/2026, question 174, choix a)
+
+**Question.** Profil Chimiothérapie N1a : 13 modules, 2 ouverts ; à 390 px,
+la première pastille à 669 px (écran de 844), aucun module entier au
+premier écran (constat D7).
+
+**Décidé.** Réponse « a » : les ouverts d'abord, dans l'ordre du parcours ;
+les fermés dans un repli « Pas encore ouverts (N) », fermé par défaut.
+Revient en partie sur la question 109.
+
+**Coût accepté.** L'ordre complet du parcours ne se voit plus d'un coup.
+
+**Fait (11/12/2026).** Règle pure `ouvertsPuisFermes` (`content/tableau.ts`) :
+ouvrable pour un apprenant et banque suffisante (question 173), sinon fermé
+; chaque liste garde l'ordre du parcours. `components/GrilleModules.tsx` :
+la grille des ouverts, puis `details.modules-fermes`, fermé par défaut, au
+chevron de « Le circuit ». Sans module fermé, pas de repli ; sans module
+ouvert, le repli seul, fermé lui aussi (lecture littérale de la décision).
+
+**Vérifié (11/12/2026).** Tests : ordre des deux listes, fermé par le
+tutorat, sans question et banque en cours rangés dans le repli. Parcours de
+bout en bout, à chaque accueil d'agent lu : ouverts d'abord, fermés dans le
+repli, fermé par défaut, « Pas encore ouverts (N) », chaque liste dans
+l'ordre du parcours. Chaîne complète : voir la question 192.
+
+## Accueil de l'agent : vignette de secours au pictogramme (10/12/2026, question 175, choix a)
+
+**Question.** Un module sans illustration montrait un cercle de 72 px
+contenant un « · » ; 7 modules sur 13 du profil mesuré (constat D8).
+
+**Décidé.** Réponse « a » : le pictogramme du thème (jeu de la question
+77), à défaut le code du module.
+
+**Coût accepté.** Pictogramme répété.
+
+**Fait (11/12/2026).** `components/GrilleModules.tsx` : la vignette de
+secours porte le pictogramme « Modules » du menu (couches, 32 px, gris
+doux). Interprétation retenue : un module n'a pas de thème propre dans le
+jeu de la question 77, dont les thèmes sont ceux du menu ; tous relèvent de
+« Modules ». Le code du module n'est donc jamais employé. Un pictogramme
+par bloc ou par domaine supposerait un jeu à dessiner : à trancher.
+
+**Vérifié (11/12/2026).** Test : le secours est le pictogramme « Modules »,
+plus le point. Parcours de bout en bout : vignettes de 72 px. Captures de
+l'accueil de l'agent à 320, 390 et 1 280 px. Chaîne complète : voir la
+question 192.
+
+## Corrigé : le verdict à la couleur de son état (10/12/2026, question 179, choix a)
+
+**Question.** Le titre du verdict était en couleur de marque, acquis ou
+non ; seul le cadre était rouge. Le rapport imprimé colore le verdict
+(constat D12).
+
+**Décidé.** Réponse « a » : couleur et pictogramme de l'état (vert, rouge,
+ambre), comme les pastilles (question 106).
+
+**Coût accepté.** Un titre rouge peut paraître sévère.
+
+**Fait (11/12/2026).** `content/pastille-etat.ts` (`etatDuVerdict`) :
+acquis → « Acquis », non acquis → « À revoir », indéterminé → « En attente
+du tuteur », non concluant → « En cours », comme la pastille d'un module.
+`components/PastilleEtat.tsx` (`PictoEtat`) : le pictogramme seul, posé
+devant le mot. `app/globals.css` : vert, rouge, ambre ; le non concluant
+reste bleu (question 106). Au corrigé de l'agent et à celui de la gestion,
+qui portaient le même titre bleu.
+
+**Vérifié (11/12/2026).** Tests : correspondance des quatre verdicts,
+couleurs des titres, deux titres porteurs du pictogramme. Parcours de bout
+en bout : « Critère non acquis » en rouge (rgb 153, 39, 31), avec son
+pictogramme. Chaîne complète : voir la question 192.
+
+## Accès rapide de l'agent : ni recherche, ni « ⌘K » au doigt (10/12/2026, question 180, choix a)
+
+**Question.** Le tiroir de l'agent (4 entrées) gardait « Rechercher un
+écran… », qui prenait le focus sur poste ; « ⌘K » s'affichait sur téléphone.
+La question 129 n'avait retiré que la recherche de l'en-tête (constat D13).
+
+**Décidé.** Réponse « a » : pas de champ de recherche dans le tiroir du
+poste ; « ⌘K » masqué au pointeur tactile pour tous. Prolonge la question
+129.
+
+**Coût accepté.** Plus de point d'entrée clavier dans le tiroir de l'agent ;
+Tab suffit pour 4 entrées.
+
+**Fait (11/12/2026).** `components/AccesRapide.tsx` : propriété `recherche`,
+fausse pour la vue de l'agent (`app/layout.tsx`, mode test et tuteur en
+formation compris) ; sans champ, le panneau prend le focus à l'ouverture.
+`⌘K` et `/` ouvrent toujours le tiroir. `app/globals.css` : `.ar-raccourci`
+masqué sous `(pointer: coarse)`, la réserve du champ ramenée à 0,75 rem.
+
+**Vérifié (11/12/2026).** Tests : propriété posée dans le gabarit, champ
+conditionnel, règle tactile. Parcours de bout en bout : tiroir du poste sans
+champ ni « ⌘K », focus au panneau ; au doigt à 320 px, « ⌘K » masqué dans
+le tiroir de l'administration. Chaîne complète : voir la question 192.
+
+## « Mes résultats » de l'agent sans doublon (10/12/2026, question 181, choix a)
+
+**Question.** À 390 px, 2 672 px de haut : « se détacher » trois fois, trois
+boutons de rapport en trois styles, quatre tuiles empilées, « 1
+évaluation(s) » (constat D14).
+
+**Décidé.** Réponse « a » : un seul « Se détacher » (le bouton ; le repli
+« en partant » gardé seulement s'il dit autre chose) ; tuiles en 2 × 2 sur
+téléphone ; pluriel accordé ; « Télécharger le rapport de session » en
+bouton secondaire sous les rapports. Retouche de la question 127.
+
+**Coût accepté.** Retouche d'une page validée.
+
+**Fait (11/12/2026).** `components/TableauDeBord.tsx`, vue « Mes résultats » :
+le lien « Se détacher » de la phrase du rapport retiré ; « Télécharger le
+rapport de session » en bouton secondaire, sous la liste ; « 1
+évaluation », « 2 évaluations » (accord valable pour toutes les vues).
+`components/Progression.tsx` : tuiles en 2 × 2 sous 40 rem, valeurs en
+19 px, libellés accordés (« 1 module lu »). Le repli « Se détacher en
+partant » reste : il dit que « Quitter » détache aussi et que le
+rattachement tombe seul après quatre heures sans activité.
+
+**Vérifié (11/12/2026).** Tests : pluriel, lien retiré dans la seule vue de
+l'agent, bouton secondaire, tuiles. Parcours de bout en bout à 390 px,
+mesuré dans la même image : un seul « Se détacher » (le bouton), compte
+accordé, bouton secondaire, 4 tuiles sur 2 colonnes et 2 lignes, libellés
+accordés, aucun débord. Chaîne complète : voir la question 192.
+
+## Accès rapide, « Aller à » : bandeaux allégés et resserrés (10/12/2026, question 182, choix a)
+
+**Question.** Bandeaux de groupe en capitales, graisse 800 ; 12 px d'écart
+sur poste, 14 px sur téléphone (constat D15).
+
+**Décidé.** Réponse « a » : 4 px entre bandeaux, casse normale, graisse 700.
+
+**Coût accepté.** Groupes un peu moins distincts des liens.
+
+**Fait (11/12/2026).** `app/globals.css`, `.ar-groupe` : ni capitales ni
+espacement de lettres, graisse 700 ; marge haute de 2 px qui, avec l'écart
+de 2 px de la zone, fait 4 px sur poste ; sous 62 rem, l'écart de la zone
+(4 px) seul.
+
+**Vérifié (11/12/2026).** Test : règle sans capitales, graisse et marges.
+Parcours de bout en bout sur poste : casse normale, graisse 700, 4 px
+mesurés entre chaque bandeau replié et le suivant. Captures des tiroirs à
+320, 390 et 1 280 px. Chaîne complète : voir la question 192.
+
+## Compteurs de visa : des libellés qui disent ce qu'ils comptent (10/12/2026, question 183, choix a)
+
+**Question.** Administration : accueil « 52 en attente », carte « À viser »
+26, « À faire » « Rapports à viser 38 » et « Verdicts à arbitrer 14 ». Les
+chiffres sont justes (`lib/attente.ts`), les mots ne le disent pas (constat
+D16).
+
+**Décidé.** Réponse « À » (choix a) : « À viser par le pharmacien : 26 » ;
+« Rapports à viser (tuteur et pharmacien) : 38 », la pastille courte restant
+« À viser » ; « 52 en attente d'un visa ou d'un arbitrage ».
+
+**Coût accepté.** Libellés plus longs.
+
+**Fait (11/12/2026).** `content/acces-rapide.ts` : « Rapports à viser (tuteur
+et pharmacien) » pour l'administration, nom lu et recherche compris ;
+pastille courte « À viser ». `app/accueil/page.tsx`, accueil de
+l'administration : « À viser par le pharmacien : N » en titre de la carte,
+à la place de « À viser » et de « N rapports » ; sur-titre « N en attente
+d'un visa ou d'un arbitrage » (« aucun visa ni arbitrage en attente » à
+zéro). `lib/attente.ts` ne change pas. Interprétations retenues : le
+sur-titre compte désormais les seuls visas et arbitrages (les deux premiers
+comptes de « À faire ») et plus toute la file, faute de quoi il ne dirait
+pas ce qu'il compte dès qu'un signalement ou une question attend ; le
+tutorat, qui ne vise pas pour le pharmacien, garde « Rapports à viser » et
+son sur-titre.
+
+**Vérifié (11/12/2026).** Tests : libellé de l'administration, pastille
+courte, nom lu, tutorat inchangé, titre et sur-titre de l'accueil. Parcours
+de bout en bout : « À viser par le pharmacien : 1 » ; sur-titre égal à la
+somme des items « Rapports à viser (tuteur et pharmacien) » et « Verdicts
+à arbitrer » du tiroir ; nom lu de la pastille. Chaîne complète : voir la
+question 192.
+
+## Accès rapide à 320 px : l'interrupteur de vue sur sa propre ligne (11/12/2026, question 192, choix a)
+
+**Question.** En-tête du tiroir à 320 px : libellé « Vue apprenant » sur
+deux lignes, interrupteur posé sur la croix ×. Administration, et tuteur en
+formation pour « En formation ».
+
+**Décidé.** Réponse « À » (choix a) : sur écran étroit, l'interrupteur passe
+sur sa propre ligne sous « Accès rapide », au-dessus de la recherche, pleine
+largeur (libellé à gauche, curseur à droite, cible de 44 px) ; la croix
+garde seule le coin.
+
+**Coût accepté.** Environ 44 px de plus en tête du tiroir.
+
+**Fait (11/12/2026).** `app/globals.css`, sous `(max-width: 61.9375rem),
+(pointer: coarse)` : l'en-tête du tiroir passe à la ligne ; l'interrupteur
+vient après le titre et la croix, sur toute la largeur, bordé comme celui
+du volet, 44 px ; allumé (mode test), aux couleurs du bandeau. Sur poste,
+le volet le porte toujours et le tiroir le masque.
+
+**Vérifié (11/12/2026).** Test : règles de la requête étroite ou tactile.
+Parcours de bout en bout, au doigt à 320 px (administration), mesuré en une
+fois après l'animation d'ouverture : sous le titre et la croix, au-dessus
+de la recherche, du bord du titre à celui de la croix, 44 px au moins,
+libellé sur une ligne à gauche, curseur à droite, aucun débord ; à 390 px,
+sous le titre, 44 px. Captures du tiroir de l'administration à 320, 390 et
+1 280 px. Chaîne complète du 11/12/2026 : 623 tests, build, deux passes de
+135 étapes (une de plus : questions 192 et 180 au doigt) sans erreur de
+page, trois messages de console attendus (deux 403 et un
+`frame-ancestors`).
+
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
 Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-
