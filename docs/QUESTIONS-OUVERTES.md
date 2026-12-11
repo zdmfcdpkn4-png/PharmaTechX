@@ -377,6 +377,23 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+192. **Menu à 320 px : l'interrupteur « Vue apprenant » recouvre la croix
+    de fermeture** — posée le 10/12/2026, relevée à la relecture des
+    captures de la question 167 (hors audit).
+
+    En-tête du tiroir à 320 px : libellé sur deux lignes, interrupteur
+    posé sur la croix ×. Administration, et tuteur en formation pour la
+    variante « En formation ».
+    - **a (recommandé)** : Sur écran étroit, l'interrupteur passe sur sa
+      propre ligne sous « Accès rapide », au-dessus de la recherche,
+      pleine largeur (libellé à gauche, curseur à droite, cible 44 px) ;
+      la croix garde seule le coin. Contre : environ 44 px de plus.
+    - **b** : Curseur sans libellé visible sur écran étroit. Contre : un
+      curseur sans mot ne dit pas qu'il change la session.
+    - **c** : Laisser. Contre : croix masquée.
+
+    Tranchée le 11/12/2026 (choix a, réponse « À »). À réaliser.
+
 191. **Couleurs dérivées hors palette** — posée le 10/12/2026, audit de
     design (D24).
 
