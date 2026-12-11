@@ -2664,6 +2664,18 @@ Justification : justification deux.`;
   );
   const hauteursBandeaux = await bandeauxTiroir.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().height)));
   assert.ok(hauteursBandeaux.every((h) => h <= 40), `une ligne par bandeau sur poste (${hauteursBandeaux.join(", ")} px)`);
+  // Question 182 (choix a) : bandeaux en casse normale, graisse 700, 4 px entre deux bandeaux (le premier replié).
+  const bandeaux = await bandeauxTiroir.evaluateAll((els) =>
+    els.map((el) => {
+      const cs = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      return { casse: cs.textTransform, graisse: cs.fontWeight, haut: r.top, bas: r.bottom, replie: el.getAttribute("aria-expanded") === "false" };
+    }),
+  );
+  assert.ok(bandeaux.every((b) => b.casse === "none" && b.graisse === "700"), "question 182 : casse normale, graisse 700");
+  const ecarts = [];
+  for (let i = 1; i < bandeaux.length; i++) if (bandeaux[i - 1].replie) ecarts.push(Math.round(bandeaux[i].haut - bandeaux[i - 1].bas));
+  assert.ok(ecarts.length >= 3 && ecarts.every((e) => e === 4), `question 182 : 4 px entre deux bandeaux (${ecarts.join(", ")})`);
   await page.fill(".ar-recherche input", "administration");
   assert.equal(
     await page.locator(".acces-rapide .ar-defilant span.ar-groupe:has(.ar-groupe-court)").count(),
@@ -2854,6 +2866,66 @@ Justification : justification deux.`;
   assert.equal(await page.locator(".ar-zone--faire .ar-libelle").first().isVisible(), true, "question 167 : libellé entier sur poste");
   await page.keyboard.press("Escape");
   await ok("question 167 : « À faire » en grille de pastilles sur téléphone (deux colonnes, 44 px, libellé court, nom lu entier) ; liste inchangée sur poste");
+
+  // Questions 192 et 180 (11/12/2026), au doigt, à 320 px : l'interrupteur « Vue apprenant » a sa propre ligne sous le
+  // titre « Accès rapide », pleine largeur, libellé à gauche et curseur à droite, 44 px ; la croix garde seule le
+  // coin ; « ⌘K » est masqué. Même session d'administration, dans un contexte tactile (`pointer: coarse`).
+  {
+    const ctxDoigt = await browser.newContext({
+      storageState: await ctx.storageState(),
+      viewport: { width: 320, height: 700 },
+      hasTouch: true,
+    });
+    surveillerTiers(ctxDoigt);
+    const pd = await ctxDoigt.newPage();
+    pd.on("pageerror", (e) => console.log("ERREUR PAGE:", pd.url(), e.message));
+    pd.on("console", (m) => { if (m.type() === "error") console.log("CONSOLE:", m.text()); });
+    await pd.goto(BASE + "/admin/personnel");
+    await pd.waitForLoadState("networkidle");
+    await pd.tap("button.bouton-menu");
+    await pd.waitForSelector(".acces-rapide--ouvert", { state: "visible" });
+    await pd.waitForFunction(() => {
+      const t = document.querySelector(".acces-rapide--ouvert");
+      return t && t.getAnimations({ subtree: true }).every((a) => a.playState !== "running");
+    });
+    const m = await pd.evaluate(() => {
+      const r = (s) => {
+        const b = document.querySelector(s)?.getBoundingClientRect();
+        return b ? { haut: b.top, bas: b.bottom, gauche: b.left, droite: b.right, hauteur: b.height, largeur: b.width } : null;
+      };
+      const libelle = document.querySelector(".ar-interrupteur .interrupteur-vue-libelle");
+      const raccourci = document.querySelector(".acces-rapide .ar-raccourci");
+      return {
+        doigt: matchMedia("(pointer: coarse)").matches,
+        titre: r(".ar-entete h2"),
+        croix: r(".ar-fermer"),
+        inter: r(".ar-interrupteur .interrupteur-vue-bouton"),
+        libelle: r(".ar-interrupteur .interrupteur-vue-libelle"),
+        piste: r(".ar-interrupteur .interrupteur-vue-piste"),
+        recherche: r(".acces-rapide .ar-recherche input"),
+        lignesLibelle: libelle ? libelle.getClientRects().length : 0,
+        hauteurLigne: libelle ? parseFloat(getComputedStyle(libelle).lineHeight) : 0,
+        raccourci: raccourci ? getComputedStyle(raccourci).display : null,
+        debord: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    assert.equal(m.doigt, true, "question 192 : pointeur tactile");
+    assert.ok(m.inter && m.titre && m.croix && m.recherche, "question 192 : titre, croix, interrupteur et recherche à l'écran");
+    assert.ok(m.inter.haut >= m.titre.bas && m.inter.haut >= m.croix.bas, `question 192 : l'interrupteur sous le titre et la croix (${m.inter.haut} ; ${m.titre.bas}, ${m.croix.bas})`);
+    assert.ok(m.inter.bas <= m.recherche.haut, "question 192 : au-dessus de la recherche");
+    assert.ok(m.inter.hauteur >= 44, `question 192 : cible de 44 px au moins (${m.inter.hauteur})`);
+    assert.ok(Math.abs(m.inter.gauche - m.titre.gauche) <= 1 && Math.abs(m.inter.droite - m.croix.droite) <= 1, "question 192 : pleine largeur, du titre à la croix");
+    assert.ok(m.croix.haut < m.inter.haut && m.croix.droite >= m.titre.droite, "question 192 : la croix garde seule le coin");
+    assert.ok(
+      m.libelle.droite < m.piste.gauche && m.libelle.gauche - m.inter.gauche <= 16 && m.inter.droite - m.piste.droite <= 16,
+      "question 192 : libellé à gauche, curseur à droite",
+    );
+    assert.ok(m.libelle.hauteur < 2 * m.hauteurLigne, `question 192 : libellé sur une ligne (${m.libelle.hauteur} px)`);
+    assert.equal(m.raccourci, "none", "question 180 : « ⌘K » masqué au pointeur tactile");
+    assert.equal(m.debord, 0, "question 192 : aucun débord");
+    await ctxDoigt.close();
+  }
+  await ok("questions 192 et 180 : au doigt à 320 px, l'interrupteur « Vue apprenant » sur sa ligne sous le titre, pleine largeur, 44 px, la croix seule dans le coin ; « ⌘K » masqué");
 
   // pastilles chiffrées du volet : présentes quand il y a quelque chose,
   // absentes à zéro — le volet est la carte, pas la file
@@ -5865,7 +5937,8 @@ Justification : cf. procédure interne.`,
   await page.waitForURL((u) => u.pathname === "/admin/questions");
   await page.waitForTimeout(1500);
   assert.ok(new URL(page.url()).pathname === "/admin/questions" && (await vueApprenantActive()) === 0, "double clic : une seule bascule");
-  // Téléphone : le volet n'existe pas, l'interrupteur est en tête de l'Accès rapide, sans hausser sa ligne.
+  // Téléphone : le volet n'existe pas, l'interrupteur est en tête de l'Accès rapide, sur sa propre ligne sous le titre
+  // (question 192, choix a).
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
@@ -5877,9 +5950,11 @@ Justification : cf. procédure interne.`,
   const lignePanneau = await page.evaluate(() => {
     const e = document.querySelector(".ar-entete");
     const b = document.querySelector(".ar-interrupteur button").getBoundingClientRect();
-    return { hauteur: Math.round(e.getBoundingClientRect().height), cible: Math.round(b.height), deborde: e.scrollWidth > e.clientWidth };
+    const t = document.querySelector(".ar-entete h2").getBoundingClientRect();
+    const x = document.querySelector(".ar-fermer").getBoundingClientRect();
+    return { sousLeTitre: b.top >= t.bottom && b.top >= x.bottom, cible: Math.round(b.height), deborde: e.scrollWidth > e.clientWidth };
   });
-  assert.deepEqual(lignePanneau, { hauteur: 54, cible: 44, deborde: false }, "ligne du titre : même hauteur, cible de 44 px, rien ne déborde");
+  assert.deepEqual(lignePanneau, { sousLeTitre: true, cible: 44, deborde: false }, "sous le titre et la croix, cible de 44 px, rien ne déborde");
   await capture("15c-interrupteur-vue-telephone", page.locator("#acces-rapide .ar-entete"));
   await interrupteurPanneau.click();
   await page.waitForURL((u) => u.pathname === "/reperes");
@@ -7409,6 +7484,24 @@ Source : Procédure statistiques — section 5`;
     ["/accueil", "/", "/reperes", "/donnees-personnelles"],
     "accès rapide du poste : les mêmes entrées",
   );
+  // Question 180 (choix a) : le tiroir du poste n'a pas de champ de recherche ; à l'ouverture, le panneau prend le
+  // focus. Question 168 (choix b) : « Aller à » sans détail sous ses entrées, mesuré dans la même image.
+  await pi.waitForFunction(() => {
+    const t = document.querySelector(".acces-rapide--ouvert");
+    return t && t.getAnimations({ subtree: true }).every((a) => a.playState !== "running");
+  });
+  const tiroirPoste = await pi.evaluate(() => ({
+    recherche: document.querySelectorAll(".acces-rapide .ar-recherche, .acces-rapide input[type=search]").length,
+    raccourci: document.querySelectorAll(".acces-rapide .ar-raccourci").length,
+    focus: document.activeElement?.id ?? null,
+    details: document.querySelectorAll(".acces-rapide .ar-defilant .ar-detail").length,
+    entrees: [...document.querySelectorAll(".acces-rapide .ar-defilant a.ar-item")].map((a) => a.textContent.trim()),
+  }));
+  assert.equal(tiroirPoste.recherche, 0, "question 180 : pas de champ de recherche dans le tiroir du poste");
+  assert.equal(tiroirPoste.raccourci, 0, "question 180 : pas de « ⌘K » dans le tiroir du poste");
+  assert.equal(tiroirPoste.focus, "acces-rapide", "question 180 : le panneau prend le focus à l'ouverture");
+  assert.equal(tiroirPoste.details, 0, "question 168 : aucune entrée de « Aller à » ne porte de détail");
+  assert.deepEqual(tiroirPoste.entrees, ["Accueil", "Mes résultats", "Repères", "RGPD"], "question 168 : le seul libellé de chaque entrée");
   await pi.keyboard.press("Escape");
   await pi.waitForSelector(".acces-rapide", { state: "hidden" });
   // Le programme : la composition du code, montrée sur l'accueil, rien à choisir ; le menu ne propose plus de composer.

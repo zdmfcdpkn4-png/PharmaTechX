@@ -7,7 +7,7 @@ import { ContexteMenu } from "./Menu";
 import type { GroupeRail } from "./Navigation";
 import { PictoMenu, type ThemeMenu } from "./PictoMenu";
 import { caractereDeRecherche, nomAccessible, totalEnAttente, type ItemAttente } from "@/content/acces-rapide";
-import { groupePorteLaPage, relevePage, sousTitreOnglet } from "@/lib/rail";
+import { groupePorteLaPage, relevePage } from "@/lib/rail";
 import { DERNIER, type DernierModule } from "./LectureModule";
 import { BoutonRevoirTutoriel } from "./Tutoriel";
 
@@ -60,7 +60,15 @@ import { BoutonRevoirTutoriel } from "./Tutoriel";
  *
  * Interrupteur de la vue apprenant (question 94, choix a, 02/10/2026) : pour
  * l'administration, en tête du panneau sous 62 rem, où le volet qui le porte
- * sur poste n'existe pas. Un clic ferme le panneau : on vient voir l'autre vue.
+ * sur poste n'existe pas — sur sa propre ligne, sous le titre (question 192).
+ * Un clic ferme le panneau : on vient voir l'autre vue.
+ *
+ * « Aller à » sans détail (question 168, choix b, 10/12/2026) : le détail ne
+ * rétrécissait pas et le libellé passait dessous ; il ne reste que dans le
+ * volet. La recherche le lit encore (`groupe`).
+ *
+ * Tiroir du poste sans recherche (question 180, choix a, 10/12/2026) : quatre
+ * entrées se parcourent à la tabulation ; le champ prenait le focus sur poste.
  */
 
 /** Repli de « À faire », mémorisé sur le poste seulement. */
@@ -114,7 +122,8 @@ function entreesDuVolet(groupes: GroupeRail[], administration: GroupeRail | null
       // celui de la page. Les deux restent dans le texte que filtre la recherche.
       const l = g.liens?.[0];
       // Sans sous-titre qui répète l'intitulé (« Accueil » de l'administration, question 149).
-      if (l) out.push({ cle: `${g.id}:${l.href}`, zone: "aller", libelle: g.titre, detail: sousTitreOnglet(g.titre, l.libelle) ?? undefined, href: l.href, groupe: l.libelle, picto: g.id });
+      // Sans détail à l'écran (question 168, choix b) : le volet le garde.
+      if (l) out.push({ cle: `${g.id}:${l.href}`, zone: "aller", libelle: g.titre, href: l.href, groupe: l.libelle, picto: g.id });
       continue;
     }
     const repli = { cle: g.id, porteLaPage: groupePorteLaPage(g.id, chemin) };
@@ -151,6 +160,7 @@ export function AccesRapide({
   avant,
   interrupteur,
   modulesOuverts = null,
+  recherche: avecRecherche = true,
 }: {
   groupes: GroupeRail[];
   administration: GroupeRail | null;
@@ -169,8 +179,10 @@ export function AccesRapide({
    * ce qu'il faut savoir avant d'entrer disparaîtrait du téléphone.
    */
   avant?: React.ReactNode;
-  /** Interrupteur de la vue apprenant (question 94), dans la ligne du titre ; administration seulement. */
+  /** Interrupteur de la vue apprenant (question 94), sous le titre (question 192) ; administration seulement. */
   interrupteur?: React.ReactNode;
+  /** Champ de recherche ; faux pour le tiroir du poste (question 180). */
+  recherche?: boolean;
 }) {
   const menu = useContext(ContexteMenu);
   // Référence stable (useRef du fournisseur) : lue à l'ouverture, elle ne relance pas l'effet.
@@ -269,7 +281,8 @@ export function AccesRapide({
     // Sauf venu de la barre de recherche : là, on a demandé à chercher.
     const tactile = window.matchMedia("(pointer: coarse)").matches;
     setPresel(!tactile || Boolean(d.filtre));
-    const cible = tactile && !d.recherche ? panneau.current : champ.current;
+    // Sans champ (tiroir du poste, question 180), le panneau prend le focus.
+    const cible = (tactile && !d.recherche) || !champ.current ? panneau.current : champ.current;
     cible?.focus({ preventScroll: true });
     document.body.classList.add("menu-ouvert");
     return () => document.body.classList.remove("menu-ouvert");
@@ -414,7 +427,6 @@ export function AccesRapide({
       {/* Entrée directe (onglet RGPD) : son pictogramme en tête, faute de bandeau. */}
       {!e.repli && e.picto ? <PictoMenu theme={e.picto} /> : null}
       <span className="ar-libelle">{e.libelle}</span>
-      {e.detail ? <span className="ar-detail">{e.detail}</span> : null}
     </Link>
   );
 
@@ -461,22 +473,24 @@ export function AccesRapide({
           </button>
         </div>
 
-        <div className="ar-recherche">
-          <input
-            ref={champ}
-            type="search"
-            value={filtre}
-            onChange={(e) => {
-              setFiltre(e.target.value);
-              setChoisi(0);
-              setPresel(true);
-            }}
-            placeholder="Rechercher un écran…"
-            aria-label="Rechercher un écran"
-            autoComplete="off"
-          />
-          <span className="ar-raccourci" aria-hidden="true">⌘K</span>
-        </div>
+        {avecRecherche ? (
+          <div className="ar-recherche">
+            <input
+              ref={champ}
+              type="search"
+              value={filtre}
+              onChange={(e) => {
+                setFiltre(e.target.value);
+                setChoisi(0);
+                setPresel(true);
+              }}
+              placeholder="Rechercher un écran…"
+              aria-label="Rechercher un écran"
+              autoComplete="off"
+            />
+            <span className="ar-raccourci" aria-hidden="true">⌘K</span>
+          </div>
+        ) : null}
 
         <div className="ar-fixe">
           {avant}

@@ -384,6 +384,8 @@ export default async function RootLayout({
               modulesOuverts={ouvertsPoste}
               avant={avantConnexion ? <VoletConnexion /> : undefined}
               interrupteur={interrupteur("acces-rapide")}
+              // Tiroir du poste sans recherche (question 180, choix a) : quatre entrées, comme sa barre (question 129).
+              recherche={!vue}
             />
 
             <div className="cadre">

@@ -83,14 +83,16 @@ test("question 149 : l'accueil du pharmacien s'appelle « Accueil », titre de l
   const tuteur = groupesGestion({ ...ETAT, role: "tuteur" }).find((g) => g.id === "accueil")!;
   assert.equal(sousTitreOnglet(tuteur.titre, tuteur.liens![0].libelle), "Le circuit");
   assert.equal(sousTitreOnglet("RGPD", "Vos données et vos droits"), "Vos données et vos droits");
-  // Le volet et « Aller à » lisent la même règle.
+  // Le volet lit cette règle.
   assert.match(lire("components/Navigation.tsx"), /const detail = sousTitreOnglet\(g\.titre, l\.libelle\);/);
-  assert.match(lire("components/AccesRapide.tsx"), /detail: sousTitreOnglet\(g\.titre, l\.libelle\) \?\? undefined, href: l\.href, groupe: l\.libelle/);
-  // Le titre de la page ; le reste ne change pas (« À viser », chiffres, « Tous les tests », circuit replié).
+  // « Aller à » n'affiche plus de détail (question 168, choix b) : le volet seul le garde.
+  assert.match(lire("components/AccesRapide.tsx"), /zone: "aller", libelle: g\.titre, href: l\.href, groupe: l\.libelle/);
+  // Le titre de la page ; le reste ne change pas (« À viser » — par le pharmacien depuis la question 183 —, chiffres,
+  // « Tous les tests », circuit replié).
   const page = lire("app/accueil/page.tsx");
   const admin = page.slice(page.indexOf("async function AccueilAdministration"));
   assert.match(admin, /<h1>Accueil<\/h1>/);
-  for (const x of ['<h2 id="t-a-viser">À viser</h2>', "chiffresAccueil(comptes)", "Tous les tests", "accueil-repli"]) {
+  for (const x of ['<h2 id="t-a-viser">À viser par le pharmacien : ', "chiffresAccueil(comptes)", "Tous les tests", "accueil-repli"]) {
     assert.ok(admin.includes(x), x);
   }
 });

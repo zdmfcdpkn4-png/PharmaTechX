@@ -1252,26 +1252,35 @@ details.rail-sous > .rail-sous-liens { display: flex; flex-direction: column; }
   background: var(--alerte-fond);
   color: var(--alerte);
 }
-/* Dans l'accès rapide : entre le titre et la croix, cible pleine au doigt. Ses
-   marges négatives la logent dans le blanc de la ligne, qui garde sa hauteur :
-   chaque pixel compte au-dessus de « Aller à » sur téléphone (question 75).
-   Le titre reste sur une ligne ; faute de place (panneau de 274 px à 320 px de
-   large), c'est le libellé qui passe sur deux. */
-.ar-entete:has(.ar-interrupteur) { gap: 0.375rem; }
-.ar-entete:has(.ar-interrupteur) h2 { flex: none; white-space: nowrap; }
-.ar-interrupteur { margin-left: auto; min-width: 0; }
-.ar-interrupteur .interrupteur-vue-bouton {
-  gap: 0.375rem;
-  min-height: var(--cible);
-  margin-block: calc((2rem - var(--cible)) / 2);
-  padding: 0 0.25rem;
-  border-radius: 8px;
-  font-size: var(--taille-14);
-  font-weight: 650;
-  line-height: 1.15;
-  text-align: right;
+/* Dans l'accès rapide, sur écran étroit ou tactile (question 192, choix a,
+   11/12/2026) : sur sa propre ligne, sous le titre « Accès rapide » et
+   au-dessus de la recherche, pleine largeur — libellé à gauche, curseur à
+   droite, cible de 44 px. La croix garde seule le coin : posé entre le titre
+   et elle, l'interrupteur la recouvrait à 320 px, libellé sur deux lignes. Le
+   tiroir ne le montre que sous 62 rem (règle suivante) : sur poste, le volet
+   le porte. */
+@media (max-width: 61.9375rem), (pointer: coarse) {
+  .ar-entete:has(.ar-interrupteur) { flex-wrap: wrap; row-gap: 0.5rem; }
+  .ar-interrupteur { order: 1; flex: 1 0 100%; min-width: 0; }
+  .ar-interrupteur .interrupteur-vue-bouton {
+    justify-content: space-between;
+    width: 100%;
+    min-height: var(--cible);
+    padding: 0 0.625rem;
+    border: 1px solid var(--bord);
+    border-radius: 9px;
+    background: var(--surface);
+    font-size: var(--taille-14);
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .ar-interrupteur .interrupteur-vue-bouton:hover { background: var(--marque-clair); }
+  .ar-interrupteur .interrupteur-vue-bouton[aria-checked="true"] {
+    border-color: rgba(138, 90, 0, 0.3);
+    background: var(--alerte-fond);
+    color: var(--alerte);
+  }
 }
-.ar-interrupteur .interrupteur-vue-bouton:hover { background: var(--surface-douce); }
 /* Sur poste, le volet le porte, et le tiroir se pose sur le volet. */
 @media (min-width: 62rem) {
   .ar-interrupteur { display: none; }
@@ -1607,7 +1616,11 @@ details.rail-sous > .rail-sous-liens { display: flex; flex-direction: column; }
   gap: 0.5rem;
   width: 100%;
   min-height: 32px;
-  margin: 0.5rem 0 0.125rem;
+  /* 4 px entre deux bandeaux (question 182, choix a) : 2 px ici, 2 px d'écart
+     de la zone ; sous 62 rem, l'écart de la zone (4 px) suffit seul. Casse
+     normale, graisse 700 : les capitales en 800 étaient le texte le plus lourd
+     du tiroir. */
+  margin: 0.125rem 0 0;
   padding: 0.375rem 0.625rem;
   border: 0;
   border-left: 3px solid var(--hdv-rose);
@@ -1616,9 +1629,7 @@ details.rail-sous > .rail-sous-liens { display: flex; flex-direction: column; }
   color: var(--marque);           /* 6,9:1 sur --marque-clair */
   font: inherit;
   font-size: var(--taille-14);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 700;
   text-align: left;
 }
 button.ar-groupe { cursor: pointer; }
@@ -1656,9 +1667,10 @@ button.ar-groupe { cursor: pointer; }
 }
 .ar-item--choisi { background: var(--marque-clair); border-left-color: var(--hdv-rose); }
 .ar-libelle { flex: 1 1 auto; min-width: 0; }
-.ar-detail { flex: none; font-size: var(--taille-14); color: var(--texte-doux); }
-/* « Reprendre » : le détail passe sous le titre (question 75). À côté, il
-   prenait la moitié droite et le titre s'étalait sur quatre lignes. */
+/* Le détail ne reste qu'à « Reprendre », sous le titre (question 75) : à côté,
+   il prenait la moitié droite et le titre s'étalait sur quatre lignes.
+   « Aller à » n'en a plus (question 168, choix b) ; le volet le garde. */
+.ar-detail { font-size: var(--taille-14); color: var(--texte-doux); }
 .ar-item--reprise { flex-wrap: wrap; row-gap: 0; }
 .ar-item--reprise .ar-detail { flex-basis: 100%; }
 .ar-compte {
@@ -1737,6 +1749,7 @@ button.ar-groupe { cursor: pointer; }
   .ar-groupe,
   .ar-repli { min-height: var(--cible); }
   .ar-zone { gap: 0.25rem; }
+  .ar-groupe { margin-top: 0; }
   body.menu-ouvert { overflow: hidden; }
 }
 
