@@ -41,8 +41,8 @@ import { BoutonRevoirTutoriel } from "./Tutoriel";
  * « À faire » repliable (question 75, choix a, 25/09/2026) : sur téléphone, la
  * partie fixe laissait à « Aller à » 161 px sur un iPhone 15, 55 px sur un
  * iPhone SE. Replié, l'intitulé porte le total de la file ; l'état est gardé
- * sur le poste, comme le mode zone. Pendant une recherche, ses résultats
- * s'affichent quand même, comme ceux d'un groupe replié.
+ * sur le poste. Pendant une recherche, ses résultats s'affichent quand même,
+ * comme ceux d'un groupe replié.
  *
  * Sous-menus d'administration (question 76, choix a, 25/09/2026) : « Administration · »
  * ouvrait quatre bandeaux de suite et les faisait passer sur deux lignes sur

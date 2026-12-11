@@ -2516,7 +2516,7 @@ Justification : justification deux.`;
   await page.waitForSelector("text=ne vaut pas habilitation");
   await ok("volet de navigation : barre latérale sur poste, tiroir au hamburger, repères sortis de l'accueil, grands modules repliés");
 
-  // 12h bis. accès rapide, compteurs, fil d'habilitation et mode zone
+  // 12h bis. accès rapide, compteurs et fil d'habilitation (le mode zone est supprimé, question 169)
   // (paquet A, 21/09/2026) — critères d'acceptation de docs/ACCES-RAPIDE.md § 8
   await page.goto(BASE + "/admin/pilotage");
   const tuile = async (libelle) =>
@@ -2916,57 +2916,16 @@ Justification : justification deux.`;
     "deux étapes seulement se passent sur le site",
   );
 
-  // mode zone : les cibles passent de 44 à 52 px, et le réglage tient au rechargement
-  // Question 130 (choix b) : les composants listés dans app/globals.css grandissent
-  // d'un cran (14 → 16, 16 → 18 px) ; le bouton dit quand le mode est activé.
-  const ZONE_LISTE = [".legende", ".pastille-etat", ".option", ".question-bareme", ".question-avertissement", ".etiquette--correct"];
-  const taillesZone = () =>
-    page.evaluate(
-      (sels) =>
-        Object.fromEntries(
-          sels.map((s) => {
-            const el = [...document.querySelectorAll(s)].find((e) => e.getClientRects().length > 0);
-            return [s, el ? parseFloat(getComputedStyle(el).fontSize) : null];
-          }),
-        ),
-      ZONE_LISTE,
-    );
-  const unCranDePlus = (avant, apres, ou) => {
-    const presents = ZONE_LISTE.filter((s) => avant[s] !== null);
-    for (const s of presents) assert.equal(apres[s], avant[s] + 2, `mode zone, ${ou} : ${s} passe de ${avant[s]} à ${avant[s] + 2} px (${apres[s]} px)`);
-    return presents;
-  };
-  const boutonZone = page.locator("button.bouton-zone");
-  assert.equal((await boutonZone.innerText()).trim(), "Mode zone", "mode zone coupé : le bouton ne se dit pas activé");
-  const tailleModule = await taillesZone();
-  await page.click("button.bouton-zone");
-  await page.waitForSelector("html[data-zone='1']");
-  assert.equal((await boutonZone.innerText()).trim(), "Mode zone : activé", "mode zone : le bouton dit qu'il est activé");
-  assert.equal(await boutonZone.getAttribute("aria-pressed"), "true");
-  assert.ok(unCranDePlus(tailleModule, await taillesZone(), "page du module").includes(".legende"), "mode zone : légendes agrandies");
+  // Mode zone supprimé (question 169, 11/12/2026) : ni bouton, ni réglage du poste ; la cible reste à 44 px.
+  assert.equal(await page.getByRole("button", { name: /Mode zone/ }).count(), 0, "question 169 : plus de bouton « Mode zone »");
+  assert.equal(await page.evaluate(() => document.documentElement.hasAttribute("data-zone")), false, "question 169 : plus de réglage de zone");
   assert.equal(
     (await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--cible"))).trim(),
-    "52px",
-    "mode zone : cible tactile portée à 52 px",
+    "44px",
+    "question 169 : cible tactile de 44 px",
   );
-  assert.equal(
-    await page.evaluate(() => getComputedStyle(document.body).fontSize),
-    "18px",
-    "mode zone : corps de texte porté à 18 px",
-  );
-  await page.reload();
-  await page.waitForSelector("html[data-zone='1']");
-  // réglage d'une évaluation, mode zone tenu au rechargement : propositions et légendes agrandies
-  await page.goto(BASE + "/module/comportement-zac/evaluation");
-  await page.waitForSelector("fieldset.choix-difficulte label.option");
-  const tailleEvalZone = await taillesZone();
-  await page.click("button.bouton-zone");
-  assert.equal(await page.locator("html[data-zone='1']").count(), 0, "le mode zone se coupe au même bouton");
-  assert.equal((await boutonZone.innerText()).trim(), "Mode zone");
-  const presentsEval = unCranDePlus(await taillesZone(), tailleEvalZone, "réglage de l'évaluation");
-  assert.ok(presentsEval.includes(".option") && presentsEval.includes(".legende"), "mode zone : propositions et légendes de l'évaluation agrandies");
 
-  await ok("accès rapide : compteurs égaux aux écrans, item à zéro affiché, filtre, tabulation enfermée, Échap rend le focus ; fil d'habilitation et mode zone");
+  await ok("accès rapide : compteurs égaux aux écrans, item à zéro affiché, filtre, tabulation enfermée, Échap rend le focus ; fil d'habilitation ; plus de mode zone (question 169)");
 
   // 12i. illustration d'un QCM déposé (19/09/2026) : la ligne « Image : … »
   // apparie le fichier déposé du même nom, et l'image suit la question.
@@ -7432,7 +7391,7 @@ Source : Procédure statistiques — section 5`;
   });
   assert.equal(traceSansParcours.status(), 403, "sans parcours : fin d'entraînement refusée");
   // Menu du poste (question 129) : l'accueil, « Mes résultats », les Repères en une entrée et « Vos données » ; pas de
-  // barre de recherche ; Mode zone et Quitter restent.
+  // barre de recherche ; Quitter reste (le mode zone est supprimé, question 169).
   await pi.goto(BASE + "/accueil");
   assert.deepEqual(
     await pi.locator("#volet-principal a").evaluateAll((l) => l.map((a) => a.getAttribute("href"))),
@@ -7441,7 +7400,7 @@ Source : Procédure statistiques — section 5`;
   );
   await pi.locator(`#volet-principal a[href='/']:has-text('Mes résultats'):has-text('${agentImpose}')`).waitFor();
   assert.equal(await pi.locator(".recherche-entete").count(), 0, "menu du poste : pas de barre de recherche");
-  assert.equal(await pi.locator(".entete-actions .bouton-zone").count(), 1, "Mode zone reste");
+  assert.equal(await pi.getByRole("button", { name: /Mode zone/ }).count(), 0, "plus de « Mode zone » (question 169)");
   assert.equal(await pi.locator(".entete-actions button[aria-label$='quitter']").count(), 1, "Quitter reste");
   await pi.click("button.bouton-menu");
   await pi.waitForSelector(".acces-rapide--ouvert");

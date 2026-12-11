@@ -123,7 +123,7 @@
   --taille-h2: clamp(1.3rem, 1.1rem + 0.9vw, 1.65rem);
   --taille-h1: clamp(1.75rem, 1.3rem + 1.8vw, 2.4rem);
   --cible: 44px;             /* cible tactile : WCAG 2.5.5, niveau AAA (l'AA, 2.5.8, en demande 24) */
-  --cible-large: 52px;       /* actions principales, usage tablette en zone */
+  --cible-large: 52px;       /* actions principales */
   --transition: 0.22s ease;
   /* Hauteur réelle de l'en-tête, écrite au runtime par un ResizeObserver.
      Sert de scroll-margin-top aux sections ancrées. */
@@ -614,7 +614,7 @@ details.bloc[open] > summary::after { content: "–"; }
 details.bloc .contenu-bloc { padding: 0 1rem 0.875rem; font-size: var(--taille-14); color: var(--texte-doux); }
 
 /* =============================================================================
- * Boutons et formulaires — cibles ≥ 44 px, usage tablette en zone
+ * Boutons et formulaires — cibles ≥ 44 px
  * ========================================================================== */
 
 .bouton {
@@ -1446,12 +1446,9 @@ details.rail-sous > .rail-sous-liens { display: flex; flex-direction: column; }
 .recherche-entete-bouton svg { width: 18px; height: 18px; flex: none; color: var(--marque); }
 .recherche-entete-bouton:hover { border-color: var(--marque); color: var(--texte); }
 .recherche-entete-texte { display: none; }
-/* Moins que l'écart et la cible (44 px, 52 en mode zone) : rien plutôt qu'une loupe rognée. */
+/* Moins que l'écart et la cible (44 px) : rien plutôt qu'une loupe rognée. */
 @container (width < 3.75rem) {
   .recherche-entete-bouton { display: none; }
-}
-@container (width < 4.25rem) {
-  html[data-zone="1"] .recherche-entete-bouton { display: none; }
 }
 @container (width >= 14rem) {
   .recherche-entete-bouton { flex: 1 1 auto; width: auto; justify-content: flex-start; padding: 0 0.875rem; }
@@ -1683,7 +1680,7 @@ button.ar-groupe { cursor: pointer; }
 /* « À faire » en grille de pastilles (question 167, choix c, 10/12/2026). Sur
    écran tactile ou étroit, chaque ligne gardait sa cible de 44 px (question
    139) pour un libellé d'une ligne : 25 px de vide par ligne. Deux colonnes de
-   pastilles, libellé court et compteur, cibles inchangées (52 px en mode zone) ;
+   pastilles, libellé court et compteur, cibles inchangées (44 px) ;
    le nom lu et la recherche gardent le libellé entier. À la souris, sur poste
    large, la liste resserrée de 32 px reste. */
 .ar-court { display: none; }
@@ -1720,12 +1717,15 @@ button.ar-groupe { cursor: pointer; }
     padding-left: calc(5px + var(--ar-marge) + 0.5rem);
   }
   /* Champ de 228 px : la réserve de 3,5 rem laissée au raccourci tronquait
-     l'invite (« Rechercher un écra »). 1,625 rem suffisent à « ⌘K ». En mode
-     zone, le raccourci est masqué et la réserve tombe à 0,75 rem ; l'invite,
-     en 18 px, y perd encore ses points de suspension : Chrome garde la place
-     du bouton d'effacement, même champ vide. */
+     l'invite (« Rechercher un écra »). 1,625 rem suffisent à « ⌘K ». */
   .ar-recherche input { padding-right: 1.625rem; }
-  html[data-zone="1"] .ar-recherche input { padding-right: 0.75rem; }
+}
+/* « ⌘K » masqué au pointeur tactile, pour tous (question 180, choix a) : une
+   aide clavier n'a rien à faire sur un écran qu'on touche. La réserve du champ
+   tombe à 0,75 rem. */
+@media (pointer: coarse) {
+  .ar-raccourci { display: none; }
+  .ar-recherche input { padding-right: 0.75rem; }
 }
 
 @media (max-width: 61.9375rem) {
@@ -1884,7 +1884,7 @@ button.ar-groupe { cursor: pointer; }
      de la case. À parts égales, « Je ne sais pas » passait sur quatre lignes
      et chaque choix devenait un disque de 100 px, rogné par le cadre. Le choix
      retenu se remplit ; la case, masquée, garde le clavier et le lecteur
-     d'écran. Hauteur : la cible tactile, 44 px, 52 en mode zone. */
+     d'écran. Hauteur : la cible tactile, 44 px. */
   .proposition .jugement { width: 100%; gap: 0.375rem; }
   .proposition .jugement label {
     position: relative;
@@ -1901,9 +1901,6 @@ button.ar-groupe { cursor: pointer; }
     color: var(--marque-contraste);
   }
   .proposition .jugement label:has(input:focus-visible) { outline: 3px solid var(--marque); outline-offset: 2px; }
-  /* Mode zone à 320 px (relecture du lot 2, 09/12/2026) : en 18 px, « Je ne sais pas » sortait de 5 px de la page ;
-     le libellé passe à la ligne dans sa pastille plutôt que de déborder. */
-  html[data-zone="1"] .proposition .jugement label { white-space: normal; text-align: center; line-height: 1.15; }
 }
 
 /* =============================================================================
@@ -1950,7 +1947,6 @@ button.ar-groupe { cursor: pointer; }
   .acces-rapide,
   .bouton-menu,
   .recherche-entete,
-  .bouton-zone,
   .fil-habilitation,
   .bouton { display: none !important; }
 
@@ -2571,7 +2567,7 @@ details.sources li { font-size: var(--taille-14); line-height: 1.5; max-width: n
 
 @media print {
   .nav-admin, .signaler, .sommaire, .rail, .visite-voile,
-  .acces-rapide, .ar-voile, .bouton-zone, .fil-habilitation { display: none !important; }
+  .acces-rapide, .ar-voile, .fil-habilitation { display: none !important; }
 }
 
 /* ── listes de cases (profils d'un module ou d'un document) ───────────────── */
@@ -3089,8 +3085,9 @@ body.a-selection .retour-haut { bottom: calc(var(--hauteur-selection, 9rem) + 1.
 .synthese-image { display: block; max-width: 100%; height: auto; border: 1px solid var(--bord); border-radius: var(--rayon-sm); }
 
 /* =============================================================================
- * Paquet A (21/09/2026) — compteurs d'attente, fil d'habilitation, mode zone,
- * entrée de page. Voir `docs/ACCES-RAPIDE.md` et `docs/DECISIONS.md`.
+ * Paquet A (21/09/2026) — compteurs d'attente, fil d'habilitation, entrée de
+ * page. Le mode zone est supprimé (question 169). Voir `docs/ACCES-RAPIDE.md`
+ * et `docs/DECISIONS.md`.
  * ========================================================================== */
 
 /* ── liste à ranger : ordonnancement (question 55) ───────────────────────── */
@@ -3232,62 +3229,6 @@ a.fil-etape:hover { border-color: var(--marque); }
   .fil-etape:not(.fil-etape--courante) .libelle { display: none; }
 }
 
-/* ── mode zone : travail sous isolateur, gants, visière ──────────────────── */
-/* Ce n'est pas un réglage d'accessibilité de plus : c'est le contexte d'usage
-   réel de la tablette en zone d'atmosphère contrôlée. Les cibles passent de
-   44 à 52 px et le corps de 16 à 18 px. Mémorisé sur le poste seulement, et
-   ne désigne personne. */
-html[data-zone="1"] { --cible: 52px; --cible-large: 56px; }
-html[data-zone="1"] body { font-size: 18px; }
-/* Composants agrandis en mode zone (question 130, choix b) : la liste, tenue
-   ici seulement. Le corps à 18 px n'atteint pas ce qui est écrit en jetons
-   (rem, base 16 px) ; on hausse donc d'un cran les trois tailles de texte
-   dans ces composants et leur contenu : 14 → 16, 16 → 18, 19 → 21 px. Les
-   titres (h1, h2) et la mise en page ne changent pas. Un composant de
-   l'apprenant ajouté plus tard doit entrer dans cette liste ; le parcours de
-   bout en bout vérifie ceux qu'il traverse. */
-html[data-zone="1"] :is(
-  /* propositions de quiz */
-  .option, .proposition, .sequence, .champ--rang, .texte-a-trous,
-  /* pastilles : état d'un module, corrigé, questions de la barre */
-  .pastille-etat, .etiquette--correct, .etiquette--incorrect, .pastilles-questions,
-  /* légendes */
-  .legende, .schema-legendes, .question-bareme, .question-avertissement, .question-numero,
-  /* autres textes de l'évaluation */
-  .passation, .question-enonce, .vignette, .choix-difficulte, .barre-passation,
-  .recap, .resultat-entete, .correction, .propositions-corrigees, .justif-proposition, .signaler
-) {
-  --taille-14: 1rem;
-  --taille-16: 1.125rem;
-  --taille-19: 1.3125rem;
-}
-html[data-zone="1"] .rail a,
-html[data-zone="1"] .ar-item,
-html[data-zone="1"] .ar-groupe,
-html[data-zone="1"] .ar-repli,
-html[data-zone="1"] details.rail-groupe > summary { min-height: var(--cible); }
-html[data-zone="1"] .option { min-height: 60px; }
-html[data-zone="1"] .ar-raccourci { display: none; }
-.bouton-zone {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  min-height: var(--cible);
-  padding: 0 0.625rem;
-  border: 1px solid var(--bord);
-  border-radius: var(--rayon-sm);
-  background: #ffffff;
-  color: var(--texte);
-  font-size: var(--taille-14);
-  font-weight: 600;
-  cursor: pointer;
-}
-.bouton-zone[aria-pressed="true"] {
-  background: var(--marque);
-  border-color: var(--marque);
-  color: var(--marque-contraste);
-}
-
 /* ── entrée de page ──────────────────────────────────────────────────────── */
 /* Un fondu court à chaque changement de chemin, au lieu du saut blanc. Ce
    n'est pas l'API View Transitions : elle demanderait le drapeau expérimental
@@ -3305,7 +3246,7 @@ html[data-zone="1"] .ar-raccourci { display: none; }
 /* ── survol sur écran tactile ────────────────────────────────────────────── */
 /* Sans pointeur, l'état de survol « colle » après un appui : il reste peint
    et désigne une cible que le doigt a déjà quittée. On rend à ces éléments
-   leur aspect de repos. Valable partout, pas seulement en mode zone. */
+   leur aspect de repos. */
 @media (hover: none) {
   .rail a:hover { background: transparent; }
   .rail a[aria-current="page"]:hover { background: var(--marque-clair); }
@@ -3391,7 +3332,6 @@ html[data-zone="1"] .ar-raccourci { display: none; }
   .logos img.hdv { height: 26px; }
   .logos img.pharmaco { height: 40px; }
   .entete-actions { flex: none; gap: 0.375rem; }
-  .bouton-zone { padding: 0 0.5rem; }
   .bouton-quitter { padding: 0 0.75rem; }
 }
 @media (max-width: 24rem) {
@@ -3426,8 +3366,8 @@ html[data-zone="1"] .ar-raccourci { display: none; }
 
 /* Écran tactile, quelle que soit la largeur (question 116, choix a) : une
    seule règle. Toute commande hors du texte courant — liens de navigation,
-   boutons, summary, puces, croix de fermeture — a `var(--cible)` (44 px, 52 en
-   mode zone) de hauteur minimale dès que le pointeur est un doigt. Les liens
+   boutons, summary, puces, croix de fermeture — a `var(--cible)` (44 px) de
+   hauteur minimale dès que le pointeur est un doigt. Les liens
    dans une phrase n'y sont pas (WCAG 2.5.8) ; à la souris, les lignes
    resserrées de 32 px restent (décision du 19/09/2026). `:root` donne à la
    règle le poids d'une classe de plus : elle passe devant les hauteurs

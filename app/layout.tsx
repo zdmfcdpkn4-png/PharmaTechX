@@ -9,7 +9,6 @@ import { MenuProvider, BoutonMenu, BarreRecherche, VoletMenu } from "@/component
 import { Navigation, type GroupeRail } from "@/components/Navigation";
 import { AccesRapide, type ReprisePossible } from "@/components/AccesRapide";
 import { FilHabilitation } from "@/components/FilHabilitation";
-import { ModeZone } from "@/components/ModeZone";
 import { PageAnimee } from "@/components/PageAnimee";
 import { VoletConnexion } from "@/components/VoletConnexion";
 import { IndicateurNavigation } from "@/components/IndicateurNavigation";
@@ -125,7 +124,7 @@ export default async function RootLayout({
   // Menu du poste (question 129, choix a, 08/12/2026) : ce qui sert au quiz. L'accueil (ses modules en pastilles,
   // question 109), « Mes résultats » (/, qui réunit « Ma progression » et « Mes évaluations », question 127),
   // les Repères en une entrée, et « Vos données », à un geste de chaque écran (décision RGPD du 22/09/2026). Pas de
-  // barre de recherche ; Mode zone et Quitter restent. Le mode test a le même menu (question 142, choix a) : sa
+  // barre de recherche ; Quitter reste (le mode zone est supprimé, question 169). Le mode test a le même menu (question 142, choix a) : sa
   // sortie, « Terminer le test », est dans le bandeau de chaque page, et l'interrupteur de l'administration en
   // tête du volet. Le tutorat et l'administration gardent le leur.
   const vue = vueDeLAgent(session, baseConfiguree());
@@ -351,7 +350,6 @@ export default async function RootLayout({
               </Link>
 
               <div className="entete-actions">
-                <ModeZone />
                 {session ? (
                   <form action={actionDeconnexion}>
                     {/* Sous 62 rem, le bouton ne dit plus que « Quitter » : le
