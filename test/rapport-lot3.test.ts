@@ -103,8 +103,8 @@ test("question 111 : page 1 de synthèse (en-tête, statut, décision, identific
   assert.ok(page1.includes("✓ juste") && page1.includes("½ partiel") && page1.includes("✗ faux") && page1.includes("✗ élim."));
   assert.ok(page1.includes("<sup>E</sup>") && page1.includes("<sup>RO</sup>"));
   assert.ok(page1.includes("Échec sur une question éliminatoire : n° 4."));
-  // L'identification sur deux lignes.
-  assert.equal(compter(page1.slice(page1.indexOf('class="ident"'), page1.indexOf("</table>", page1.indexOf('class="ident"'))), "<tr>"), 2);
+  // L'identification sur une ligne (question 177, choix a ; elle en avait deux).
+  assert.equal(compter(page1.slice(page1.indexOf('class="ident"'), page1.indexOf("</table>", page1.indexOf('class="ident"'))), "<tr>"), 1);
   // Les lignes scellées et le tableau par question passent en annexe.
   assert.ok(!page1.includes("Synthèse par question") && annexe.includes("Synthèse par question"));
   assert.ok(!page1.includes("jugés par") && annexe.includes("Caches des schémas à découvrir jugés par"));
@@ -142,8 +142,9 @@ test("question 119 : une phrase de statut, objets de visa courts, légende au li
   // La légende explique éliminatoire, réservée et obligatoire.
   const legende = page1.slice(page1.indexOf('class="legende-pastilles"'));
   assert.match(legende, /éliminatoire : une erreur invalide le critère/);
-  assert.match(legende, /réservée à l'évaluation, jamais posée en entraînement/);
-  assert.match(legende, /obligatoire, posée à chaque évaluation qui peut conclure/);
+  // Resserrée sur deux lignes (question 177, choix a).
+  assert.match(legende, /réservée à l'évaluation/);
+  assert.match(legende, /obligatoire, posée à chaque évaluation/);
   // Conservation une fois, en annexe ; numéro une fois en tête de page 1.
   assert.equal(compter(html, "Rapport enregistré par l'application"), 1);
   assert.ok(annexe.includes("Rapport enregistré par l'application"));
@@ -171,7 +172,10 @@ test("question 125 : en-tête complet en page 1, une ligne en annexe ; pied réd
   const html = individuel();
   const { page1, annexe } = parts(html);
   assert.ok(page1.includes('<img class="pharmaco-p"') && page1.includes("Rapport d'évaluation des connaissances — fiche d'habilitation, chapitre III"));
-  assert.ok(!page1.includes("<thead><tr><td>"), "la page 1 ne répète pas d'en-tête");
+  // Question 177 (choix a) : une page de repli de la synthèse reçoit l'en-tête d'une ligne de l'annexe (thead),
+  // que l'en-tête complet recouvre sur la page 1.
+  assert.ok(page1.includes('<thead><tr><td>\n    <div class="entete-annexe">'), "l'en-tête d'une ligne, pour une page de repli");
+  assert.ok(page1.includes("RAP-2026-0042 — suite de la synthèse"));
   const enteteAnnexe = annexe.slice(annexe.indexOf("<thead>"), annexe.indexOf("</thead>"));
   assert.ok(enteteAnnexe.includes("<strong>Annexe — RAP-2026-0042</strong>") && enteteAnnexe.includes("édité le"));
   assert.ok(!enteteAnnexe.includes("chapitre III"), "une ligne");

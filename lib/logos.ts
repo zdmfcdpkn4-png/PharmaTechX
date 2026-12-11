@@ -43,3 +43,28 @@ export function logosIncorpores(): Promise<LogosRapport> {
   })();
   return cache;
 }
+
+/** Fichier de la police embarquée par le rapport (question 189, choix a) : Inter, sous-ensemble latin, graisse variable. */
+export const FICHIER_POLICE_RAPPORT = "polices/inter/inter-latin-wght-normal.woff2";
+
+let cachePolice: Promise<string | undefined> | null = null;
+
+/**
+ * Inter latin en data URI (question 189, choix a, 11/12/2026), comme les logos
+ * (question 20) : un rapport imprimé hors du site, sur un poste sans Aptos ni
+ * Inter, garde la police dans laquelle sa mise en page a été mesurée. 48 256
+ * octets, ≈ 64 Ko une fois encodés. Illisible, la police est omise et le rendu
+ * retombe sur l'adresse du fichier ; la lecture est retentée au rendu suivant.
+ */
+export function policeIncorporee(): Promise<string | undefined> {
+  cachePolice ??= (async () => {
+    try {
+      const octets = await readFile(path.join(process.cwd(), "public", FICHIER_POLICE_RAPPORT));
+      return `data:font/woff2;base64,${octets.toString("base64")}`;
+    } catch {
+      cachePolice = null;
+      return undefined;
+    }
+  })();
+  return cachePolice;
+}

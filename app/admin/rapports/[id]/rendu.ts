@@ -7,7 +7,7 @@ import { dataUri, lireSignature } from "@/lib/signatures";
 import type { EditionRapport } from "@/lib/registre";
 import { construireRapport, type VisaRapport } from "@/lib/rapport";
 import { miseEnServiceDuRapport } from "@/lib/statut";
-import { logosIncorpores } from "@/lib/logos";
+import { logosIncorpores, policeIncorporee } from "@/lib/logos";
 
 /**
  * Rendu HTML autoportant d'un rapport enregistré : décision (verdict brut,
@@ -52,6 +52,8 @@ export async function rendreRapportEnregistre(r: RapportComplet, edition?: Editi
       miseEnService: miseEnServiceDuRapport(r.mise_en_service, r.emis_le, miseEnService()),
       dateEdition: edition?.le ?? new Date(r.emis_le),
       logos: await logosIncorpores(),
+      // Question 189 (choix a) : Inter latin embarquée, comme les logos.
+      police: await policeIncorporee(),
       decision: {
         decision: ctx.decision,
         verdictFinal: ctx.verdictFinal,

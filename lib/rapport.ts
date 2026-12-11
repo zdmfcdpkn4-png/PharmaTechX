@@ -12,6 +12,7 @@ import { MENTION_ESSAI } from "./essai";
 import { mentionValidation } from "../content/fiches";
 import { libelleCible, libelleEcartees } from "../content/cible";
 import type { SyntheseDocument } from "../content/types";
+import { TEXTE_ETABLISSEMENT } from "../content/etablissement";
 
 /**
  * Rapport d'évaluation — document A4 imprimable, repris de la maquette
@@ -91,6 +92,12 @@ export interface OptionsRapport {
    * le fichier reste lisible hors du site. Absents, l'adresse `baseUrl` sert.
    */
   logos?: { hdv?: string; pharmaco?: string; pharmacoP?: string };
+  /**
+   * Inter latin, graisse variable, en data URI (question 189, choix a) : le
+   * rapport s'imprime dans la police où sa mise en page a été mesurée, même
+   * hors du site. Absente, l'adresse du fichier sous `baseUrl` sert.
+   */
+  police?: string;
   conservation?: "aucune" | "pseudonyme";
   dureeConservationMois?: number | null;
   /** Date d'édition, sinon maintenant. */
@@ -264,12 +271,26 @@ function pastilles(r: ResultatRapport, exclues: Map<string, string>): string {
     .join("")}</ol>`;
 }
 
-/** Légende des pastilles : elle remplace la notice du détail (question 119), marques comprises. */
+/**
+ * Légende des pastilles en deux lignes (question 177, choix a) : les états sur
+ * la première, les marques sur la seconde. Elle remplace la notice du détail
+ * (question 119) ; « juste » et « faux » se lisent seuls.
+ */
+export const LEGENDE_ETATS: Record<EtatPastille, string> = {
+  juste: "",
+  partiel: "une partie des points",
+  faux: "",
+  elim: "éliminatoire en échec, critère non acquis",
+  exclue: "hors du calcul",
+};
+export const LEGENDE_MARQUES =
+  "<strong>E</strong> éliminatoire : une erreur invalide le critère · <strong>R</strong> réservée à l'évaluation · <strong>O</strong> obligatoire, posée à chaque évaluation · détail en annexe.";
+
 function legendePastilles(): string {
   const etats = (Object.keys(PASTILLES) as EtatPastille[])
-    .map((e) => `<strong>${e === "exclue" ? "<s>exclue</s>" : `${PASTILLES[e].symbole} ${PASTILLES[e].mot}`}</strong> ${PASTILLES[e].legende}`)
-    .join(" ; ");
-  return `<p class="legende-pastilles">${etats}. <strong>E</strong> éliminatoire : une erreur invalide le critère ; <strong>R</strong> réservée à l'évaluation, jamais posée en entraînement ; <strong>O</strong> obligatoire, posée à chaque évaluation qui peut conclure. Détail en annexe.</p>`;
+    .map((e) => `<strong>${e === "exclue" ? "<s>exclue</s>" : `${PASTILLES[e].symbole} ${PASTILLES[e].mot}`}</strong>${LEGENDE_ETATS[e] ? ` ${LEGENDE_ETATS[e]}` : ""}`)
+    .join(" · ");
+  return `<p class="legende-pastilles"><span>${etats}</span><span>${LEGENDE_MARQUES}</span></p>`;
 }
 
 // ──────────────────────────────────────────────────────────────── visas
@@ -580,6 +601,7 @@ export function construireRapport(
   const logoHdv = options.logos?.hdv ?? `${base}/hdv.png`;
   const logoPharmaco = options.logos?.pharmaco ?? `${base}/pharmaco-web.png`;
   const logoPharmacoP = options.logos?.pharmacoP ?? `${base}/pharmaco-p.png`;
+  const police = options.police ?? `${base}/polices/inter/inter-latin-wght-normal.woff2`;
 
   // ── page 1 : synthèse (questions 111, 119, 124, 125, 131)
   const pseudonyme = options.conservation === "pseudonyme";
@@ -588,10 +610,10 @@ export function construireRapport(
     : pseudonyme
       ? '<span class="aide">à compléter à la main, d\'après la correspondance tenue par le pharmacien responsable</span>'
       : '<span class="aide">à renseigner par l\'apprenant</span>';
+  // Identification sur une ligne (question 177, choix a) : agent, nom, fonction côte à côte.
   const identification = `<table class="ident">
     <tbody>
-      <tr>${entete.identifiant ? `<td class="q">Identifiant d'agent</td><td class="id"><strong class="mono">${echapper(entete.identifiant)}</strong></td>` : ""}<td class="q">Nom et prénom</td><td${entete.identifiant ? "" : ' colspan="3"'}>${nomCellule}</td></tr>
-      <tr><td class="q">Fonction et unité</td><td colspan="3">${entete.qualite ? echapper(entete.qualite) : '<span class="aide">préparateur en pharmacie, interne, pharmacien — unité de production</span>'}${entete.parcours ? ` <span class="petit">· parcours : ${echapper(entete.parcours)}</span>` : ""}</td></tr>
+      <tr>${entete.identifiant ? `<td class="q">Identifiant d'agent</td><td class="id"><strong class="mono">${echapper(entete.identifiant)}</strong></td>` : ""}<td class="q">Nom et prénom</td><td class="nom">${nomCellule}</td><td class="q">Fonction et unité</td><td class="fonction">${entete.qualite ? echapper(entete.qualite) : '<span class="aide">préparateur en pharmacie, interne, pharmacien — unité de production</span>'}${entete.parcours ? ` <span class="petit">· parcours : ${echapper(entete.parcours)}</span>` : ""}</td></tr>
     </tbody>
   </table>`;
 
@@ -608,33 +630,53 @@ export function construireRapport(
 
   // Plusieurs critères (question 131, choix c) : une synthèse commune, chaque critère avec son verdict,
   // son score, son seuil et sa rangée de pastilles ; une seule zone de signatures ; puis les annexes.
-  const corpsSynthese = plusieurs
-    ? `<h1>Rapport de session — ${resultats.length} critères</h1>
-    <p class="statut-p1"><strong>${PHRASE_STATUT_RAPPORT}.</strong> Procédure ${procedure}.</p>
-    ${identification}
-    ${resultats
-      .map(
-        (r, i) => `<section class="critere-synthese">
+  // Règle de repli (question 177, choix a) : la fin de la synthèse — le dernier critère, ou la rangée de
+  // pastilles d'un rapport individuel — et sa légende ne quittent jamais les visas (`.fin-page1`, insécable) :
+  // au-delà de la page, ils passent ensemble en page 2, jamais les visas seuls.
+  const blocCritere = (r: ResultatRapport, i: number) => `<section class="critere-synthese">
       <h2>${lettre(i)}. ${r.critereId ? `Critère ${echapper(r.critereId)} — ` : ""}${echapper(r.moduleTitre)}</h2>
       ${parts[i].contexteCompact}
       ${parts[i].cadreCompact}
       ${parts[i].pastilles}
-    </section>`,
-      )
-      .join("")}
-    ${legendePastilles()}`
+    </section>`;
+  const debutSynthese = plusieurs
+    ? `<h1>Rapport de session — ${resultats.length} critères</h1>
+    <p class="statut-p1"><strong>${PHRASE_STATUT_RAPPORT}.</strong> Procédure ${procedure}.</p>
+    ${identification}
+    ${resultats.slice(0, -1).map(blocCritere).join("")}`
     : `<h1>${echapper(resultats[0]?.moduleTitre ?? "")}</h1>
     ${parts[0]?.contexte ?? ""}
     <p class="statut-p1"><strong>${PHRASE_STATUT_RAPPORT}.</strong> Procédure ${procedure}.</p>
     ${parts[0]?.cadre ?? ""}
-    ${identification}
-    <h2>Résultat par question</h2>
+    ${identification}`;
+  const finSynthese = plusieurs
+    ? `${blocCritere(resultats[resultats.length - 1], resultats.length - 1)}
+    ${legendePastilles()}`
+    : `<h2>Résultat par question</h2>
     ${parts[0]?.pastilles ?? ""}
     ${legendePastilles()}`;
 
+  // En-tête d'une ligne, celui de l'annexe (questions 125 et 163) ; logo HdV à 10 mm de haut, 5 mm de blanc
+  // autour (question 186, choix a). `libelle` dit de quelle page il est la tête.
+  const enTeteUneLigne = (libelle: string, alt: string) => `<div class="entete-annexe">
+      <img class="hdv" src="${logoHdv}" alt="Hôpitaux de Vendée">
+      <img class="pharmaco" src="${logoPharmaco}" alt="${alt}">
+      <strong>${libelle}</strong>
+      <span class="date">édité le ${echapper(date)}</span>
+      <img class="pharmaco-p" src="${logoPharmacoP}" alt="">
+    </div>`;
+  const reference = options.numero ? echapper(options.numero) : echapper(titre.replace(/^Rapport d'évaluation — /, ""));
+
+  // Page 1. Toute page de repli de la synthèse reçoit l'en-tête d'une ligne de l'annexe (question 177, choix a) :
+  // il est l'en-tête répété de la table (thead) ; sur la page 1 même, l'en-tête complet le recouvre
+  // (`.tete-page1`, opaque, remonté de la hauteur fixe du thead).
   const page1 = `<table class="page page1">
+  <thead><tr><td>
+    ${enTeteUneLigne(`${reference} — suite de la synthèse`, "Pharmacotechnie")}
+  </td></tr></thead>
   <tfoot><tr><td>${pied}</td></tr></tfoot>
   <tbody><tr><td>
+    <div class="tete-page1">
     ${bandeauTest}
     ${bandeauEssai}
     <div class="entete-page">
@@ -642,12 +684,19 @@ export function construireRapport(
       <span class="sep"></span>
       <img class="pharmaco" src="${logoPharmaco}" alt="Pharmacotechnie — unité de production des chimiothérapies">
       <div class="t"><strong>CHD Vendée — Pharmacie à usage intérieur, unité de pharmacotechnie</strong><span>Rapport d'évaluation des connaissances — fiche d'habilitation, chapitre III</span></div>
-      <span class="ref">${options.numero ? `<strong>${echapper(options.numero)}</strong><br>` : ""}édité le ${echapper(date)}</span>
-      <img class="pharmaco-p" src="${logoPharmacoP}" alt="">
+      <span class="ref">${options.numero ? `<strong class="mono">${echapper(options.numero)}</strong><br>` : ""}édité le ${echapper(date)}</span>
+      <div class="coin">
+        <span class="chd" title="Emplacement du logo de l'établissement">${echapper(TEXTE_ETABLISSEMENT)}</span>
+        <img class="pharmaco-p" src="${logoPharmacoP}" alt="">
+      </div>
     </div>
     <p class="sur-titre">Étape 2 sur 6 — évaluation des connaissances</p>
-    ${corpsSynthese}
+    </div>
+    ${debutSynthese}
+    <div class="fin-page1">
+    ${finSynthese}
     ${tableauVisas(options.visas ?? [], options.empreinte)}
+    </div>
   </td></tr></tbody>
 </table>`;
 
@@ -655,13 +704,7 @@ export function construireRapport(
   // hauteur réduite commune (question 163, choix b), le second logo d'unité à l'extrémité droite comme en page 1.
   const annexe = `<table class="page annexe">
   <thead><tr><td>
-    <div class="entete-annexe">
-      <img class="hdv" src="${logoHdv}" alt="Hôpitaux de Vendée">
-      <img class="pharmaco" src="${logoPharmaco}" alt="Pharmacotechnie">
-      <strong>Annexe — ${options.numero ? echapper(options.numero) : echapper(titre.replace(/^Rapport d'évaluation — /, ""))}</strong>
-      <span class="date">édité le ${echapper(date)}</span>
-      <img class="pharmaco-p" src="${logoPharmacoP}" alt="">
-    </div>
+    ${enTeteUneLigne(`Annexe — ${reference}`, "Pharmacotechnie")}
   </td></tr></thead>
   <tfoot><tr><td>${pied}</td></tr></tfoot>
   <tbody><tr><td>
@@ -677,6 +720,8 @@ export function construireRapport(
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${echapper(titre)}</title>
 <style>
+  /* Inter latin, graisse variable, embarquée (question 189, choix a) : Aptos garde la tête de la pile. */
+  @font-face { font-family: "Inter"; font-style: normal; font-weight: 100 900; font-display: block; src: url("${police}") format("woff2"); }
   @page { size: A4; margin: 12mm 14mm 12mm; }
   * { box-sizing: border-box; }
   html { background: #f0f2f4; }
@@ -686,30 +731,39 @@ export function construireRapport(
   table.page > thead > tr > td, table.page > tfoot > tr > td, table.page > tbody > tr > td { padding: 0; border: 0; vertical-align: top; }
   thead { display: table-header-group; }
   tfoot { display: table-footer-group; }
-  /* Page 1 : en-tête complet (question 125). */
+  /* Page 1 : en-tête complet (question 125). Logo HdV à 10 mm de haut, minimum de la charte, et 5 mm de
+     blanc autour (question 186, choix a) : la marge de la page au-dessus et à gauche, 5 mm jusqu'au filet
+     et jusqu'au trait de séparation. Il n'allonge pas le bandeau : celui-ci prend déjà la hauteur du coin
+     de droite (question 177, page 1 compacte). */
   .entete-page { display: flex; align-items: flex-end; gap: 8px 12px; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 2pt solid #E82A63; }
   .entete-page img { display: block; }
-  .entete-page img.hdv { height: 26px; }
+  .entete-page img.hdv { height: 10mm; align-self: flex-start; margin-bottom: calc(5mm - 6px); }
   .entete-page img.pharmaco { height: 48px; }
-  /* Second logo d'unité, à l'extrémité droite du bandeau (19/09/2026). 56 px et non 48 : disque à large
-     marge interne, dont la signature ne se lit qu'à partir de 72 px. */
-  .entete-page img.pharmaco-p { height: 56px; margin-left: 4px; }
-  .entete-page .sep { width: 1px; height: 26px; background: #d8dde2; }
+  .entete-page .sep { width: 1px; height: 10mm; align-self: flex-start; margin-left: calc(5mm - 12px); background: #d8dde2; }
   .entete-page .t { flex: 1 1 auto; min-width: 0; font-size: 9.5pt; line-height: 1.3; }
   .entete-page .t strong { display: block; }
   .entete-page .t span { color: #566370; font-size: 9pt; }
-  /* La référence peut passer à la ligne (question 125). */
-  .entete-page .ref { flex: 0 1 auto; margin-left: auto; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 8pt; color: #566370; text-align: right; }
+  /* La référence peut passer à la ligne (question 125) ; police du texte, le numéro seul en chasse fixe,
+     parce qu'il se recopie (question 190). */
+  .entete-page .ref { flex: 0 1 auto; margin-left: auto; font-size: 8pt; color: #566370; text-align: right; }
   .entete-page .ref strong { color: #16202a; font-size: 9.5pt; }
-  /* Annexe : une ligne (question 125) ; les trois logos de la page 1 à une hauteur réduite commune, 22 px
-     (question 163, choix b) — celle qu'avait déjà le logo de l'unité : l'en-tête ne grandit pas, et en A4
-     logos, numéro et date tiennent sur une ligne. */
-  .entete-annexe { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding-bottom: 4px; margin-bottom: 8px; border-bottom: 1pt solid #E82A63; font-size: 9pt; }
+  /* Coin de l'établissement (question 187, choix a) : le logo du CHD Vendée en haut à droite, le monogramme
+     « P » dessous. Faute de fichier, l'emplacement porte le nom, sans imitation du logo. */
+  .entete-page .coin { display: flex; flex-direction: column; align-items: center; gap: 2px; margin-left: 4px; }
+  .entete-page .chd { font-size: 9pt; font-weight: 700; line-height: 1.2; color: #005586; white-space: nowrap; }
+  .entete-page img.pharmaco-p { height: 40px; }
+  /* Annexe, et toute page de repli de la synthèse : une ligne (questions 125, 163, 177). Logo HdV à 10 mm,
+     5 mm de blanc jusqu'au filet et jusqu'au logo voisin (question 186) ; les deux logos d'unité gardent la
+     hauteur commune de 22 px (question 163). Hauteur fixe : la page 1 en recouvre l'exemplaire du haut. */
+  .entete-annexe { display: flex; align-items: center; gap: 4px 10px; height: 16mm; padding-bottom: 5mm; margin-bottom: 2mm; border-bottom: 1pt solid #E82A63; font-size: 9pt; overflow: hidden; }
   .entete-annexe img { display: block; height: 22px; }
+  .entete-annexe img.hdv { height: 10mm; margin-right: calc(5mm - 10px); }
   .entete-annexe .date { margin-left: auto; color: #566370; font-size: 8.5pt; }
+  .tete-page1 { position: relative; z-index: 1; margin-top: -18mm; background: #fff; }
   .pied-page { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; align-items: baseline; padding-top: 6px; margin-top: 10px; border-top: 1px solid #d8dde2; font-size: 8.5pt; line-height: 1.35; color: #566370; }
   .pied-page strong { color: #16202a; }
-  .sur-titre { margin: 0 0 2px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 9pt; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #b41f4d; }
+  /* Sur-titre en police du texte, demi-gras, capitales espacées (question 190) ; rose foncé, petit texte (191). */
+  .sur-titre { margin: 0 0 2px; font-size: 9pt; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #b41f4d; }
   h1 { margin: 0 0 3px; font-size: 18pt; line-height: 1.15; letter-spacing: -.01em; color: #005586; }
   h2 { margin: 8px 0 4px; font-size: 12pt; line-height: 1.25; color: #005586; }
   h3 { margin: 12px 0 5px; font-size: 11pt; line-height: 1.25; color: #005586; }
@@ -727,13 +781,16 @@ export function construireRapport(
   .ident { margin-top: 6px; }
   .ident td, .synthese td, .synthese th, .visas td, .visas th, .legendes td, .legendes th { padding: 5px 8px; border: 1px solid #d8dde2; vertical-align: top; font-size: 10.5pt; }
   .ident td { height: 8mm; font-size: 10pt; }
+  /* Identification sur une ligne (question 177) : intitulés étroits, nom et fonction se partagent le reste. */
+  .ident td.q { width: 1%; }
+  .ident .aide { font-size: 9pt; }
   .visas td { padding: 4px 6px; font-size: 9.5pt; line-height: 1.3; }
   .ident td.q, .visas td.q { background: #f0f2f4; font-weight: 600; }
-  .ident td.q { width: 19%; }
-  .ident td.id { width: 14%; white-space: nowrap; }
+  .ident td.id { width: 1%; white-space: nowrap; }
   .synthese th, .legendes th { text-align: left; background: #005586; color: #fff; font-size: 8.5pt; letter-spacing: .04em; text-transform: uppercase; border-color: #005586; }
   .visas th { text-align: left; background: #f0f2f4; font-size: 9pt; letter-spacing: .04em; text-transform: uppercase; }
-  .visas td.vide { height: 40px; }
+  /* Cases de visa de 30 px, 8 mm (question 177, choix a). */
+  .visas td.vide { height: 30px; }
   .visas img.signature { display: block; max-height: 36px; max-width: 160px; margin-bottom: 2px; }
   .visas .petit { font-size: 8pt; }
   .note-visas { margin: 3px 0 0; font-size: 8.5pt; line-height: 1.3; color: #566370; }
@@ -752,7 +809,9 @@ export function construireRapport(
   .p-elim { color: #fff; background: #99271f; border-color: #99271f; }
   .p-elim .n { color: #fff; }
   .p-exclue { color: #566370; border-style: dashed; }
-  .legende-pastilles { margin: 2px 0 0; font-size: 8.5pt; line-height: 1.35; color: #566370; }
+  /* Deux lignes : les états, puis les marques (question 177). */
+  .legende-pastilles { margin: 2px 0 0; font-size: 8pt; line-height: 1.35; color: #566370; }
+  .legende-pastilles > span { display: block; }
   .legende-pastilles strong { color: #16202a; }
   .critere-synthese { margin-top: 6px; padding-top: 4px; border-top: 1px solid #d8dde2; }
   .critere-synthese h2 { margin: 2px 0 1px; font-size: 11pt; }
@@ -821,6 +880,8 @@ export function construireRapport(
     table.annexe { margin-top: 0; break-before: page; }
     .nouvelle-page { break-before: page; }
     .bloc-visas, .verdict, .ident, .critere-synthese, .visas tr, .synthese tr, .legendes tr { break-inside: avoid; }
+    /* Question 177 (choix a) : le dernier critère (ou la rangée de pastilles) et sa légende accompagnent les visas. */
+    .fin-page1 { break-inside: avoid; }
     .detail-tete, .enonce, h2, h3 { break-after: avoid; }
     p, li { orphans: 3; widows: 3; }
   }
@@ -848,10 +909,9 @@ export function nomFichierRapport(nom: string, numero?: string): string {
   return `rapport-evaluation-${numero ? `${numero.toLowerCase()}-` : ""}${propre}-${jour}.html`;
 }
 
-/** Logos lus depuis le site et encodés en data URI, pour un fichier téléchargé autoportant ; à défaut, leur adresse sert. */
-async function logosDepuisLeSite(origine: string): Promise<{ hdv?: string; pharmaco?: string; pharmacoP?: string }> {
-  const lire = async (nom: string): Promise<string | undefined> => {
-    try {
+/** Un fichier du site encodé en data URI ; à défaut, `undefined` et son adresse sert. */
+async function lireEnDataUri(origine: string, nom: string): Promise<string | undefined> {
+  try {
       const reponse = await fetch(`${origine}/${nom}`);
       if (!reponse.ok) return undefined;
       const blob = await reponse.blob();
@@ -861,14 +921,17 @@ async function logosDepuisLeSite(origine: string): Promise<{ hdv?: string; pharm
         lecteur.onerror = () => rejeter(lecteur.error);
         lecteur.readAsDataURL(blob);
       });
-    } catch {
-      return undefined;
-    }
-  };
+  } catch {
+    return undefined;
+  }
+}
+
+/** Logos lus depuis le site et encodés en data URI, pour un fichier téléchargé autoportant ; à défaut, leur adresse sert. */
+async function logosDepuisLeSite(origine: string): Promise<{ hdv?: string; pharmaco?: string; pharmacoP?: string }> {
   const [hdv, pharmaco, pharmacoP] = await Promise.all([
-    lire("hdv.png"),
-    lire("pharmaco-web.png"),
-    lire("pharmaco-p.png"),
+    lireEnDataUri(origine, "hdv.png"),
+    lireEnDataUri(origine, "pharmaco-web.png"),
+    lireEnDataUri(origine, "pharmaco-p.png"),
   ]);
   return {
     ...(hdv ? { hdv } : {}),
@@ -884,10 +947,14 @@ export async function telechargerRapport(
   options: OptionsRapport = {},
 ): Promise<void> {
   const origine = typeof window !== "undefined" ? window.location.origin : "";
-  const logos = origine ? await logosDepuisLeSite(origine) : {};
+  const [logos, police] = origine
+    ? await Promise.all([logosDepuisLeSite(origine), lireEnDataUri(origine, "polices/inter/inter-latin-wght-normal.woff2")])
+    : [{}, undefined];
   const html = construireRapport(entete, resultats, {
     baseUrl: origine,
     logos,
+    // Question 189 (choix a) : Inter latin embarquée, comme les logos.
+    ...(police ? { police } : {}),
     ...options,
   });
   const blob = new Blob([html], { type: "text/html;charset=utf-8" });

@@ -381,9 +381,11 @@ test("question 163 (choix b) : les trois logos de la page 1 dans l'en-tête d'un
     ["pharmaco-p", LOGOS.pharmacoP],
   ], "les trois logos, incorporés, le second logo d'unité à l'extrémité droite comme en page 1");
   for (const src of Object.values(LOGOS)) assert.ok(page1.includes(`src="${src}"`), "les mêmes qu'en page 1");
-  // Une seule hauteur pour les trois, réduite : 22 px.
+  // Une hauteur réduite commune, 22 px, pour les logos d'unité ; le logo HdV à 10 mm, minimum de la charte
+  // (question 186, choix a, qui revient sur la hauteur commune).
   assert.match(html, /\.entete-annexe img \{ display: block; height: 22px; \}/);
-  assert.doesNotMatch(html, /\.entete-annexe img\.(hdv|pharmaco|pharmaco-p) \{/, "aucune hauteur propre à un logo");
+  assert.match(html, /\.entete-annexe img\.hdv \{ height: 10mm;/);
+  assert.doesNotMatch(html, /\.entete-annexe img\.(pharmaco|pharmaco-p) \{/, "aucune hauteur propre à un logo d'unité");
   // L'en-tête est répété sur chaque page d'annexe (thead).
   assert.ok(annexe.startsWith('<table class="page annexe">\n  <thead><tr><td>\n    <div class="entete-annexe">'));
   // Sans logos incorporés, les adresses du site servent, pour les trois.
