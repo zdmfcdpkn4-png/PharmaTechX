@@ -1611,7 +1611,8 @@ Justification : cf. procédure interne.`,
   assert.equal((await ongletAccueil.textContent()).replace(/\s+/g, " ").trim(), "Accueil", "menu : « Accueil », seul");
   assert.equal(await ongletAccueil.locator(".rail-onglet-detail").count(), 0, "menu : pas de sous-titre");
   const aViserAccueil = page.locator("section[aria-labelledby='t-a-viser']");
-  assert.equal((await aViserAccueil.locator(".section-titre .compte").innerText()).trim(), "1 rapport", "accueil : un rapport à viser");
+  // Question 183 (choix a) : le titre dit ce qu'il compte, les seuls visas du pharmacien.
+  assert.equal((await aViserAccueil.locator("h2#t-a-viser").innerText()).trim(), "À viser par le pharmacien : 1", "accueil : un rapport à viser");
   assert.equal(await aViserAccueil.locator(`a[href='${new URL(urlRapport).pathname}']`).innerText(), numero, "accueil : le rapport à viser, cliquable");
   assert.equal(await page.locator("details.accueil-repli").getAttribute("open"), null, "accueil : le circuit replié");
   await page.goto(BASE + "/admin/pilotage");
@@ -2902,7 +2903,8 @@ Justification : justification deux.`;
   for (const b of boites) assert.ok(b.height >= 44, `question 167 : cible de 44 px au moins (${b.height})`);
   assert.equal(await page.locator(".ar-zone--faire .ar-libelle").first().isVisible(), false, "question 167 : libellé entier caché à l'écran");
   assert.equal((await page.locator(".ar-zone--faire .ar-court").first().innerText()).trim(), "À viser", "question 167 : libellé court");
-  assert.match(await pastillesFaire.first().getAttribute("aria-label"), /^Rapports à viser, /, "question 167 : le nom lu garde le libellé entier");
+  // Question 183 : le libellé entier dit ce qu'il compte, les visas du tuteur et du pharmacien.
+  assert.match(await pastillesFaire.first().getAttribute("aria-label"), /^Rapports à viser \(tuteur et pharmacien\), /, "question 167 : le nom lu garde le libellé entier");
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), 0, "question 167 : aucun débord");
   await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -4754,8 +4756,21 @@ Justification : cf. procédure interne.`,
     (n, t) => n + Number(t.trim()),
     0,
   );
+  // Question 183 (choix a) : le sur-titre compte les visas et les arbitrages en attente, les deux premiers items de
+  // « À faire », et le dit.
+  const visasEtArbitrages = await page.evaluate(() =>
+    [...document.querySelectorAll(".ar-zone--faire a.ar-item")]
+      .filter((a) => /^(Rapports à viser \(tuteur et pharmacien\)|Verdicts à arbitrer), /.test(a.getAttribute("aria-label")))
+      .reduce((n, a) => n + Number(a.querySelector(".ar-compte").textContent.trim()), 0),
+  );
   await page.keyboard.press("Escape");
   await page.waitForSelector(".acces-rapide", { state: "hidden" });
+  assert.match(
+    // textContent : le sur-titre est mis en capitales par la feuille de style.
+    (await page.locator(".accueil-titre .sur-titre").textContent()).trim(),
+    new RegExp(`· ${visasEtArbitrages === 0 ? "aucun visa ni arbitrage en attente" : `${visasEtArbitrages} en attente d'un visa ou d'un arbitrage`}$`),
+    "question 183 : le sur-titre dit ce qu'il compte",
+  );
   assert.equal(totalCircuit, totalAFaire, "le circuit compte ce que compte « À faire »");
   assert.ok(totalCircuit > 0, "des questions attendent leur vérification à cette étape");
   // Sous chaque arrêt (02/10/2026) : la ligne nomme ce que compte la pastille, et en donne le même total.
@@ -7568,6 +7583,37 @@ Source : Procédure statistiques — section 5`;
   );
   for (const absent of ["#composer", "#modules", ".recherche-modules", ".barre-badges", "#resultats > .tuiles", "main input[type=search]"]) {
     assert.equal(await pi.locator(absent).count(), 0, "« Mes résultats » sans " + absent);
+  }
+  // Question 181 (choix a) : un seul « Se détacher », le bouton ; pluriel accordé ; « Télécharger le rapport de
+  // session » en bouton secondaire ; à 390 px, les quatre tuiles de « Ma progression » en 2 × 2, mesurées ensemble.
+  {
+    const vue = pi.viewportSize();
+    await pi.setViewportSize({ width: 390, height: 844 });
+    const r = await pi.evaluate(() => {
+      const visible = (el) => el.checkVisibility();
+      const tuiles = [...document.querySelectorAll("#progression .tuiles .tuile")].map((t) => t.getBoundingClientRect());
+      return {
+        detacher: [...document.querySelectorAll("main a, main button")].filter((e) => visible(e) && /se détacher/i.test(e.textContent)).map((e) => e.tagName),
+        compte: document.querySelector("#rapport .compte").textContent.trim(),
+        nbEvaluations: document.querySelectorAll("#rapport + section.carte .ligne-rapport").length,
+        telecharger: [...document.querySelectorAll("button")].find((b) => b.textContent.trim() === "Télécharger le rapport de session")?.className,
+        colonnes: new Set(tuiles.map((t) => Math.round(t.left))).size,
+        lignes: new Set(tuiles.map((t) => Math.round(t.top))).size,
+        tuiles: tuiles.length,
+        libelles: [...document.querySelectorAll("#progression .tuile")].map((t) => [t.querySelector(".valeur").textContent.trim(), t.querySelector(".libelle").textContent.trim()]),
+        debord: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    assert.deepEqual(r.detacher, ["BUTTON"], "question 181 : un seul « Se détacher », le bouton");
+    assert.doesNotMatch(r.compte, /\(s\)/, "question 181 : pluriel accordé");
+    assert.match(r.compte, r.nbEvaluations > 1 ? /^\d+ évaluations/ : /^\d+ évaluation(?!s)/, "question 181 : « évaluation » accordé au nombre");
+    assert.match(r.telecharger, /bouton--secondaire/, "question 181 : « Télécharger le rapport de session » en bouton secondaire");
+    assert.deepEqual([r.tuiles, r.colonnes, r.lignes], [4, 2, 2], "question 181 : tuiles en 2 × 2 à 390 px");
+    for (const [valeur, libelle] of r.libelles.slice(0, 3)) {
+      assert.equal(/s$/.test(libelle.split(" ")[0]), Number(valeur) > 1, `question 181 : « ${valeur} ${libelle} » accordé`);
+    }
+    assert.equal(r.debord, 0, "question 181 : aucun débord à 390 px");
+    await pi.setViewportSize(vue);
   }
   assert.equal(await pi.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0, "poste : le programme d'un autre code n'est pas proposé");
   // Question 156 (choix b) : la vraie session de poste reste filtrée à son profil (Chimiothérapie · N1a) — le

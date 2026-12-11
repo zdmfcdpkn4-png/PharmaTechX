@@ -68,7 +68,7 @@ test("variante de l'administration (question 105) : le tutorat garde ses écrans
     ["app/admin/rapports/page.tsx", /const admin = session\?\.role === "admin";/],
     ["app/admin/rapports/[id]/page.tsx", /session\.role === "admin"/],
     ["app/admin/pilotage/page.tsx", /const admin = session\?\.role === "admin";/],
-    ["app/accueil/page.tsx", /if \(role === "admin"\) return <AccueilAdministration/],
+    ["app/accueil/page.tsx", /if \(role === "admin"\)\s*return \(\s*<AccueilAdministration/],
   ];
   for (const [f, motif] of cas) assert.match(lire(f), motif, f);
   // Le Pilotage du tutorat garde ses sections (question 132 pour l'administration seule).

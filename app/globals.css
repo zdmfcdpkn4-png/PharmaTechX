@@ -2122,6 +2122,13 @@ button.ar-groupe { cursor: pointer; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1rem; align-items: center; }
 
 .tuiles { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); }
+/* « Ma progression » (question 181, choix a) : 2 × 2 sur téléphone, au lieu
+   de quatre tuiles empilées. */
+@media (max-width: 40rem) {
+  .tuiles--deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tuiles--deux .tuile { padding: 0.75rem; }
+  .tuiles--deux .tuile .valeur { font-size: var(--taille-19); }
+}
 .tuile {
   background: var(--verre);
   backdrop-filter: var(--verre-flou);

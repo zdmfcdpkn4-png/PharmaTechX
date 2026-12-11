@@ -226,7 +226,16 @@ async function AccueilGestion({ role }: { role: "tuteur" | "admin" }) {
   });
   // Le même total que « À faire », dans l'accès rapide : mêmes comptes, même somme.
   const total = totalEnAttente(itemsAFaire(role, comptes, conservation));
-  if (role === "admin") return <AccueilAdministration total={total} conservation={conservation && base} arrets={arrets} />;
+  // Administration (question 183, choix a) : le sur-titre dit ce qu'il compte — les visas et les arbitrages
+  // en attente, deux des comptes de « À faire » (`lib/attente.ts`), sans les signalements ni les contenus à vérifier.
+  if (role === "admin")
+    return (
+      <AccueilAdministration
+        visasEtArbitrages={conservation ? comptes.rapportsAViser + comptes.verdictsAArbitrer : 0}
+        conservation={conservation && base}
+        arrets={arrets}
+      />
+    );
   const stockage = modeStockage();
   return (
     <>
@@ -261,7 +270,15 @@ async function AccueilGestion({ role }: { role: "tuteur" | "admin" }) {
  * arbitrage, comme le Pilotage ; le lien vers tous les tests ; le circuit
  * replié. Sans conservation des rapports, ni visa ni chiffres à montrer.
  */
-async function AccueilAdministration({ total, conservation, arrets }: { total: number; conservation: boolean; arrets: ArretCircuit[] }) {
+async function AccueilAdministration({
+  visasEtArbitrages,
+  conservation,
+  arrets,
+}: {
+  visasEtArbitrages: number;
+  conservation: boolean;
+  arrets: ArretCircuit[];
+}) {
   const depuis = new Date(Date.now() - JOURS_ACCUEIL * 86_400_000).toISOString();
   const [attente, comptes, modules] = conservation
     ? await Promise.all([
@@ -276,7 +293,8 @@ async function AccueilAdministration({ total, conservation, arrets }: { total: n
     <>
       <section className="panneau-titre accueil-titre">
         <p className="sur-titre">
-          {LIBELLES_ROLE.admin} · {total === 0 ? "rien en attente" : `${total} en attente`}
+          {LIBELLES_ROLE.admin} ·{" "}
+          {visasEtArbitrages === 0 ? "aucun visa ni arbitrage en attente" : `${visasEtArbitrages} en attente d'un visa ou d'un arbitrage`}
         </p>
         {/* Question 149 (choix b) : « Accueil », comme pour les autres rôles ; le contenu ne change pas. */}
         <h1>Accueil</h1>
@@ -287,11 +305,9 @@ async function AccueilAdministration({ total, conservation, arrets }: { total: n
 
       {conservation && (
         <section className="carte" aria-labelledby="t-a-viser">
+          {/* Question 183 (choix a) : le titre dit ce qu'il compte, les seuls visas du pharmacien. */}
           <div className="section-titre">
-            <h2 id="t-a-viser">À viser</h2>
-            <span className="compte">
-              {attente === null ? "—" : `${aViser.length} rapport${aViser.length > 1 ? "s" : ""}`}
-            </span>
+            <h2 id="t-a-viser">À viser par le pharmacien : {attente === null ? "—" : aViser.length}</h2>
           </div>
           {attente === null ? (
             <p className="encart encart--attention" role="status">Les rapports en attente n&apos;ont pas pu être lus.</p>

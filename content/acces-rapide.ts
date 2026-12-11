@@ -96,7 +96,9 @@ const ORDRE: Record<ProfilAcces, DefinitionItem[]> = {
     { cle: "quizAnciens", libelle: "Quiz de plus de 24 mois", href: "/admin/pilotage#anciennete", conservation: true },
   ],
   admin: [
-    { cle: "rapportsAViser", libelle: "Rapports à viser", href: "/admin/rapports", conservation: true },
+    // Le libellé dit ce qu'il compte (question 183, choix a) : les visas du tuteur et du pharmacien ; la pastille
+    // courte reste « À viser ». L'accueil de l'administration ne compte, lui, que ceux du pharmacien.
+    { cle: "rapportsAViser", libelle: "Rapports à viser (tuteur et pharmacien)", href: "/admin/rapports", conservation: true },
     { cle: "verdictsAArbitrer", libelle: "Verdicts à arbitrer", href: "/admin/rapports", conservation: true },
     { cle: "signalements", libelle: "Signalements ouverts", href: "/admin/signalements" },
     { cle: "contenusAVerifier", libelle: "Questions et fiches à vérifier", href: "/admin/questions?statut=a_verifier" },

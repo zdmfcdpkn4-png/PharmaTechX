@@ -992,7 +992,9 @@ export function TableauDeBord({
       <div className="section-titre" id="rapport">
         <h2>{identifiantRattache ? "Mes évaluations" : "Rapport de session"}</h2>
         <span className="compte">
-          {resultats.length} évaluation(s){identifiantRattache ? ` · conservées sous ${identifiantRattache}` : ""}
+          {/* Pluriel accordé (question 181, choix a) : « 1 évaluation », « 2 évaluations ». */}
+          {resultats.length} évaluation{resultats.length > 1 ? "s" : ""}
+          {identifiantRattache ? ` · conservée${resultats.length > 1 ? "s" : ""} sous ${identifiantRattache}` : ""}
         </span>
       </div>
       <section className="carte">
@@ -1040,8 +1042,15 @@ export function TableauDeBord({
             <p className="legende" style={{ alignSelf: "end", margin: 0 }}>
               {identifiantRattache ? (
                 <>
-                  Progression rattachée : les rapports s&apos;émettent sous cet identifiant.{" "}
-                  <Link href="/#progression">Se détacher</Link>.
+                  Progression rattachée : les rapports s&apos;émettent sous cet identifiant.
+                  {/* « Mes résultats » de l'agent (question 181, choix a) : un seul « Se détacher », le bouton de
+                      « Ma progression », sur la même page. */}
+                  {vueResultats ? null : (
+                    <>
+                      {" "}
+                      <Link href="/#progression">Se détacher</Link>.
+                    </>
+                  )}
                 </>
               ) : (
                 <>
@@ -1131,9 +1140,10 @@ export function TableauDeBord({
         )}
 
         <div className="actions">
+          {/* « Mes résultats » de l'agent (question 181, choix a) : un bouton secondaire, sous les rapports. */}
           <button
             type="button"
-            className="bouton"
+            className={vueResultats ? "bouton bouton--secondaire" : "bouton"}
             disabled={resultats.length === 0}
             onClick={() => void telechargerRapport(entete(), resultats, { conservation, procedure, miseEnService, essai })}
           >

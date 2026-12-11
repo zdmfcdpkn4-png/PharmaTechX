@@ -34,6 +34,11 @@ const NATURES: Record<LigneProgression["nature"], string> = {
   lecture: "Lecture",
 };
 
+/** « 1 module lu », « 0 module lu », « 2 modules lus » (question 181). */
+function pluriel(n: number, un: string, plusieurs: string): string {
+  return n > 1 ? plusieurs : un;
+}
+
 function date(iso: string): string {
   return new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Paris" });
 }
@@ -97,10 +102,11 @@ export async function Progression({
             Progression rattachée à <code>{rattache.identifiant}</code> : évaluations, entraînements et lectures y sont
             conservés ; une évaluation interrompue se reprend.
           </p>
-          <div className="tuiles">
-            <div className="tuile"><span className="valeur">{stats.evaluations}</span><span className="libelle">évaluations conservées</span></div>
-            <div className="tuile"><span className="valeur">{stats.entrainements}</span><span className="libelle">entraînements terminés</span></div>
-            <div className="tuile"><span className="valeur">{stats.lectures}</span><span className="libelle">modules lus</span></div>
+          {/* Question 181 (choix a) : tuiles en 2 × 2 sur téléphone, pluriel accordé. */}
+          <div className="tuiles tuiles--deux">
+            <div className="tuile"><span className="valeur">{stats.evaluations}</span><span className="libelle">{pluriel(stats.evaluations, "évaluation conservée", "évaluations conservées")}</span></div>
+            <div className="tuile"><span className="valeur">{stats.entrainements}</span><span className="libelle">{pluriel(stats.entrainements, "entraînement terminé", "entraînements terminés")}</span></div>
+            <div className="tuile"><span className="valeur">{stats.lectures}</span><span className="libelle">{pluriel(stats.lectures, "module lu", "modules lus")}</span></div>
             <div className="tuile"><span className="valeur">{stats.derniere ? date(stats.derniere).split(" ")[0] : "—"}</span><span className="libelle">dernière activité</span></div>
           </div>
           {recentes.length > 0 ? (
