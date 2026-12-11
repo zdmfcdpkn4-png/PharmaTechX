@@ -15,6 +15,8 @@ import { BarreFiltres } from "@/components/BarreFiltres";
 import { VERDICTS_RAPPORT, ligneRepertoireRetenue, lireFiltrePersonnel } from "@/content/filtres-listes";
 import { adresseDuFiltre } from "@/content/filtres";
 import { OngletsPersonnel } from "@/components/OngletsPersonnel";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES, LIEN_TOUT_AFFICHER } from "@/content/etats-vides";
 
 export const dynamic = "force-dynamic";
 
@@ -220,6 +222,14 @@ export default async function Personnel({
           unite={["ligne", "lignes"]}
         />
       )}
+      {/* Question 184 (choix a) : sans ligne, ni tableau ni en-têtes. */}
+      {lignes.length === 0 ? (
+        toutes.length === 0 ? (
+          <EtatVide phrase={ETATS_VIDES.rapportsAgents} />
+        ) : (
+          <EtatVide phrase={ETATS_VIDES.rapportsAgentsFiltres} lien={{ href: "/admin/personnel", texte: LIEN_TOUT_AFFICHER }} />
+        )
+      ) : (
       <table className="tableau">
         <thead>
           <tr>
@@ -242,22 +252,20 @@ export default async function Personnel({
                     <LienModule id={moduleOuvrable(modules, l.resultat?.moduleId)}>{l.module_titre.slice(0, 50)}</LienModule>
                   </span>
                 </td>
-                <td>
+                <td className="insecable">
                   <Link href={`/admin/rapports/${l.id}`}>{l.numero}</Link>
                   <br />
                   <span className="legende">{date(l.emis_le)}</span>
                 </td>
-                <td>{decision.score} % · {LIBELLES_COURTS_VERDICT[verdictFinal]}</td>
+                <td className="insecable">{decision.score} % · {LIBELLES_COURTS_VERDICT[verdictFinal]}</td>
                 <td><span className={`etiquette ${l.statut === "clos" ? "etiquette--neutre" : "etiquette--important"}`}>{LIBELLES_STATUT_RAPPORT[l.statut].split(" — ")[0]}</span></td>
-                <td>{l.nb_clos} clos / {l.nb_rapports}</td>
+                <td className="insecable">{l.nb_clos} clos / {l.nb_rapports}</td>
               </tr>
             );
           })}
-          {lignes.length === 0 && (
-            <tr><td colSpan={6} className="legende">{toutes.length === 0 ? "Aucun rapport enregistré." : "Aucune ligne ne correspond à ces filtres."}</td></tr>
-          )}
         </tbody>
       </table>
+      )}
     </>
   );
 }

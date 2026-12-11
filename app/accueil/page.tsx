@@ -23,6 +23,8 @@ import { LienModule } from "@/components/LienModule";
 import { getTousModulesAvecDeposes } from "@/content/store";
 import { JOURS_ACCUEIL, PLAFOND_A_VISER, chiffresAccueil, rapportsAViser } from "@/content/administration";
 import type { ArretCircuit, ACote } from "@/content/accueil";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES } from "@/content/etats-vides";
 
 export const dynamic = "force-dynamic";
 
@@ -173,7 +175,7 @@ async function AccueilPoste({
               <GrilleModules modules={modules} />
             </>
           ) : (
-            <p className="encart">Aucun module à votre programme : voyez votre tuteur.</p>
+            <EtatVide phrase={ETATS_VIDES.programme} />
           )}
         </section>
         <p className="accueil-liens">
@@ -312,7 +314,7 @@ async function AccueilAdministration({
           {attente === null ? (
             <p className="encart encart--attention" role="status">Les rapports en attente n&apos;ont pas pu être lus.</p>
           ) : aViser.length === 0 ? (
-            <p className="legende">Aucun rapport n&apos;attend votre visa.</p>
+            <EtatVide phrase={ETATS_VIDES.aViser} />
           ) : (
             <>
               <ul className="a-viser">

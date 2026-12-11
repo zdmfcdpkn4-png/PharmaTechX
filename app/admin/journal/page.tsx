@@ -3,6 +3,9 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { actionsJournal, chercherJournal } from "@/lib/journal";
 import { adresseJournal, filtreActif, lireFiltreJournal } from "@/lib/journal-filtre";
+import { cibleLisible, detailsLisibles, libelleAction } from "@/content/journal-libelles";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES } from "@/content/etats-vides";
 
 export const dynamic = "force-dynamic";
 
@@ -49,7 +52,7 @@ export default async function Journal({
               <option value="">Toutes les actions</option>
               {actions.map((a) => (
                 <option key={a.action} value={a.action}>
-                  {a.action} ({a.n})
+                  {libelleAction(a.action)} ({a.n})
                 </option>
               ))}
             </select>
@@ -90,33 +93,63 @@ export default async function Journal({
         </div>
       </form>
 
+      {/* Question 184 (choix a) : sans ligne, ni tableau ni en-têtes. */}
+      {entrees.length === 0 ? (
+        actif ? (
+          <EtatVide phrase={ETATS_VIDES.journalFiltres} lien={{ href: "/admin/journal", texte: "Tout effacer" }} />
+        ) : (
+          <EtatVide phrase={ETATS_VIDES.journal} />
+        )
+      ) : (
       <table className="tableau tableau-journal">
         <thead><tr><th>Quand</th><th>Profil</th><th>Action</th><th>Cible</th><th>Détails</th></tr></thead>
         <tbody>
-          {entrees.map((e) => (
-            <tr key={e.id}>
-              <td>{heureDeParis(e.quand)}</td>
-              <td>{e.role} · {e.libelle}</td>
-              <td>
-                <Link href={surAction(e.action)} title="Filtrer sur cette action">
-                  <code>{e.action}</code>
-                </Link>
-              </td>
-              <td>
-                {e.cible ? (
-                  <Link href={surCible(e.cible)} title="Filtrer sur cette cible">
-                    {e.cible}
+          {entrees.map((e) => {
+            // Question 185 (choix a) : l'action en mots, son code en légende pour la recherche ; la cible sans son
+            // préfixe technique ; les détails en « clé : valeur » dans un repli.
+            const details = detailsLisibles(e.details);
+            return (
+              <tr key={e.id}>
+                <td className="insecable">{heureDeParis(e.quand)}</td>
+                <td>{e.role} · {e.libelle}</td>
+                <td>
+                  <Link href={surAction(e.action)} title="Filtrer sur cette action">
+                    {libelleAction(e.action)}
                   </Link>
-                ) : null}
-              </td>
-              <td className="legende">{Object.keys(e.details).length ? JSON.stringify(e.details) : ""}</td>
-            </tr>
-          ))}
-          {entrees.length === 0 && (
-            <tr><td colSpan={5} className="legende">{actif ? "Aucune ligne pour ces filtres." : "Journal vide."}</td></tr>
-          )}
+                  <span className="legende journal-code">
+                    <code>{e.action}</code>
+                  </span>
+                </td>
+                <td>
+                  {e.cible ? (
+                    <Link href={surCible(e.cible)} title={`Filtrer sur cette cible (${e.cible})`}>
+                      {cibleLisible(e.cible)}
+                    </Link>
+                  ) : null}
+                </td>
+                <td className="journal-details">
+                  {details.length > 0 ? (
+                    <details className="journal-repli">
+                      <summary>
+                        {details.length} détail{details.length > 1 ? "s" : ""}
+                      </summary>
+                      <dl>
+                        {details.map(([cle, valeur]) => (
+                          <div key={cle}>
+                            <dt>{cle}</dt>
+                            <dd>{valeur}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </details>
+                  ) : null}
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
+      )}
 
       {(filtre.avant || suite) && (
         <nav className="pages-journal" aria-label="Pages du journal">

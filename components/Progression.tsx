@@ -3,6 +3,8 @@ import { LIBELLES_COURTS_VERDICT, type Verdict } from "@/lib/decision";
 import { historique, statistiquesAgent, type LigneProgression, type Rattachement, type ResumeEntrainement } from "@/lib/progression";
 import { getTousModulesAvecDeposes } from "@/content/store";
 import { LienModule } from "./LienModule";
+import { EtatVide } from "./EtatVide";
+import { ETATS_VIDES } from "@/content/etats-vides";
 import { Aide } from "./Aide";
 import { FormulaireIdentifiant, FormulairePremiere } from "./FormulaireRattachement";
 
@@ -119,12 +121,12 @@ export async function Progression({
                   const e = t.nature === "entrainement" ? (t.resultat as ResumeEntrainement | null) : null;
                   return (
                     <tr key={t.id}>
-                      <td>{date(t.cree_le)}</td>
+                      <td className="insecable">{date(t.cree_le)}</td>
                       <td>{NATURES[t.nature]}</td>
                       <td>
                         <LienModule id={ouvrable(t.module_id)}>{titre(t.module_id)}</LienModule>
                       </td>
-                      <td>
+                      <td className="insecable">
                         {t.nature === "evaluation" && t.score !== null
                           ? `${t.score} % · ${t.verdict ? LIBELLES_COURTS_VERDICT[t.verdict as Verdict] ?? t.verdict : ""}`
                           : t.nature === "entrainement" && e
@@ -137,7 +139,9 @@ export async function Progression({
               </tbody>
             </table>
           ) : (
-            <p className="legende">Aucune trace pour l&apos;instant : lisez un module, passez une évaluation.</p>
+            <div style={{ marginTop: "1rem" }}>
+              <EtatVide phrase={ETATS_VIDES.traces} />
+            </div>
           )}
           <form action={actionDetacher} className="actions">
             <button type="submit" className="bouton bouton--compact bouton--secondaire">Se détacher</button>

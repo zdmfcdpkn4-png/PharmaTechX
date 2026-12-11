@@ -7,6 +7,8 @@ import { compterTests, modulesDesTests, pageTests } from "@/lib/tests-db";
 import { BarreFiltres } from "@/components/BarreFiltres";
 import { OngletsPersonnel } from "@/components/OngletsPersonnel";
 import { adresseFiltree } from "@/content/filtres";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES, LIEN_TOUT_AFFICHER } from "@/content/etats-vides";
 import {
   ETAPES_TEST,
   NATURES_TEST,
@@ -116,6 +118,14 @@ export default async function Tests({
         plafond={tests.length > 0 && total > tests.length ? `· ${tests.length} sur cette page` : undefined}
       />
 
+      {/* Question 184 (choix a) : sans ligne, ni tableau ni en-têtes — l'état vide à leur place. */}
+      {tests.length === 0 ? (
+        tout === 0 ? (
+          <EtatVide phrase={ETATS_VIDES.tests} />
+        ) : (
+          <EtatVide phrase={ETATS_VIDES.testsFiltres} lien={{ href: adresse, texte: LIEN_TOUT_AFFICHER }} />
+        )
+      ) : (
       <div className="tableau-tests-cadre">
       <table className="tableau tableau-tests">
         <thead>
@@ -174,16 +184,10 @@ export default async function Tests({
               </tr>
             );
           })}
-          {tests.length === 0 && (
-            <tr>
-              <td colSpan={7} className="legende">
-                {tout === 0 ? "Aucun test." : "Aucun test ne correspond à ces filtres."}
-              </td>
-            </tr>
-          )}
         </tbody>
       </table>
       </div>
+      )}
 
       {(curseur || suite) && (
         <nav className="pages-journal" aria-label="Pages des tests">

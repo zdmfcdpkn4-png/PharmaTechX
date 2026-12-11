@@ -38,6 +38,7 @@ import { etatBascule } from "@/lib/formation";
 import { LIBELLE_ESSAI } from "@/lib/essai";
 import { accesLibre, profilImpose, vueDeLAgent } from "@/lib/profil-impose";
 import { programmeDuPoste } from "@/lib/programme-poste";
+import { TEXTE_ETABLISSEMENT } from "@/content/etablissement";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -338,7 +339,15 @@ export default async function RootLayout({
                   la même chose à un lecteur d'écran. Il ramène aussi à
                   l'accueil, au clic seulement : hors tabulation et tu au
                   lecteur d'écran, le premier logo et le titre y menant déjà. */}
-              <Link href="/accueil" className="logo-fin" tabIndex={-1} aria-hidden="true">
+              {/* Coin de l'établissement (question 187, choix a) : le logo du CHD Vendée en haut à droite, le
+                  monogramme P dessous. Faute de fichier, l'emplacement porte le nom en texte, sans imitation du
+                  logo (`content/etablissement.ts`). Il suit le monogramme : masqué là où celui-ci l'était. Le
+                  lien du monogramme couvre tout le coin, une cible de 56 px au doigt ; le nom de
+                  l'établissement est déjà lu dans le bandeau. */}
+              <Link href="/accueil" className="logo-fin coin-etablissement" tabIndex={-1} aria-hidden="true">
+                <span className="logo-etablissement" title="Emplacement du logo de l'établissement">
+                  {TEXTE_ETABLISSEMENT}
+                </span>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src="/pharmaco-p.png"

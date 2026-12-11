@@ -66,7 +66,7 @@ export default async function RattachementQuestions() {
         <SchemaTroisRangements libelleB101={b101?.libelle} />
       </section>
 
-      <p className="legende" style={{ marginTop: "1.5rem" }}>
+      <p className="legende">
         Schémas fixes : ils décrivent le fonctionnement du site, pas vos réglages. Les modules d&apos;une filière
         et leurs niveaux se lisent sur sa page, dans <Link href="/admin/filieres">Filières</Link>.
       </p>

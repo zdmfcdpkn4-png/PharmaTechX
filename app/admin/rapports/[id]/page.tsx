@@ -290,7 +290,7 @@ export default async function Rapport({
                     </>
                   ) : <span className="legende">en attente</span>}
                 </td>
-                <td>{v ? date(v.signe_le) : ""}</td>
+                <td className="insecable">{v ? date(v.signe_le) : ""}</td>
                 <td>{v ? <code>{v.empreinte.slice(0, 12)}</code> : ""}</td>
               </tr>
             );
@@ -370,14 +370,14 @@ export default async function Rapport({
             const exclue = exclues.has(q.questionId);
             return (
               <tr key={q.questionId} style={exclue ? { opacity: 0.6 } : undefined}>
-                <td>{i + 1}</td>
+                <td className="insecable">{i + 1}</td>
                 <td>{q.type}{q.decouverte ? " · à découvrir" : ""}{q.eliminatoire ? " · élim." : ""}</td>
                 <td>{q.enonce}</td>
                 <td>
                   {q.correct ? "exact" : q.type === "QIM" ? `${q.discordances} discordance(s)` : q.type === "SCH" ? `${q.discordances} ${q.decouverte ? "cache(s) jugé(s) faux ou non jugé(s)" : "légende(s) en écart"}` : "erroné"}
                   {exclue ? <><br /><span className="legende">exclue du calcul</span></> : null}
                 </td>
-                <td>{exclue ? "—" : String(q.note).replace(".", ",")}</td>
+                <td className="insecable">{exclue ? "—" : String(q.note).replace(".", ",")}</td>
               </tr>
             );
           })}

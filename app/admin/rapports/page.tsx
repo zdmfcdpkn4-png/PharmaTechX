@@ -29,6 +29,8 @@ import { actionPurgerAvant } from "./actions";
 import { getTousModulesAvecDeposes } from "@/content/store";
 import { moduleOuvrable } from "../questions/commun";
 import { LienModule } from "@/components/LienModule";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES, LIEN_TOUT_AFFICHER } from "@/content/etats-vides";
 
 export const dynamic = "force-dynamic";
 
@@ -151,6 +153,14 @@ export default async function Rapports({
         plafond={rapports.length > 0 && lu.total > rapports.length ? `· ${rapports.length} sur cette page` : undefined}
       />
 
+      {/* Question 184 (choix a) : sans ligne, ni tableau ni en-têtes — l'état vide à leur place. */}
+      {rapports.length === 0 ? (
+        total === 0 ? (
+          <EtatVide phrase={ETATS_VIDES.rapports} />
+        ) : (
+          <EtatVide phrase={ETATS_VIDES.rapportsFiltres} lien={{ href: "/admin/rapports", texte: LIEN_TOUT_AFFICHER }} />
+        )
+      ) : (
       <div className="tableau-tests-cadre">
       <table className="tableau tableau-rapports">
         <thead>
@@ -203,12 +213,10 @@ export default async function Rapports({
               </tr>
             );
           })}
-          {rapports.length === 0 && (
-            <tr><td colSpan={7} className="legende">{total === 0 ? "Aucun rapport." : "Aucun rapport ne correspond à ces filtres."}</td></tr>
-          )}
         </tbody>
       </table>
       </div>
+      )}
 
       {(curseur || lu.suite) && (
         <nav className="pages-journal" aria-label="Pages des rapports">

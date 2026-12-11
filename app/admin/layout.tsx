@@ -40,7 +40,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (session.role === "poste") redirect(session.formation ? "/accueil" : "/connexion");
 
   return (
-    <article>
+    <article className="contenu-admin">
       <p className="fil">
         <Link href="/accueil">Accueil</Link> › Administration
       </p>

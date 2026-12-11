@@ -16,6 +16,8 @@ import { candidatsDuParcours } from "@/lib/programme-poste";
 import { supervisionAdmise } from "@/lib/formation";
 import { actionFixerParcours, actionPurgerProgression, actionReinitialiserCode, actionRetirerParcours } from "../actions";
 import { LienModule } from "@/components/LienModule";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES } from "@/content/etats-vides";
 import { etiquetteModule, moduleOuvrable } from "../../questions/commun";
 import { ComposeurParcours, type AvancementAffiche, type CandidatParcours } from "./parcours";
 
@@ -142,7 +144,7 @@ export default async function ProgressionAgent({
       {/* Parcours de l'agent (question 103, choix a) : composé ici, parmi les modules que ses codes de poste
           reliés lui ouvrent (question 101) et, au besoin, les autres modules publiés (06/10/2026) ; rangé,
           chaque module ouvert ou fermé, son avancement sur chaque ligne ; purgé avec sa progression. */}
-      <section className="carte" style={{ marginTop: "1rem" }} aria-labelledby="t-parcours-agent">
+      <section className="carte" aria-labelledby="t-parcours-agent">
         <h2 id="t-parcours-agent">Parcours de l&apos;agent</h2>
         {parcours ? (
           <p className="legende">
@@ -214,7 +216,11 @@ export default async function ProgressionAgent({
         )}
       </section>
 
-      <table className="tableau" style={{ marginTop: "1rem" }}>
+      {/* Question 184 (choix a) : sans trace, ni tableau ni en-têtes. */}
+      {traces.length === 0 ? (
+        <EtatVide phrase={ETATS_VIDES.tracesAgent} />
+      ) : (
+      <table className="tableau">
         <thead>
           <tr><th>Date</th><th>Nature</th><th>Module</th><th>Résultat</th></tr>
         </thead>
@@ -223,12 +229,12 @@ export default async function ProgressionAgent({
             const e = t.nature === "entrainement" ? (t.resultat as ResumeEntrainement | null) : null;
             return (
               <tr key={t.id}>
-                <td>{date(t.cree_le)}</td>
+                <td className="insecable">{date(t.cree_le)}</td>
                 <td>{NATURES[t.nature] ?? t.nature}</td>
                 <td>
                   <LienModule id={moduleOuvrable(modules, t.module_id)}>{titre(t.module_id)}</LienModule>
                 </td>
-                <td>
+                <td className="insecable">
                   {t.nature === "evaluation" && t.score !== null
                     ? `${t.score} % · ${t.verdict ? LIBELLES_COURTS_VERDICT[t.verdict as Verdict] ?? t.verdict : ""}`
                     : e
@@ -238,16 +244,14 @@ export default async function ProgressionAgent({
               </tr>
             );
           })}
-          {traces.length === 0 && (
-            <tr><td colSpan={4} className="legende">Aucune trace.</td></tr>
-          )}
         </tbody>
       </table>
+      )}
 
       {/* Ordres de modules propres à cet apprenant (question 56) : fixés à l'écran
           Ordre, purgés avec sa progression. */}
       {ordres.length > 0 && (
-        <section className="carte" style={{ marginTop: "1rem" }} aria-labelledby="t-ordres-agent">
+        <section className="carte" aria-labelledby="t-ordres-agent">
           <h2 id="t-ordres-agent">Ordre propre des modules</h2>
           <ul className="liste-nue">
             {ordres.map((o) => (
@@ -264,7 +268,7 @@ export default async function ProgressionAgent({
         </section>
       )}
 
-      <section className="carte" style={{ marginTop: "1rem" }}>
+      <section className="carte">
         <div className="actions" style={{ marginTop: 0 }}>
           {agent.code_defini && peutAgir && (
             <form action={actionReinitialiserCode}>

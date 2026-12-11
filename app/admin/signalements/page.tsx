@@ -8,6 +8,8 @@ import { moduleOuvrable, titreModule } from "../questions/commun";
 import { LienModule } from "@/components/LienModule";
 import { BarreFiltres } from "@/components/BarreFiltres";
 import { adresseDuFiltre } from "@/content/filtres";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES, LIEN_TOUT_AFFICHER } from "@/content/etats-vides";
 import {
   ETATS_SIGNALEMENT,
   MOTIFS_FILTRE,
@@ -141,9 +143,13 @@ export default async function Signalements({
             )}
           </li>
         ))}
-        {signalements.length === 0 && (
-          <li className="legende">{lus.length === 0 ? "Aucun signalement." : "Aucun signalement ne correspond à ces filtres."}</li>
-        )}
+        {/* Question 184 (choix a) : l'état vide commun, dans la liste comme une carte. */}
+        {signalements.length === 0 &&
+          (lus.length === 0 ? (
+            <EtatVide li phrase={ETATS_VIDES.signalements} />
+          ) : (
+            <EtatVide li phrase={ETATS_VIDES.signalementsFiltres} lien={{ href: "/admin/signalements", texte: LIEN_TOUT_AFFICHER }} />
+          ))}
       </ul>
     </>
   );

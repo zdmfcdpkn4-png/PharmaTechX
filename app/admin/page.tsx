@@ -280,7 +280,7 @@ export default async function Admin({
         total={acces.length}
         unite={["code", "codes"]}
       />
-      <ul className="liste-nue" style={{ marginTop: ".5rem" }}>
+      <ul className="liste-nue">
         {retenus.length === 0 && <li className="legende">Aucun code ne correspond à ces filtres.</li>}
         {retenus.map((a) => (
           <li key={a.id} className="carte">

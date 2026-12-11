@@ -33,6 +33,8 @@ import {
   LegendeVerdicts,
   TONS_VERDICT,
 } from "@/components/Graphiques";
+import { EtatVide } from "@/components/EtatVide";
+import { ETATS_VIDES } from "@/content/etats-vides";
 
 export const dynamic = "force-dynamic";
 
@@ -263,6 +265,11 @@ export default async function Pilotage({
       {/* L'encart du mode sans conservation est retiré, pour les deux rôles (questions 123 et 143). */}
       {!conservation ? null : (
         <>
+          {/* Question 184 (choix a) : sans rapport au périmètre, une phrase à la place des graphiques vides. */}
+          {!comptes || comptes.n === 0 ? (
+            <EtatVide phrase={ETATS_VIDES.pilotage} />
+          ) : (
+          <>
           <div className="duo-graphiques">
             <section className="carte">
               <h2>Verdicts</h2>
@@ -315,6 +322,8 @@ export default async function Pilotage({
               </ul>
             )}
           </section>
+          </>
+          )}
 
           {admin ? (
             <>

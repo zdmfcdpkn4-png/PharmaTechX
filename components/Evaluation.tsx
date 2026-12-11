@@ -1505,7 +1505,7 @@ export function Evaluation({
           <span className="question-numero" aria-hidden="true">
             Question {i + 1} / {total}
           </span>
-          <span className="etiquette etiquette--code">{libelleFormat(q)}</span>
+          <span className="etiquette etiquette--format">{libelleFormat(q)}</span>
           {q.eliminatoire && <span className="etiquette etiquette--important">Éliminatoire</span>}
           {q.reservee && <span className="etiquette etiquette--neutre">Réservée à l&apos;évaluation</span>}
           {q.obligatoire && <span className="etiquette etiquette--important">Obligatoire</span>}
