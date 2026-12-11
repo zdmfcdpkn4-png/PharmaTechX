@@ -377,6 +377,25 @@ telle. Ordre : ce qui change le déploiement en premier.
     métier, qui obligeait chaque rattachement à porter aussi le métier.
     Détail dans `DECISIONS.md`.
 
+193. **Pictogramme des vignettes de module sans illustration** — posée le
+    11/12/2026, relevée à la réalisation de la question 175.
+
+    Le jeu de pictogrammes de la question 77 n'a pas de thème par module :
+    la réalisation de la question 175 a mis le pictogramme « Modules »
+    (couches) sur toutes les vignettes sans illustration ; le code du
+    module n'est jamais affiché.
+    - **a (recommandé)** : Garder « Modules » partout ; le titre et la
+      pastille d'état distinguent les modules, l'illustration propre vient
+      avec la banque. Contre : grille répétitive tant que les
+      illustrations manquent.
+    - **b** : Code court du module dans un médaillon. Contre : code
+      technique, texte en plus.
+    - **c** : Un pictogramme par thème, à dessiner. Contre : nouveau jeu à
+      créer et à faire valider pour un état transitoire.
+
+    Tranchée le 11/12/2026 (choix a, réponse « À »). Rien à réaliser : la
+    réalisation de la question 175 est conservée telle quelle.
+
 192. **Menu à 320 px : l'interrupteur « Vue apprenant » recouvre la croix
     de fermeture** — posée le 10/12/2026, relevée à la relecture des
     captures de la question 167 (hors audit).
