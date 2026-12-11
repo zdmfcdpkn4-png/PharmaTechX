@@ -172,6 +172,21 @@ export function ouvrable(m: Pick<EtapeProgramme, "evaluable" | "redige" | "ferme
   return m.evaluable || (!questionsRequises && m.redige);
 }
 
+/**
+ * Accueil de l'agent (question 174, choix a, 10/12/2026) : les modules qui
+ * s'ouvrent d'abord, dans l'ordre du parcours ; les autres ensuite, dans le
+ * même ordre, pour le repli « Pas encore ouverts (N) ». Un module dont la
+ * banque ne permet pas encore le tirage de l'agent est fermé (question 173).
+ */
+export function ouvertsPuisFermes<M extends Pick<EtapeProgramme, "evaluable" | "redige" | "ferme"> & { banqueEnCours?: boolean }>(
+  modules: readonly M[],
+): { ouverts: M[]; fermes: M[] } {
+  const ouverts: M[] = [];
+  const fermes: M[] = [];
+  for (const m of modules) (ouvrable(m, true) && !m.banqueEnCours ? ouverts : fermes).push(m);
+  return { ouverts, fermes };
+}
+
 export interface Reprise {
   nature: "evaluation" | "lecture" | "suivant";
   moduleId: string;

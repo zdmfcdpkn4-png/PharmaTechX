@@ -311,6 +311,37 @@ export function bilanTirage(banque: readonly QuestionTirable[], c: ContexteTirag
   };
 }
 
+/**
+ * Le tirage Habilitation, en évaluation, peut-il conclure ? C'est la règle de
+ * « M'évaluer » (`components/Evaluation.tsx`) : la banque admise au profil
+ * doit réunir le minimum concluant du barème. L'accueil de l'agent la calcule
+ * module par module pour dire « Fermé · banque en cours » (question 173,
+ * choix a, 10/12/2026), plutôt qu'une pastille « À faire » menant à un bouton
+ * grisé.
+ */
+export function tirageHabilitationPossible(
+  banque: readonly QuestionTirable[],
+  o: {
+    nb: number;
+    minQuestions: number;
+    plafond: NiveauQuestion | null;
+    repartition: Repartition | null;
+    signalees: readonly string[];
+    profil: ProfilTirage;
+  },
+): boolean {
+  const c: ContexteTirage = {
+    mode: "evaluation",
+    difficulte: "habilitation",
+    nb: o.nb,
+    plafond: o.plafond,
+    repartition: o.repartition,
+    signalees: o.signalees,
+    profil: o.profil,
+  };
+  return bilanTirage(banque, c).admises >= o.minQuestions;
+}
+
 export type Conformite = { ok: true } | { ok: false; raison: string };
 
 const s = (n: number) => (n > 1 ? "s" : "");

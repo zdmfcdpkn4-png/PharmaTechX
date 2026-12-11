@@ -4,12 +4,13 @@ import { baseConfiguree } from "@/lib/db";
 import { conservationActive, modeConservation } from "@/lib/config";
 import { modeStockage } from "@/lib/stockage";
 import { comptesAttente } from "@/lib/attente";
-import { arriveeDuPoste } from "@/lib/arrivee";
+import { arriveeDuPoste, modulesABanqueInsuffisante } from "@/lib/arrivee";
 import { comptesParModule, totauxQuestions } from "@/content/banque-db";
 import { listerModulesDeposes, versModule } from "@/content/modules-db";
 import { modulesDuCodeRegles } from "@/content/store";
 import { AUCUN_COMPTE, itemsAFaire, totalEnAttente } from "@/content/acces-rapide";
 import { aCoteDuCircuit, arretsCircuit, etatModules } from "@/content/accueil";
+import { ouvrable as moduleOuvrable } from "@/content/tableau";
 import { getReferentiel } from "@/content/referentiel-db";
 import { Badge } from "@/components/Badge";
 import { CheminAgent } from "@/components/CheminAgent";
@@ -140,6 +141,13 @@ async function AccueilPoste({
   // mode test aussi (question 142) : la présentation de l'agent, sans ses contrôles (`vueDeLAgent`).
   if (vueDeLAgent(session, baseConfiguree())) {
     const essaiSansProfil = Boolean(session?.essai) && !(session?.filiere && session?.niveau);
+    // Question 173 (choix a) : un module dont le tirage de son niveau ne peut pas conclure est « Fermé · banque en
+    // cours ». Calculé pour les seuls modules qui s'ouvriraient ; une lecture en échec ne ferme rien.
+    const enCours = await modulesABanqueInsuffisante(
+      session,
+      programme.filter((m) => moduleOuvrable(m, true)).map((m) => m.id),
+    ).catch(() => new Set<string>());
+    const modules = programme.map((m) => (enCours.has(m.id) ? { ...m, banqueEnCours: true } : m));
     return (
       <>
         <section className="panneau-titre accueil-titre">
@@ -162,7 +170,7 @@ async function AccueilPoste({
           {programme.length > 0 ? (
             <>
               <p className="legende">Touchez un module pour passer son quiz ; grisé, il n&apos;est pas encore ouvert.</p>
-              <GrilleModules modules={programme} />
+              <GrilleModules modules={modules} />
             </>
           ) : (
             <p className="encart">Aucun module à votre programme : voyez votre tuteur.</p>

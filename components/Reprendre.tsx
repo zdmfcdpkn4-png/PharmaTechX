@@ -26,6 +26,8 @@ import {
  */
 export interface EtapeReprise extends EtapeProgramme {
   badge?: string;
+  /** Accueil de l'agent : le tirage de son niveau ne peut pas conclure (question 173) ; « Fermé · banque en cours ». */
+  banqueEnCours?: boolean;
 }
 
 export function Reprendre({

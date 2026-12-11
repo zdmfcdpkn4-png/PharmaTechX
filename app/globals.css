@@ -4276,6 +4276,22 @@ a.pastille-module-corps:hover, a.pastille-module-corps:focus-visible { border-co
 .pastille-module.est-ferme .pastille-module-corps { background: var(--surface-douce); border-style: dashed; }
 .pastille-module.est-ferme .pastille-module-titre { color: var(--texte-doux); }
 .pastille-module.est-ferme .badge, .pastille-module.est-ferme .vignette-vide { filter: grayscale(1); opacity: 0.5; }
+/* Fermés dans un repli, sous les ouverts (question 174, choix a) : « Pas
+   encore ouverts (N) », fermé par défaut, au chevron de « Le circuit ». */
+.grille-pastilles + .modules-fermes { margin-top: 0.75rem; }
+.modules-fermes > summary {
+  display: flex; align-items: center; gap: 0.5rem; min-height: var(--cible);
+  cursor: pointer; font-weight: 700; color: var(--marque); list-style: none;
+}
+.modules-fermes > summary::-webkit-details-marker { display: none; }
+.modules-fermes > summary::before {
+  content: ""; flex: none; width: 0.5rem; height: 0.5rem;
+  border-right: 2px solid var(--marque); border-bottom: 2px solid var(--marque);
+  transform: rotate(-45deg); transition: transform 0.18s ease;
+}
+.modules-fermes[open] > summary::before { transform: rotate(45deg); }
+.modules-fermes[open] > summary { margin-bottom: 0.75rem; }
+@media (prefers-reduced-motion: reduce) { .modules-fermes > summary::before { transition: none; } }
 
 .circuit { list-style: none; margin: 0; padding: 0; position: relative; display: grid; gap: 1rem 0.75rem; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 /* Le trait du circuit, à hauteur des médaillons. */

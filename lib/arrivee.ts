@@ -1,5 +1,5 @@
 import "server-only";
-import { composerProgramme, comptesQuestionsBase, getModule, getTousModulesAvecDeposes } from "@/content/store";
+import { composerProgramme, comptesQuestionsBase, getModule, getModuleComplet, getTousModulesAvecDeposes } from "@/content/store";
 import { modeConservation } from "./config";
 import { baseConfiguree } from "./db";
 import { dernierEnCours, rattachement } from "./progression";
@@ -16,6 +16,59 @@ import type { EtapeReprise } from "@/components/Reprendre";
 import { badgeEffectif } from "@/content/badges";
 import { accesLibre, profilImpose, vueDeLAgent } from "./profil-impose";
 import { programmeDuCodeDePoste, programmeDuPoste } from "./programme-poste";
+import { lireBareme } from "./bareme-db";
+import { banquePublique } from "@/content/types";
+import { questionsSignalees } from "@/content/banque-db";
+import { plafondDuNiveau } from "@/content/bareme";
+import { tirageHabilitationPossible } from "@/content/tirage";
+
+/**
+ * Modules dont le tirage Habilitation ne peut pas conclure au niveau de l'agent
+ * (question 173, choix a, 10/12/2026) : son accueil les dit « Fermé · banque en
+ * cours », grisés et sans lien, au lieu d'une pastille « À faire » qui menait
+ * à « M'évaluer » grisé. Même règle et même profil que la page du quiz : la
+ * banque du module sans les questions au signalement ouvert, au plafond du
+ * niveau de la session, étiquetée pour sa filière (`tirageHabilitationPossible`).
+ *
+ * Coût : par module ouvert, la lecture du module complet (barème, réglages,
+ * questions validées), puis une lecture des signalements pour tous. Une lecture
+ * qui échoue ne ferme rien : la page du quiz refuse d'elle-même.
+ */
+export async function modulesABanqueInsuffisante(session: Session | null, ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const [bareme, { filieres, niveaux }, modules] = await Promise.all([
+    lireBareme(),
+    getReferentiel(),
+    Promise.all(ids.map((id) => getModuleComplet(id).catch(() => undefined))),
+  ]);
+  const banques = modules.map((m) => (m ? banquePublique(m) : null));
+  const signalees = baseConfiguree()
+    ? (
+        await questionsSignalees(banques.flatMap((b) => (b ?? []).map((q) => q.id))).catch(() => ({ ouvertes: [] as string[] }))
+      ).ouvertes
+    : [];
+  // Niveau et filière : ceux du code de session, ramenés au référentiel, comme à la page du quiz.
+  const niveau = session?.niveau
+    ? (niveaux.map((n) => String(n.code)).find((c) => c.toUpperCase() === session.niveau!.toUpperCase()) ?? null)
+    : null;
+  const filiere = filieres.find((f) => f.id !== "socle" && f.id === session?.filiere)?.id ?? null;
+  const plafond = plafondDuNiveau(bareme, niveau);
+  const insuffisants = new Set<string>();
+  ids.forEach((id, i) => {
+    const banque = banques[i];
+    if (!banque) return;
+    const possible = tirageHabilitationPossible(banque, {
+      nb: bareme.tirages.habilitation,
+      minQuestions: bareme.minQuestions,
+      plafond,
+      repartition: bareme.repartitions[plafond],
+      signalees,
+      profil: { filiere, niveau },
+    });
+    if (!possible) insuffisants.add(id);
+  });
+  return insuffisants;
+}
 
 /**
  * Programme d'arrivée d'un poste, pour l'accueil (question 91, choix a) : le

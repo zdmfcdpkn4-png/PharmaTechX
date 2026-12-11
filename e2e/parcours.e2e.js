@@ -302,6 +302,55 @@ async function lirePastille(conteneur) {
  * `flex-wrap`, il se réduisait à côté du mot jusqu'à une lettre par ligne à
  * 320 px. Vérifie aussi que la pastille ne sort pas de `cadre`.
  */
+/*
+ * Accueil de l'agent (question 174, choix a, 10/12/2026) : les modules qui s'ouvrent d'abord, dans l'ordre du
+ * parcours ; les autres dans le repli « Pas encore ouverts (N) », fermé par défaut. Vérifie la règle, déplie le
+ * repli, et rend { ouverts, fermes, tous } dans l'ordre affiché ; avec `programme`, l'ordre de chaque liste.
+ */
+async function grilleAgent(p, programme = null) {
+  const g = await p.evaluate(() => {
+    const lire = (ul) => (ul ? [...ul.querySelectorAll(":scope > li")].map((x) => ({ id: x.dataset.module, ferme: x.classList.contains("est-ferme") })) : []);
+    const repli = document.querySelector("details.modules-fermes");
+    const premiere = [...document.querySelectorAll("ul.grille-pastilles")].find((u) => !u.closest("details.modules-fermes"));
+    return {
+      ouverts: lire(premiere),
+      fermes: lire(repli && repli.querySelector("ul.grille-pastilles")),
+      repli: repli ? { ouvert: repli.open, resume: repli.querySelector(":scope > summary").textContent.trim() } : null,
+    };
+  });
+  assert.ok(g.ouverts.every((x) => !x.ferme), "accueil de l'agent : les modules ouverts d'abord (question 174)");
+  assert.ok(g.fermes.every((x) => x.ferme), "accueil de l'agent : les autres dans le repli (question 174)");
+  if (g.fermes.length > 0) {
+    assert.ok(g.repli && !g.repli.ouvert, "accueil de l'agent : repli fermé par défaut (question 174)");
+    assert.equal(g.repli.resume, `Pas encore ouverts (${g.fermes.length})`, "accueil de l'agent : le repli dit combien");
+    await p.locator("details.modules-fermes > summary").click();
+    await p.waitForFunction(() => document.querySelector("details.modules-fermes").open);
+  } else {
+    assert.equal(g.repli, null, "accueil de l'agent : pas de repli sans module fermé");
+  }
+  const ouverts = g.ouverts.map((x) => x.id);
+  const fermes = g.fermes.map((x) => x.id);
+  if (programme) {
+    const rang = (id) => programme.indexOf(id);
+    for (const l of [ouverts, fermes]) assert.deepEqual(l, [...l].sort((a, b) => rang(a) - rang(b)), "accueil de l'agent : dans l'ordre du parcours");
+    assert.deepEqual([...ouverts, ...fermes].sort(), [...programme].sort(), "accueil de l'agent : chaque module du programme, une fois");
+  }
+  return { ouverts, fermes, tous: [...ouverts, ...fermes] };
+}
+
+/** Modules de l'accueil de l'agent dits « Fermé · banque en cours » (question 173), dans l'ordre affiché. */
+const banqueEnCours = (p) =>
+  p.locator(".grille-pastilles > li:has(.pastille-etat[aria-label='Fermé — banque en cours'])").evaluateAll((l) => l.map((x) => x.dataset.module));
+
+/** Déplie le repli des modules fermés de l'accueil de l'agent, s'il y en a un (question 174). */
+async function deplierFermes(p) {
+  const repli = p.locator("details.modules-fermes");
+  if ((await repli.count()) && !(await repli.evaluate((d) => d.open))) {
+    await repli.locator(":scope > summary").click();
+    await p.waitForFunction(() => document.querySelector("details.modules-fermes").open);
+  }
+}
+
 async function detailEntier(conteneur, cadre, quoi) {
   const p = conteneur.locator(".pastille-etat");
   const m = await p.evaluate((el, selecteurCadre) => {
@@ -3476,12 +3525,10 @@ Justification : cf. procédure interne.`,
   assert.equal(await page.locator(".chemin-etape").count(), 0, "plus de chemin en six étapes");
   await page.locator(".accueil-titre p", { hasText: "Étapes 1 et 2 sur 6" }).locator("a[href='/reperes#dispositif']").waitFor();
   await page.waitForSelector(".accueil-titre:has-text(\"Valider un module à l'écran ne vaut pas habilitation\")");
+  // Question 174 (choix a) : les modules ouverts d'abord, les autres dans un repli ; chaque liste dans l'ordre du
+  // programme. Le repli est déplié pour lire chaque pastille.
+  await grilleAgent(page, ["protection-operateur-cytotoxiques", "comportement-zac", "critere-b1-02"]);
   const pastillesAccueil = page.locator(".grille-pastilles > li");
-  assert.deepEqual(
-    await pastillesAccueil.evaluateAll((l) => l.map((x) => x.dataset.module)),
-    ["protection-operateur-cytotoxiques", "comportement-zac", "critere-b1-02"],
-    "une pastille par module, dans l'ordre du programme",
-  );
   for (let i = 0; i < (await pastillesAccueil.count()); i++) {
     const li = pastillesAccueil.nth(i);
     const id = await li.getAttribute("data-module");
@@ -7695,6 +7742,11 @@ Source : Procédure statistiques — section 5`;
   for (const h of await pi.locator(".grille-pastilles a.pastille-module-corps").evaluateAll((l) => l.map((a) => a.getAttribute("href")))) {
     programmePoste.add(/\/module\/([^/?#]+)/.exec(h)[1]);
   }
+  // Question 173 : un module dont la banque ne permet pas encore le tirage de son niveau est fermé sur l'accueil,
+  // sans lien, mais son cours reste ouvert : il compte parmi ses modules ouverts.
+  for (const id of await pi.locator(".grille-pastilles > li:has(.pastille-etat[aria-label='Fermé — banque en cours'])").evaluateAll((l) => l.map((x) => x.dataset.module))) {
+    programmePoste.add(id);
+  }
   assert.ok(programmePoste.has("comportement-zac") && !programmePoste.has(idModule), "programme N1a : le socle, pas le module N1c");
   await pi.goto(BASE + "/module/" + idModule);
   await pi.waitForSelector("h1:has-text(\"Ce module n'est pas à votre programme\")");
@@ -7711,6 +7763,7 @@ Source : Procédure statistiques — section 5`;
   assert.equal((await pi.request.get(BASE + lien)).status(), 200, "poste : document d'un module de son programme servi");
   // Accueil en pastilles (question 109) : le module sans question, au programme, grisé et sans lien.
   await pi.goto(BASE + "/accueil");
+  await deplierFermes(pi);
   const tuileSansQuestion = pi.locator(`.grille-pastilles > li[data-module='${idSansQuestion}']`);
   assert.equal(await tuileSansQuestion.locator("a").count(), 0, "accueil : le module sans question sans lien");
   const etatSansQuestion = await lirePastille(tuileSansQuestion);
@@ -7724,6 +7777,7 @@ Source : Procédure statistiques — section 5`;
   assert.equal(await pi.locator(`.grille-pastilles > li[data-module='${idSansQuestion}']`).count(), 1, "poste : le module sans question reste visible");
   for (const largeur of [320, 390]) {
     await pi.goto(BASE + "/accueil");
+    await deplierFermes(pi);
     await pi.setViewportSize({ width: largeur, height: 780 });
     await detailEntier(pi.locator(`.grille-pastilles > li[data-module='${idSansQuestion}']`), ".pastille-module", `accueil, ${largeur} px`);
   }
@@ -7896,11 +7950,18 @@ Source : Procédure statistiques — section 5`;
   // Accueil en pastilles (questions 109 et 112) : les seuls modules du parcours, dans son ordre ; chacun ouvre son quiz,
   // le module fermé grisé, sans lien, « Fermé — par le tutorat » écrit en clair.
   await pp.goto(BASE + "/accueil");
+  // Le module fermé, en dernier dans le parcours, vient dans le repli (question 174).
+  assert.deepEqual((await grilleAgent(pp, choisis)).tous, choisis, "parcours : ses seuls modules, dans son ordre");
   const pastillesParcours = pp.locator(".grille-pastilles > li");
-  assert.deepEqual(await pastillesParcours.evaluateAll((l) => l.map((x) => x.dataset.module)), choisis, "parcours : ses seuls modules, dans son ordre");
   const titresParcours = await pastillesParcours.locator(".pastille-module-titre").allInnerTexts();
   const liensParcours = await pp.locator(".grille-pastilles a.pastille-module-corps").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
-  assert.deepEqual(liensParcours, choisis.slice(0, -1).map((id) => `/module/${id}/evaluation`), "pastilles ouvertes dans l'ordre du parcours, le module fermé sans lien");
+  // Un module dont la banque ne permet pas encore le tirage de l'agent est fermé lui aussi, sans lien (question 173).
+  const enCoursParcours = await banqueEnCours(pp);
+  assert.deepEqual(
+    liensParcours,
+    choisis.slice(0, -1).filter((id) => !enCoursParcours.includes(id)).map((id) => `/module/${id}/evaluation`),
+    "pastilles ouvertes dans l'ordre du parcours, le module fermé sans lien",
+  );
   const carteVerrou = pp.locator(`.grille-pastilles > li[data-module='${verrou}']`);
   const pastilleVerrou = await lirePastille(carteVerrou);
   assert.deepEqual([pastilleVerrou.etat, pastilleVerrou.mot, pastilleVerrou.detail], ["ferme", "Fermé", "par le tutorat"], "« par le tutorat » écrit en clair");
@@ -8060,7 +8121,11 @@ Source : Procédure statistiques — section 5`;
   await pp.goto(BASE + "/module/" + verrou);
   assert.doesNotMatch(await pp.locator(".panneau-titre h1").first().innerText(), /^Ce module/, "module rouvert");
   await pp.goto(BASE + "/accueil");
-  assert.equal(await pp.locator(".grille-pastilles a.pastille-module-corps").count(), choisis.length, "rouvert : toutes les pastilles du parcours s'ouvrent");
+  assert.equal(
+    await pp.locator(".grille-pastilles a.pastille-module-corps").count(),
+    choisis.length - (await banqueEnCours(pp)).length,
+    "rouvert : toutes les pastilles du parcours s'ouvrent, sauf banque en cours",
+  );
   // Hors périmètre (06/10/2026) : le module N1c, hors du programme N1a du code, s'ajoute au parcours depuis la
   // fiche, en tête ; l'agent le voit, l'ouvre, s'y évalue et reçoit son document ; retiré du parcours, il lui est
   // de nouveau refusé, hors programme.
@@ -8090,9 +8155,23 @@ Source : Procédure statistiques — section 5`;
   await page.waitForSelector("text=dont 1 hors périmètre. Avancement");
   assert.equal((await idsParcours())[0], idModule, "parcours relu : le module hors périmètre en tête de la liste");
   await pp.goto(BASE + "/accueil");
+  // Question 173 (choix a) : sa banque ne permet pas le tirage du niveau de l'agent (vérifié plus bas sur le quiz) ;
+  // l'accueil le dit « Fermé · banque en cours », grisé, sans lien, dans le repli des modules pas encore ouverts.
+  const grilleHors = await grilleAgent(pp, [idModule, ...choisis]);
+  const enCoursHors = await banqueEnCours(pp);
+  assert.ok(enCoursHors.includes(idModule), "hors périmètre : « banque en cours »");
+  assert.deepEqual(grilleHors.fermes, enCoursHors, "hors périmètre : dans le repli, avec les seuls modules à banque en cours");
   const liensHors = await pp.locator(".grille-pastilles a.pastille-module-corps").evaluateAll((l) => l.map((a) => a.getAttribute("href")));
-  assert.equal(liensHors.length, choisis.length + 1, "hors périmètre : une pastille de plus, ouverte");
-  assert.equal(liensHors[0], `/module/${idModule}/evaluation`, "hors périmètre : la première pastille du parcours");
+  assert.equal(liensHors.length, choisis.length + 1 - enCoursHors.length, "hors périmètre, banque en cours : pas de pastille ouverte de plus");
+  assert.ok(!liensHors.includes(`/module/${idModule}/evaluation`), "hors périmètre, banque en cours : sans lien vers le quiz");
+  const carteHors = pp.locator(`.grille-pastilles > li[data-module='${idModule}']`);
+  const pastilleHors = await lirePastille(carteHors);
+  assert.deepEqual([pastilleHors.etat, pastilleHors.mot, pastilleHors.detail], ["ferme", "Fermé", "banque en cours"], "question 173 : « Fermé · banque en cours »");
+  for (const largeur of [320, 390]) {
+    await pp.setViewportSize({ width: largeur, height: 780 });
+    await detailEntier(carteHors, ".pastille-module", `accueil, banque en cours, ${largeur} px`);
+  }
+  await pp.setViewportSize(vueParcours);
   await pp.goto(BASE + "/module/" + idModule);
   assert.doesNotMatch(await pp.locator(".panneau-titre h1").first().innerText(), /^Ce module/, "hors périmètre : la page du module s'ouvre");
   assert.ok(

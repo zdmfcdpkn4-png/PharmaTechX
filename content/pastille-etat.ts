@@ -86,6 +86,13 @@ export function pastilleDuModule(e: EtatModule): Pastille {
   return PASTILLE_DU_MODULE[e];
 }
 
+/**
+ * Accueil de l'agent : un module dont le tirage de son niveau ne peut pas
+ * encore conclure (question 173, choix a). La raison est écrite en clair,
+ * comme « par le tutorat ».
+ */
+export const PASTILLE_BANQUE_EN_COURS: Pastille = { etat: "ferme", detail: "banque en cours" };
+
 // ─────────────────────────────── avancement d'un agent, vu du tutorat
 
 /** Chaque état de `content/avancement-agent.ts` dans l'un des six — jamais l'état réservé. */
