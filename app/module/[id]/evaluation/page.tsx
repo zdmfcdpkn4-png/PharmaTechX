@@ -124,13 +124,15 @@ export default async function PageEvaluation({
 
       <section className="panneau-titre">
         <h1>Évaluation — {mod.titre}</h1>
-        <p>
-          Seuil {mod.seuilReussite}&nbsp;% ; une erreur à une question éliminatoire invalide le critère, quel que soit le
-          score.
-          {/* Question 122 (choix b) : la phrase d'habilitation quitte l'en-tête de l'évaluation de l'agent ; il la lit
-              au corrigé, sur l'accueil et en pied de page. */}
-          {vue ? null : <> Ce résultat ne vaut pas habilitation : c&apos;est la preuve de l&apos;étape 2 sur 6.</>}
-        </p>
+        {/* Question 172 (choix a) : pour l'agent, la phrase de seuil quitte l'en-tête — ses pastilles et sa règle le
+            disent sous le titre « Régler l'évaluation ». Question 122 (choix b) : la phrase d'habilitation aussi ; il
+            la lit au corrigé, sur l'accueil et en pied de page. */}
+        {vue ? null : (
+          <p>
+            Seuil {mod.seuilReussite}&nbsp;% ; une erreur à une question éliminatoire invalide le critère, quel que soit
+            le score. Ce résultat ne vaut pas habilitation : c&apos;est la preuve de l&apos;étape 2 sur 6.
+          </p>
+        )}
       </section>
 
       <Evaluation

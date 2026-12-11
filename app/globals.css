@@ -834,6 +834,15 @@ fieldset.question {
 .resultat-entete--refuse { border-color: var(--echec); }
 .resultat-entete--indetermine { border-color: #8a5a00; }
 .resultat-entete--non-concluant { border-color: #7b8792; }
+/* Le verdict à la couleur et au pictogramme de son état (question 179, choix
+   a), comme les pastilles (question 106) : vert, rouge, ambre ; le non
+   concluant reste bleu, « En cours ». Le mot porte toujours le sens. */
+.verdict-titre { display: flex; align-items: center; gap: 0.5rem; }
+.verdict-picto { flex: none; width: 0.9em; height: 0.9em; }
+.resultat-entete--acquis .verdict-titre { color: var(--succes); }
+.resultat-entete--refuse .verdict-titre { color: var(--echec); }
+.resultat-entete--indetermine .verdict-titre { color: var(--alerte); }
+.resultat-entete--non-concluant .verdict-titre { color: var(--marque); }
 
 /* Corrigé en pastilles, vue de l'agent (question 117, choix a) : verdict et
    score en grand ; une pastille par question, juste ou fausse — le signe et le
@@ -878,6 +887,15 @@ fieldset.question {
 .reglage-actions { margin-top: 0; }
 .bouton--grand { min-height: calc(var(--cible-large) + 0.5rem); padding: 0 2rem; font-size: var(--taille-19); }
 .reglage-raison { color: var(--texte-doux); font-size: var(--taille-14); }
+/* Identité rattachée en une ligne, sous « M'évaluer » (question 172, choix a) :
+   l'identifiant, puis de quoi se détacher, écrit comme un lien. */
+.reglage-identite { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.25rem; font-size: var(--taille-14); color: var(--texte-doux); }
+.reglage-identite strong { color: var(--texte); }
+.bouton-lien {
+  padding: 0; border: 0; background: transparent; font: inherit; color: var(--marque);
+  text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap;
+}
+.bouton-lien:hover { color: var(--marque-fonce); text-decoration-thickness: 2px; }
 .reglage-agent .aide-repliee .choix-niveau { margin: 0 0 0.5rem; }
 .score { font-size: var(--taille-h1); font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
 
@@ -2247,6 +2265,22 @@ details.bloc .contenu-bloc { padding: 0 1rem 1rem; display: grid; gap: 0.375rem;
   align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
+}
+.barre-passation-detail { flex: 1 1 14rem; min-width: 0; }
+.barre-passation-court { display: none; margin: 0; }
+/* Évaluation, sous 600 px (question 171, choix a) : la barre prenait 215 px
+   sur 844, un quart de l'écran du téléphone. Elle tient sur une ligne,
+   « 3 / 10 » et le bouton ; le titre du module, les pastilles et la légende
+   sont masqués à cette largeur. Le compte court est tu au lecteur d'écran :
+   un texte réservé lui donne la phrase entière. L'entraînement, une question
+   à la fois, garde sa barre. */
+@media (max-width: 37.4375rem) {
+  .barre-passation--evaluation .barre-passation-interne { flex-wrap: nowrap; justify-content: space-between; padding: 0.5rem 1rem; }
+  .barre-passation--evaluation .barre-passation-detail { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .barre-passation--evaluation .barre-passation-court { display: block; flex: 1 1 auto; font-weight: 700; font-size: var(--taille-16); white-space: nowrap; }
+  /* Le bouton garde son libellé entier ; le retour en haut passe au-dessus de la barre. */
+  .barre-passation--evaluation .barre-passation-interne > .bouton { flex: none; }
+  body:has(.barre-passation--evaluation) .retour-haut { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
 }
 
 /* =============================================================================

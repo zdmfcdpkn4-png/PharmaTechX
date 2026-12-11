@@ -28,6 +28,8 @@ import { OrdreQuestion } from "./OrdreQuestion";
 import { TrousQuestion } from "./TrousQuestion";
 import { PastillesQuestions } from "./PastillesQuestions";
 import { Aide } from "./Aide";
+import { PictoEtat } from "./PastilleEtat";
+import { etatDuVerdict } from "@/content/pastille-etat";
 
 /**
  * Moteur d'évaluation.
@@ -1104,21 +1106,8 @@ export function Evaluation({
           Réussite à {seuil}&nbsp;%. Une erreur à une éliminatoire = non acquis ; sous {MIN_QUESTIONS_HABILITATION} questions,
           non concluant.
         </p>
-        {nbADecouvrir > 0 && (
-          <p className="encart">
-            {nbADecouvrir > 1 ? `${nbADecouvrir} schémas à découvrir` : "Un schéma à découvrir"} : s&apos;il est tiré, votre
-            tuteur, assis à côté de vous, juge chaque cache et confirme par son propre code à la validation.
-          </p>
-        )}
-        {identifiant && (
-          <form action={actionDetacher} className="encart">
-            Rattaché à l&apos;identifiant <strong>{identifiant}</strong> : vos évaluations sont conservées sous
-            cet identifiant.{" "}
-            <button type="submit" className="bouton bouton--compact bouton--secondaire">
-              Ce n&apos;est pas moi : me détacher
-            </button>
-          </form>
-        )}
+        {/* Question 172 (choix a) : « M'évaluer » juste après la phrase de règles ; l'identité, en une ligne, et le
+            schéma à découvrir viennent dessous. */}
         <div className="actions reglage-actions">
           <button
             type="button"
@@ -1141,6 +1130,23 @@ export function Evaluation({
           <p className="reglage-raison" role="note">
             « M&apos;évaluer » est fermé : {bilanEvaluation.admises} question{s(bilanEvaluation.admises)} validée
             {s(bilanEvaluation.admises)} à votre niveau, {MIN_QUESTIONS_HABILITATION} requises.
+          </p>
+        )}
+        {identifiant && (
+          <form action={actionDetacher} className="reglage-identite">
+            <span>
+              Rattaché à <strong>{identifiant}</strong>
+            </span>
+            <span aria-hidden="true"> · </span>
+            <button type="submit" className="bouton-lien" aria-label="Ce n'est pas moi : me détacher">
+              Ce n&apos;est pas moi
+            </button>
+          </form>
+        )}
+        {nbADecouvrir > 0 && (
+          <p className="encart">
+            {nbADecouvrir > 1 ? `${nbADecouvrir} schémas à découvrir` : "Un schéma à découvrir"} : s&apos;il est tiré, votre
+            tuteur, assis à côté de vous, juge chaque cache et confirme par son propre code à la validation.
           </p>
         )}
         <Aide titre="Détails">
@@ -1638,6 +1644,13 @@ export function Evaluation({
           : decision.verdictBrut === "indetermine"
             ? "resultat-entete--indetermine"
             : "resultat-entete--non-concluant";
+    // Question 179 (choix a) : le verdict prend la couleur et le pictogramme de son état, comme les pastilles.
+    const titreVerdict = (
+      <>
+        <PictoEtat etat={etatDuVerdict(decision.verdictBrut)} taille={28} className="verdict-picto" />
+        {LIBELLES_VERDICT[decision.verdictBrut]}
+      </>
+    );
     /*
      * Corrigé en pastilles, vue de l'agent (question 117, choix a) : verdict et score en grand, une pastille par
      * question — juste ou fausse, nom lu, lien vers son détail —, seules les ratées dépliées ; la fiche de synthèse
@@ -1650,12 +1663,30 @@ export function Evaluation({
         const el = document.getElementById(`corrige-${n}`);
         if (el instanceof HTMLDetailsElement) el.open = true;
       };
+      // Question 170 (choix a) : la rangée d'actions est reprise sous le verdict et les pastilles, et gardée en bas.
+      const actionsAgent = (position: "haut" | "bas") => (
+        <div className={`actions corrige-actions corrige-actions--${position}`}>
+          {lienSuivant}
+          <Link href="/#rapport" className="bouton bouton--secondaire">
+            Rapport de session
+          </Link>
+          <Link href="/accueil" className="bouton bouton--secondaire">
+            Mes modules
+          </Link>
+          {boutonRatees(
+            resultat.detail.filter((d) => !d.correct).map((d) => d.questionId),
+            "Refaire les ratées",
+          )}
+        </div>
+      );
       return (
         <>
           <div className={`resultat-entete resultat-entete--agent ${classeVerdict}`} role="status">
             <span className="score">{resultat.score}&nbsp;%</span>
             <div>
-              <h2 style={{ margin: 0 }}>{LIBELLES_VERDICT[decision.verdictBrut]}</h2>
+              <h2 className="verdict-titre" style={{ margin: 0 }}>
+                {titreVerdict}
+              </h2>
               <p style={{ margin: ".25rem 0 0" }}>
                 {nombre(resultat.pointsObtenus)} / {resultat.pointsTotal} points — seuil de réussite {seuil}&nbsp;%
               </p>
@@ -1687,6 +1718,8 @@ export function Evaluation({
             </ol>
           </nav>
 
+          {actionsAgent("haut")}
+
           <p className="legende">
             Bande de garde {decision.bandeBasse} à {decision.bandeHaute}&nbsp;% — {resultat.tirage}
             {resultat.reservees && resultat.reservees.posees > 0
@@ -1714,25 +1747,15 @@ export function Evaluation({
           {/* La fiche montrée est celle que le résultat scelle et que le rapport cite (question 59). */}
           <Synthese docs={resultat.fiches ?? syntheses} moduleId={moduleId} signalementPossible={signalementPossible} />
 
+          {/* Espaces insécables dans les guillemets (question 170) : « Mes résultats » ne se coupe plus avant le
+              guillemet fermant. */}
           <p className="encart">
             <strong>Ce résultat ne vaut pas habilitation.</strong> Il constitue la preuve de l&apos;étape 2 sur 6 :
-            émettez le rapport depuis « Mes résultats ». Le compagnonnage et l&apos;évaluation pratique au poste restent à
-            faire.
+            émettez le rapport depuis «&nbsp;Mes résultats&nbsp;». Le compagnonnage et l&apos;évaluation pratique au poste
+            restent à faire.
           </p>
 
-          <div className="actions">
-            {lienSuivant}
-            <Link href="/#rapport" className="bouton bouton--secondaire">
-              Rapport de session
-            </Link>
-            <Link href="/accueil" className="bouton bouton--secondaire">
-              Mes modules
-            </Link>
-            {boutonRatees(
-              resultat.detail.filter((d) => !d.correct).map((d) => d.questionId),
-              "Refaire les ratées",
-            )}
-          </div>
+          {actionsAgent("bas")}
         </>
       );
     }
@@ -1741,7 +1764,9 @@ export function Evaluation({
         <div className={`resultat-entete ${classeVerdict}`} role="status">
           <span className="score">{resultat.score}&nbsp;%</span>
           <div>
-            <h2 style={{ margin: 0 }}>{LIBELLES_VERDICT[decision.verdictBrut]}</h2>
+            <h2 className="verdict-titre" style={{ margin: 0 }}>
+              {titreVerdict}
+            </h2>
             <p style={{ margin: ".25rem 0 0" }}>
               {nombre(resultat.pointsObtenus)} / {resultat.pointsTotal} points — seuil de réussite {seuil}&nbsp;%
               — bande de garde {decision.bandeBasse} à {decision.bandeHaute}&nbsp;% — {resultat.tirage}
@@ -1938,9 +1963,14 @@ export function Evaluation({
 
         {erreur && <p className="encart encart--attention">{erreur}</p>}
 
-        <div className="barre-passation">
+        <div className="barre-passation barre-passation--evaluation">
           <div className="barre-passation-interne">
-            <div style={{ flex: "1 1 14rem", minWidth: 0 }}>
+            {/* Sous 600 px, une ligne (question 171, choix a) : le compte et le bouton ; titre, pastilles et légende
+                restent sur les écrans plus larges. */}
+            <p className="barre-passation-court" aria-hidden="true">
+              {repondues} / {posees.length}
+            </p>
+            <div className="barre-passation-detail">
               <p className="legende" style={{ margin: "0 0 .25rem" }}>
                 {identifiant ? `${identifiant} · ` : ""}{repondues} / {posees.length} questions renseignées — {moduleTitre}
               </p>

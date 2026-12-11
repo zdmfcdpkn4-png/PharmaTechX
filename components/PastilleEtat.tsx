@@ -63,6 +63,30 @@ const PICTOGRAMMES: Record<EtatAffiche, ReactNode> = {
   ),
 };
 
+/**
+ * Le pictogramme seul, décoratif : le titre du verdict d'un corrigé le porte
+ * devant son mot (question 179, choix a).
+ */
+export function PictoEtat({ etat, taille = 14, className }: { etat: EtatAffiche; taille?: number; className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 24"
+      width={taille}
+      height={taille}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {PICTOGRAMMES[etat]}
+    </svg>
+  );
+}
+
 export function PastilleEtat({ pastille }: { pastille: Pastille }) {
   const { etat, detail } = pastille;
   return (

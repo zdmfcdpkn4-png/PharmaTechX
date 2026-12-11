@@ -23,6 +23,7 @@
  */
 import { LIBELLES_ETAT, type EtatModule } from "./tableau";
 import type { EtatAvancement } from "./avancement-agent";
+import type { Verdict } from "@/lib/decision";
 
 // ───────────────────────────────────────────────────────── les six états
 
@@ -114,6 +115,26 @@ export function detailSansMot(mot: string, libelle: string): string {
   const l = libelle.trim();
   const reste = l === mot ? "" : l.startsWith(`${mot} `) ? l.slice(mot.length + 1).trim() : l;
   return reste ? reste.charAt(0).toLowerCase() + reste.slice(1) : "";
+}
+
+// ─────────────────────────────────────────────── verdict d'un corrigé
+
+/**
+ * État de pastille d'un verdict (question 179, choix a, 10/12/2026) : le titre
+ * du corrigé prend la couleur et le pictogramme de cet état, comme les
+ * pastilles — vert « Acquis », rouge « À revoir », ambre « En attente du
+ * tuteur » pour l'indéterminé, bleu « En cours » pour le non concluant
+ * (question 106). Le mot du verdict porte toujours le sens.
+ */
+const ETAT_DU_VERDICT: Record<Verdict, EtatPastille> = {
+  acquis: "acquis",
+  non_acquis: "a-revoir",
+  indetermine: "en-attente",
+  non_concluant: "en-cours",
+};
+
+export function etatDuVerdict(v: Verdict): EtatPastille {
+  return ETAT_DU_VERDICT[v];
 }
 
 // ──────────────────────────────────────────────────────────── nom accessible

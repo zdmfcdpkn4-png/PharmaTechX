@@ -5844,7 +5844,7 @@ Justification : cf. procédure interne.`,
     "mode test : une pastille par question",
   );
   assert.equal(await page.locator("button:has-text('Nouveau tirage'), .actions a:has-text('Revoir le module')").count(), 0, "mode test : corrigé réduit");
-  assert.equal(await page.locator(".actions a:has-text('Mes modules')").getAttribute("href"), "/accueil");
+  assert.equal(await page.locator(".corrige-actions--bas a:has-text('Mes modules')").getAttribute("href"), "/accueil");
   await page.waitForSelector(".encart:has-text('Ce résultat ne vaut pas habilitation')");
   await capture("15e-mode-test-corrige", page.locator("article"));
   const signalerEssai = page.locator("details.corrige-question[open] details.signaler").first();
@@ -7446,7 +7446,8 @@ Source : Procédure statistiques — section 5`;
   await pi.waitForURL(/\/accueil\?progression=ok/);
   // « Ce n'est pas moi : me détacher » reste sur le réglage de l'évaluation, et ramène au rattachement.
   await pi.goto(BASE + "/module/comportement-zac/evaluation");
-  await pi.click("form.encart button:has-text('me détacher')");
+  // Question 172 (choix a) : l'identité tient en une ligne sous « M'évaluer ».
+  await pi.getByRole("button", { name: "Ce n'est pas moi : me détacher" }).click();
   await pi.waitForURL(/\/rattachement$/);
   await pi.fill("#rattachement input[name=code]", "2468");
   await pi.click("#rattachement button:has-text('Rattacher ma progression')");
@@ -7563,6 +7564,14 @@ Source : Procédure statistiques — section 5`;
   // « Ne vaut pas habilitation » à l'écran (question 122) : plus dans l'en-tête de l'évaluation ni dans l'encart du
   // module ; toujours au pied de chaque page (et au corrigé, sur l'accueil : vérifiés à part).
   assert.doesNotMatch(await pi.locator(".panneau-titre").first().innerText(), /ne vaut pas habilitation/, "en-tête de l'évaluation sans la phrase");
+  // Question 172 (choix a) : ni phrase de seuil dans l'en-tête ; « M'évaluer » juste après la phrase de règles ;
+  // l'identité rattachée en une ligne, dessous.
+  assert.doesNotMatch(await pi.locator(".panneau-titre").first().innerText(), /Seuil|éliminatoire/, "question 172 : en-tête sans la phrase de seuil");
+  const ordreReglage = await reglage.evaluate((r) =>
+    [".reglage-regles", ".reglage-actions", ".reglage-identite"].map((s) => r.querySelector(s)?.getBoundingClientRect().top ?? -1),
+  );
+  assert.ok(ordreReglage.every((y, i) => y >= 0 && (i === 0 || y > ordreReglage[i - 1])), "question 172 : règles, « M'évaluer », puis l'identité");
+  assert.match((await reglage.locator(".reglage-identite").innerText()).replace(/\s+/g, " ").trim(), new RegExp(`^Rattaché à ${agentImpose} · Ce n'est pas moi$`));
   await pi.waitForSelector("footer.pied:has-text('ne vaut pas habilitation')");
   await pi.goto(BASE + "/module/comportement-zac");
   assert.doesNotMatch(await pi.locator("article").innerText(), /ne vaut pas habilitation/, "page du module sans la phrase");
@@ -7584,6 +7593,30 @@ Source : Procédure statistiques — section 5`;
     "barre de passation sans la variante « pas un avancement d'habilitation » (question 122)",
   );
   await pi.locator("fieldset.question label.option input").first().check();
+  // Question 171 (choix a) : sous 600 px, la barre de l'évaluation tient sur une ligne — « 1 / 10 » et le bouton ;
+  // titre, pastilles et légende masqués à cette largeur. Mesurée dans la même image.
+  {
+    const vue = pi.viewportSize();
+    await pi.setViewportSize({ width: 390, height: 844 });
+    const b = await pi.evaluate(() => {
+      const r = (s) => document.querySelector(s).getBoundingClientRect();
+      const barre = r(".barre-passation--evaluation");
+      const court = document.querySelector(".barre-passation-court");
+      return {
+        hauteur: barre.height,
+        court: court.textContent.trim(),
+        courtVisible: court.checkVisibility(),
+        detailVisible: document.querySelector(".barre-passation-detail").getBoundingClientRect().width > 1,
+        memeLigne: Math.abs(r(".barre-passation-court").top + r(".barre-passation-court").height / 2 - (r(".barre-passation--evaluation button").top + r(".barre-passation--evaluation button").height / 2)) < 2,
+        total: document.querySelectorAll("fieldset.question").length,
+      };
+    });
+    assert.equal(b.court, `1 / ${b.total}`, "question 171 : le compte court");
+    assert.ok(b.courtVisible && !b.detailVisible && b.memeLigne, "question 171 : une ligne, le compte et le bouton");
+    assert.ok(b.hauteur <= 80, `question 171 : barre d'une ligne (${b.hauteur} px)`);
+    await pi.setViewportSize(vue);
+    assert.equal(await pi.locator(".barre-passation-court").isVisible(), false, "question 171 : sur poste, la barre entière");
+  }
   await pi.click("button:has-text(\"Valider l'évaluation\")");
   await pi.waitForSelector(".recap");
   await pi.click(".recap button:has-text('Valider définitivement')");
@@ -7617,10 +7650,36 @@ Source : Procédure statistiques — section 5`;
   const explicationAgent = (await pi.locator(".resultat-entete--agent + p.encart").innerText()).trim();
   assert.ok(explicationAgent.endsWith("Reprenez le module, puis repassez le quiz."), "agent : nouvelle consigne — " + explicationAgent);
   assert.doesNotMatch(explicationAgent, /tirage/, "agent : plus « Reprise du module puis nouveau tirage »");
-  for (const libelle of ["Rapport de session", "Mes modules"]) {
-    await pi.locator(`.actions a:has-text('${libelle}')`).waitFor();
+  // Question 170 (choix a) : la rangée d'actions est reprise sous le verdict et les pastilles, et gardée en bas.
+  for (const position of ["haut", "bas"]) {
+    for (const libelle of ["Rapport de session", "Mes modules"]) {
+      await pi.locator(`.corrige-actions--${position} a:has-text('${libelle}')`).waitFor();
+    }
+    assert.equal(await pi.locator(`.corrige-actions--${position} a:has-text('Mes modules')`).getAttribute("href"), "/accueil");
   }
-  assert.equal(await pi.locator(".actions a:has-text('Mes modules')").getAttribute("href"), "/accueil");
+  const rangees = await pi.evaluate(() => {
+    const haut = (s) => document.querySelector(s).getBoundingClientRect().top + scrollY;
+    return {
+      pastilles: haut(".corrige-pastilles"),
+      actionsHaut: haut(".corrige-actions--haut"),
+      premiereQuestion: haut(".corrige-question"),
+      actionsBas: haut(".corrige-actions--bas"),
+      // Sans `\s`, qui prendrait aussi les espaces insécables.
+      encart: document.querySelector(".corrige-actions--bas").previousElementSibling.textContent.replace(/[ \n\t]+/g, " "),
+    };
+  });
+  assert.ok(
+    rangees.pastilles < rangees.actionsHaut && rangees.actionsHaut < rangees.premiereQuestion && rangees.premiereQuestion < rangees.actionsBas,
+    "question 170 : actions sous les pastilles, avant les questions, et de nouveau en bas",
+  );
+  // Espaces insécables : « Mes résultats » ne se coupe pas avant son guillemet fermant.
+  assert.ok(rangees.encart.includes("«\u00a0Mes résultats\u00a0»"), "question 170 : espaces insécables dans les guillemets");
+  // Question 179 (choix a) : le verdict à la couleur et au pictogramme de son état — un échec, rouge.
+  const verdict = await entete.locator("h2.verdict-titre").evaluate((h) => ({
+    couleur: getComputedStyle(h).color,
+    picto: Boolean(h.querySelector("svg.verdict-picto path, svg.verdict-picto circle")),
+  }));
+  assert.deepEqual(verdict, { couleur: "rgb(153, 39, 31)", picto: true }, "question 179 : « Critère non acquis » en rouge, avec son pictogramme");
   assert.equal(await pi.locator("button:has-text('Refaire les ratées'), button:has-text('Retravailler')").count(), 0, "sans permission : pas de rejeu des ratées");
   assert.equal(await pi.locator("button:has-text('Nouveau tirage')").count(), 0);
   await capture("corrige-agent", pi.locator("main, article").first());
