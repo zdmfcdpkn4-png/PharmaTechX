@@ -11104,6 +11104,334 @@ sous le titre, 44 px. Captures du tiroir de l'administration à 320, 390 et
 page, trois messages de console attendus (deux 403 et un
 `frame-ancestors`).
 
+## Tableaux : coupure entre les mots, cadre défilant (10/12/2026, question 176, choix a)
+
+**Question.** `table.tableau td { overflow-wrap: anywhere; }` coupait entre deux
+lettres quelconques : « Mes résultats » de l'agent (« Évaluatio-n »,
+« cytotoxiq-ue » à 320 px), fiche de l'agent, fiche d'un rapport (tableau des
+visas), Personnel, Journal (constat D9, point connu b).
+
+**Décidé.** Réponse « a » : la règle du lot 4 pour tous les tableaux — coupure
+entre les mots ; dates, identifiants, numéros, statuts et verdicts
+insécables ; cadre défilant ; `anywhere` réservé aux « Détails » du Journal.
+
+**Coût accepté.** Plus de défilement de côté sur téléphone.
+
+**Fait (11/12/2026).** `app/globals.css` : `table.tableau td` en
+`overflow-wrap: break-word` ; insécables, toute cellule `.insecable`, tout
+`code` (identifiants, empreintes) et toute étiquette (statuts) ; `anywhere`
+ne reste qu'à `.tableau-journal td.journal-details`. Le cadre qui défile est
+celui qui existait : le tableau lui-même sous 48 rem, la carte au-delà
+(`.carte:has(> table.tableau)`), `.tableau-tests-cadre` pour Rapports et
+Tests. Cellules marquées `insecable` : date et résultat de « Ma
+progression » (`components/Progression.tsx`) et de la fiche de l'agent ;
+date, n° et points de la fiche d'un rapport ; dernier rapport, résultat et
+compte de Personnel ; date du Journal.
+
+**Vérifié (11/12/2026).** Tests : règle unique, `anywhere` au seul Journal,
+cellules marquées. Parcours de bout en bout, « Mes résultats » de l'agent à
+320 px : aucun mot coupé dans le tableau, date et résultat sur une ligne, le
+tableau défile dans son cadre, la page ne déborde pas. Captures avant/après à
+320, 390 et 1 280 px, mots coupés relevés sur chaque écran : avant, « Mes
+résultats » (« Évaluation », « cytotoxique »), Personnel, fiche de l'agent,
+fiche d'un rapport et Journal à 320 et 390 px, Journal encore à 1 280 px ;
+après, aucun dans un tableau.
+
+## Rapport de session : la page 1 compactée, jamais les visas seuls (10/12/2026, question 177, choix a)
+
+**Question.** À trois critères, la page 1 demandait 1 032 px pour 1 000 ;
+visas, note et pied partaient seuls en page 2, remplie au quart et sans
+en-tête (constat D10, point connu a).
+
+**Décidé.** Réponse « a » : compacter la page 1 (cases de visa 40 → 30 px,
+légende sur 2 lignes, identification sur 1 ligne) ; au-delà de la marge, le
+dernier critère accompagne les visas en page 2, jamais les visas seuls ; toute
+page de repli reçoit l'en-tête d'une ligne de l'annexe. Revient sur la
+question 111 ; touche les questions 160 et 164.
+
+**Coût accepté.** Case de signature de 8 mm, à vérifier à l'impression.
+
+**Fait (11/12/2026).** `lib/rapport.ts` :
+- cases de visa vides à 30 px (7,9 mm) ;
+- légende des pastilles en deux lignes, 8 pt : les états (« juste » et
+  « faux » sans glose, « partiel », « élim. », « exclue » brièvement), puis
+  les marques E, R, O (`LEGENDE_ETATS`, `LEGENDE_MARQUES`) ;
+- identification sur une ligne : identifiant, nom et prénom, fonction et
+  unité, intitulés à leur largeur minimale ;
+- règle de repli : la fin de la synthèse — le dernier critère d'un rapport de
+  session, la rangée de pastilles d'un rapport individuel — et sa légende
+  sont dans le même bloc insécable que les visas (`.fin-page1`) ;
+- page de repli : la table de la page 1 porte en `thead` l'en-tête d'une ligne
+  de l'annexe (« RAP-… — suite de la synthèse ») ; sur la page 1 même,
+  l'en-tête complet (`.tete-page1`, opaque) le recouvre, remonté de sa hauteur
+  fixe (16 mm et 2 mm de marge).
+La note sous les visas (question 160) et les réservées de chaque critère
+(question 164) restent en page 1.
+
+**Vérifié (11/12/2026).** Tests : cases, deux lignes de légende, une ligne
+d'identification, bloc de fin (dernier critère seul pour un rapport de
+session), en-tête de repli et sa hauteur. Rendus en PDF A4 (Chromium) : le
+rapport de session à trois critères tient en page 1 avec ses visas (11 pages
+avant, 10 après) ; à quatre critères, le quatrième passe en page 2 avec la
+légende et les visas, sous l'en-tête d'une ligne ; le rapport individuel
+tient en page 1. Parcours de bout en bout : identification sur une ligne,
+cases de 30 px au plus. Chaîne complète : voir la question 191.
+
+## Rythme vertical : un écart unique de 24 px (10/12/2026, question 178, choix a)
+
+**Question.** À 1 366 px, de 2 px (deux cartes qui se touchent) à 74 px entre
+deux blocs ; 72 px sous le fil d'habilitation du réglage (constat D11).
+
+**Décidé.** Réponse « a » : un écart unique de 24 px entre blocs
+(`--ecart-bloc`), fil d'habilitation à 12 px de la page.
+
+**Coût accepté.** Écrans plus denses, tout le site à revoir à l'œil.
+
+**Fait (11/12/2026).** `app/globals.css` : `--ecart-bloc` (24 px) et
+`--ecart-titre` (12 px) ; écart de la page (`.page`, 56 px avant) ramené à
+`--ecart-bloc` ; fil d'habilitation à 12 px de la page, par sa marge basse
+(React peut glisser un élément masqué juste après lui). Articles de page
+(administration, module, évaluation, RGPD, hors programme) : marges propres
+des blocs neutralisées, 24 px entre deux blocs, 12 px sous un fil d'Ariane ou
+un titre de section (`.section-titre`, `h2` seul) ; la connexion, en colonne,
+prend `--ecart-bloc` pour écart. Marges posées dans le code et contraires à la
+règle retirées : Codes d'accès (liste sous les filtres), fiche de l'agent
+(quatre blocs), rattachement des questions. Interprétation retenue : le
+« bloc » est l'enfant direct de la page ou d'un article de page ; l'intérieur
+d'une carte ou d'une section garde ses écarts.
+
+**Vérifié (11/12/2026).** Tests : jetons, écart de la page, fil, règles des
+articles. Sonde à 1 280 px sur huit écrans de l'administration : 24 px entre
+blocs, 12 px sous un fil ou un titre (un écart de 8 px, sur Codes d'accès,
+corrigé). Parcours de bout en bout : Personnel, chaque écart mesuré ; réglage
+de l'évaluation, fil d'habilitation à 12 px (72 avant) et 24 px entre l'en-tête
+et la carte du réglage (2 avant). Captures à 320, 390 et 1 280 px.
+
+## États vides : un composant, une phrase (10/12/2026, question 184, choix a)
+
+**Question.** Base vide, administration : en-têtes de colonnes puis « Aucun
+rapport. » / « Aucun test. » ; « Aucun signalement. » hors carte ; Pilotage à
+tuiles nulles et graphiques vides. Seul l'agent sans module lisait quoi faire
+(constat D17).
+
+**Décidé.** Réponse « À » (choix a) : un composant « État vide » unique, une
+phrase d'une ligne, pourquoi c'est vide et quoi faire, lien s'il y a lieu ;
+en-têtes de tableau masqués sans ligne.
+
+**Coût accepté.** Une phrase par écran, à garder sur une ligne (question 123).
+
+**Fait (11/12/2026).** `components/EtatVide.tsx` (paragraphe, ou élément de
+liste) et `content/etats-vides.ts` (phrases, 90 caractères au plus, lien
+compris). Employé par : Rapports, Tests, Signalements, Journal, Personnel
+(derniers rapports), fiche de l'agent, « Ma progression » de l'agent, accueil
+de l'agent sans module, accueil de l'administration (« Aucun rapport n'attend
+votre visa : rien à faire pour l'instant. ») et Pilotage. Un tableau sans
+ligne n'est plus rendu : l'état vide prend sa place. Filtré à vide, la phrase
+est suivie de « Tout afficher » (« Tout effacer » au Journal). Pilotage sans
+rapport au périmètre : une phrase à la place des quatre graphiques ; les
+tuiles restent, leurs zéros étant des faits. Interprétations retenues : les
+listes de gestion hors audit (codes, modules, filières, niveaux, situations,
+statistiques…) gardent leur ligne « Aucun … ne correspond à ces filtres » ;
+les tuiles du Pilotage ne sont pas masquées.
+
+**Vérifié (11/12/2026).** Tests : longueur et forme des phrases, composant
+employé par les neuf écrans, plus de ligne vide sous des en-têtes. Parcours de
+bout en bout : après la purge, « Aucun rapport émis… » sans tableau ni
+en-têtes ; Journal filtré à vide, même forme. Captures de la base vide.
+
+## Journal en mots simples (10/12/2026, question 185, choix a)
+
+**Question.** Actions « progression:code-defini », cibles « agent:AG-020 »,
+« acces:3 », détails en JSON brut, mots coupés dès 1 366 px (constat D18).
+
+**Décidé.** Réponse « À » (choix a) : action en mots (« Code personnel
+défini »), code technique en légende pour la recherche ; cible lisible
+(« AG-020 ») ; détails en liste « clé : valeur » dans un repli.
+
+**Coût accepté.** Une table de libellés à tenir par action.
+
+**Fait (11/12/2026).** `content/journal-libelles.ts` : un libellé par action
+écrite au journal (`LIBELLES_ACTIONS`, 102 actions), action inconnue lue par
+son code ; `cibleLisible` (« agent: » et « rapport: » retirés, « acces:3 » →
+« Code d'accès n° 3 », fiche, dépôt, signalement, programme, module) ;
+`detailsLisibles` (oui/non, « — » pour le vide, objets imbriqués en
+« clé : valeur » sur une ligne). `app/admin/journal/page.tsx` : l'action en
+mots porte le lien de filtre, son code dessous en légende (`code`, insécable) ;
+la cible lisible garde le filtre sur la valeur brute ; les détails dans un
+repli « N détails », fermé ; le filtre « Action » propose les mots, sa valeur
+reste le code. Les clés des détails restent celles du journal.
+
+**Vérifié (11/12/2026).** Tests : toutes les actions passées à `journaliser`
+relevées dans le code ont leur libellé ; cible, détails, page. Parcours de bout
+en bout : « Rapport émis » en mots, code en légende, cible « RAP-… », détails
+repliés puis ouverts en « clé : valeur », plus de JSON ; option du filtre en
+mots.
+
+## Rapport imprimé : logo HdV à 10 mm, 5 mm de blanc (10/12/2026, question 186, choix a)
+
+**Question.** Charte : taille minimum 21 × 10 mm, 5 mm de blanc autour. Mesuré :
+page 1, 6,9 mm de haut et 3,2 mm de blanc ; annexe 5,8 mm (constat D19).
+
+**Décidé.** Réponse « À » (choix a) : rapport imprimé à 10 mm de haut
+(≈ 38 px) en page 1 et en annexe, 5 mm de blanc autour ; écran inchangé tant
+que la communication n'a pas dit que la règle vaut pour l'écran. Revient sur la
+question 163 pour le seul logo HdV.
+
+**Coût accepté.** En-tête d'annexe plus haut ; bandeau de page 1 en tension
+avec la question 177.
+
+**Fait (11/12/2026).** `lib/rapport.ts`. Page 1 : logo à 10 mm, calé en haut
+du bandeau ; le blanc est fourni par la marge de la page au-dessus et à
+gauche, par une marge de 5 mm jusqu'au filet rose et jusqu'au trait de
+séparation. Arrangement qui tient avec la question 177 : le bandeau ne grandit
+pas (64 px avant et après), sa hauteur étant fixée par le coin de droite
+(nom de l'établissement et monogramme, question 187) ; le logo n'ajoute que
+ses 5 mm de blanc à l'intérieur de cette hauteur. Annexe (et page de repli) :
+logo à 10 mm, 5 mm jusqu'au filet et jusqu'au logo voisin ; les deux logos
+d'unité gardent 22 px (question 163). L'en-tête d'annexe passe de 27 à 60 px
+(16 mm et 2 mm de marge), plus que les ≈ 40 px estimés : les 5 mm sous le logo
+s'y ajoutent. Interprétation retenue : « 21 × 10 » lu comme « au moins 10 mm
+de haut » `[à confirmer par la communication]`. Écran inchangé (30 px).
+
+**Vérifié (11/12/2026).** Tests : hauteurs, marges, écran inchangé. Parcours
+de bout en bout, rapport rendu à l'impression : logo de 37,8 px (10 mm) en
+page 1 et en annexe, 5 mm au moins jusqu'au filet, au trait et au logo voisin.
+PDF A4, page 1 et annexe : captures.
+
+## Logo de l'établissement : l'emplacement en haut à droite (10/12/2026, question 187, choix a)
+
+**Question.** Charte : chaque établissement appose son logo, en haut à droite.
+Site et rapport portaient à droite le monogramme « P » ; aucun fichier du logo
+du CHD Vendée (constat D20).
+
+**Décidé.** Réponse « À » (choix a) : logo CHD en haut à droite du rapport
+(page 1) et de l'en-tête du site ; monogramme « P » dessous ; en attendant le
+fichier, emplacement prêt avec le texte « CHD Vendée », sans imitation du
+logo. Revient sur la question 41. Fichier à obtenir auprès de la
+communication (action du demandeur).
+
+**Coût accepté.** En-tête plus chargé ; dépend d'un fichier externe.
+
+**Fait (11/12/2026).** `content/etablissement.ts` (`TEXTE_ETABLISSEMENT`,
+l'endroit où poser le fichier reçu). Site (`app/layout.tsx`,
+`app/globals.css`) : coin `.coin-etablissement`, le nom en texte (14 px, gras,
+bleu) au-dessus du monogramme ; le bandeau garde ses 77 px, le monogramme
+passant de 56 à 37 px. Le lien du monogramme (vers l'accueil, hors tabulation
+et tu au lecteur d'écran) couvre tout le coin : 56 px au doigt, la cible de
+44 px tenue ; le nom de l'établissement est déjà lu dans le bandeau. Rapport, page 1 : coin `.coin`, nom puis monogramme
+(40 px). Interprétations retenues : « dessous » lu comme « en dessous, dans le
+même coin » ; le coin suit la visibilité du monogramme — masqué sous 62 rem
+et de 62 à 66 rem quand la loupe est là, faute de place (questions 129 et
+130) : sur tablette et téléphone, l'en-tête du site ne porte donc pas
+l'emplacement `[à trancher]`. Aucun fichier de logo inventé.
+
+**Vérifié (11/12/2026).** Tests : ordre nom puis monogramme, au site comme au
+rapport ; aucun fichier de logo. Parcours de bout en bout : à 1 280 px, « CHD
+Vendée » à droite du bandeau, au-dessus du monogramme, en-tête de 77 px ;
+rapport rendu à l'impression, même ordre, à droite du titre.
+
+## Rapport imprimé : le pied laissé tel quel (10/12/2026, question 188, choix c)
+
+**Question.** Charte : « CHD Vendée » et adresse en pied, Aptos 9 pt bleu,
+barre de couleur. Le rapport n'a qu'un filet rose sous l'en-tête et un pied
+gris (statut, numéro, empreinte) (constat D21).
+
+**Décidé.** Réponse « C » : laisser. Le rapport est un enregistrement qualité,
+pas un courrier.
+
+**Coût accepté.** Seul support imprimé sans l'adresse.
+
+**Fait.** Rien : le pied du rapport reste tel quel.
+
+## Rapport : Inter embarquée (10/12/2026, question 189, choix a)
+
+**Question.** Pile « Aptos, Inter, … » ; Aptos, police « cloud » de
+Microsoft 365, sans doute pas vue du navigateur ; le rapport n'avait aucun
+`@font-face` : hors du site, il s'imprimait en police système et sa mise en
+page, mesurée en Inter, pouvait bouger (constat D22).
+
+**Décidé.** Réponse « À » (choix a) : le rapport embarque Inter latin
+(`inter-latin-wght-normal.woff2`, 48 Ko, ≈ 65 Ko en `data:`, toutes
+graisses), comme les logos (question 20) ; Aptos garde la tête de pile.
+
+**Coût accepté.** ≈ 65 Ko par rapport et par paquet d'archivage ; Inter n'est
+pas une police de la charte.
+
+**Fait (11/12/2026).** `lib/rapport.ts` : `@font-face` « Inter », graisse
+variable 100 à 900, `font-display: block`, source l'option `police` (data URI)
+ou, à défaut, l'adresse du fichier. `lib/logos.ts` (`policeIncorporee`, lue
+une fois, comme les logos) pour le rendu enregistré
+(`app/admin/rapports/[id]/rendu.ts`, impression et paquet d'archivage) ;
+`telechargerRapport` la lit du site, comme les logos, pour le rapport
+téléchargé sur le poste. Fichier de 48 256 octets, 64 344 caractères encodés.
+Le sous-ensemble latin seul : ✓, ✗ et ½ des pastilles viennent de la police
+de repli, comme avant.
+
+**Vérifié (11/12/2026).** Tests : taille du fichier, règle `@font-face`, repli
+sur l'adresse, rendu et téléchargement. Parcours de bout en bout : rapport
+imprimé porteur d'Inter en data URI, police chargée au rendu.
+
+## Sur-titres en police du texte (10/12/2026, question 190, choix a)
+
+**Question.** Sur-titres de page, titres du tiroir, fil d'habilitation,
+étiquettes de format du quiz, et sur-titre, référence et date du rapport en
+`ui-monospace`, capitales espacées ; la charte ne connaît que Gilroy et Aptos
+(constat D23).
+
+**Décidé.** Réponse « À » (choix a) : police du corps, 14 px, demi-gras,
+capitales légèrement espacées ; chasse fixe réservée à ce qui se recopie
+(AG-001, RAP-…, empreinte, codes d'accès).
+
+**Coût accepté.** Perte d'une signature visuelle ; tous les écrans changent
+d'aspect.
+
+**Fait (11/12/2026).** `app/globals.css` : `.sur-titre` (pages, tiroir, fil
+d'habilitation, visite) en police du texte, 14 px, 600, capitales espacées de
+0,06 em (0,12 avant) ; numéros d'étape du fil d'habilitation en police du
+texte ; `.etiquette--format`, l'allure de l'étiquette de code sans la chasse
+fixe, pour le format d'une question au quiz (`components/Evaluation.tsx`).
+Rapport : sur-titre en police du texte, 9 pt, 600 ; référence et date aussi,
+le numéro « RAP-… » seul en chasse fixe. Interprétation retenue : la liste du
+constat seulement ; restent en chasse fixe, hors de cette liste, les compteurs
+et numéros de pastilles, les signes « + » et « – » des replis, l'étiquette de
+format de l'aperçu d'un dépôt (`ImportQuestions.tsx`) et les codes de module
+(`etiquette--code`) `[à trancher]`.
+
+**Vérifié (11/12/2026).** Tests : règles sans chasse fixe, étiquette du quiz,
+rapport. Parcours de bout en bout : sur-titre à 1 280 px en police du texte,
+14 px, 600, capitales ; rapport imprimé, sur-titre et référence en police du
+texte, numéro en chasse fixe.
+
+## Couleurs dérivées : le rose foncé pour le petit texte (10/12/2026, question 191, choix a)
+
+**Question.** Charte : primaires « déclinées en modifiant l'opacité ». Le site
+emploie aussi `#b41f4d`, `#003f65` et des couleurs d'état. Contrastes sur
+blanc recalculés : `#e82a63` 4,25:1, sous l'AA pour un texte de moins de
+24 px ; `#b41f4d` 6,47:1 ; `#005586` 7,94:1 (constat D24).
+
+**Décidé.** Réponse « À » (choix a) : foncés gardés pour le petit texte,
+soumis à la communication comme « déclinaisons accessibles » ; rose de la
+charte pur pour aplats, filets et texte de 24 px et plus. Soumission à la
+communication : action du demandeur.
+
+**Coût accepté.** Deux roses à l'écran.
+
+**Fait (11/12/2026).** `app/globals.css` : règle écrite avec les jetons ; le
+filet de l'étiquette « important » passe au rose de la charte, son texte reste
+rose foncé. Le reste suivait déjà la règle : aucun texte au rose pur, filets
+et barres au rose pur, rose foncé pour les sur-titres, « obligatoire »,
+l'avertissement d'une question et les fonds qui portent du petit texte blanc
+(« Vous êtes ici », compteur du chemin). Rapport : filets au rose pur,
+sur-titre au rose foncé, inchangés. Interprétation retenue : un fond qui
+porte du petit texte blanc garde le rose foncé (le blanc sur le rose pur fait
+4,25:1). `#003f65` et les couleurs d'état ne changent pas `[à vérifier]`.
+
+**Vérifié (11/12/2026).** Tests : contrastes recalculés (4,25, 6,47, 7,94),
+aucun texte ni filet de la mauvaise teinte, rapport. Chaîne complète du
+11/12/2026 : 635 tests, build, deux passes de 136 étapes (une de plus : lot B
+à 1 280 px) sans erreur de page, trois messages de console attendus (deux 403
+et un `frame-ancestors`).
+
 ## Bilan de l'audit des quatre chantiers (08/12/2026)
 
 Les 35 questions retenues par l'audit (105 à 139, `docs/AUDIT-QUATRE-

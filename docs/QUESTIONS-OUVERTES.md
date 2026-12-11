@@ -412,7 +412,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       sur-titres sans rose.
     - **c** : Rose de la charte partout. Contre : échec AA à 14 px.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser ; soumission
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026 ; soumission
     des déclinaisons à la communication (action du demandeur).
 
 190. **Sur-titres et intitulés en chasse fixe** — posée le 10/12/2026,
@@ -429,7 +429,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **b** : Chasse fixe en casse normale. Contre : écart maintenu.
     - **c** : Laisser. Contre : typographie la plus visible hors charte.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 189. **Police : Aptos peu probable dans le navigateur, rapport sans police
     embarquée** — posée le 10/12/2026, audit de design (D22).
@@ -452,7 +452,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Licence web Gilroy `[à vérifier]`. Contre : coût, délai,
       deux polices.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 188. **Rapport imprimé : bloc adresse et éléments d'identité** — posée le
     10/12/2026, audit de design (D21).
@@ -488,7 +488,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       divergent.
     - **c** : Faire valider l'en-tête actuel. Contre : écart maintenu.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser ; fichier
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026 ; fichier
     du logo CHD à obtenir auprès de la communication (action du
     demandeur).
 
@@ -510,7 +510,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Attendre l'avis de la communication. Contre : le rapport
       circule sous le minimum.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 185. **Journal : codes et JSON bruts** — posée le 10/12/2026, audit de
     design (D18).
@@ -527,7 +527,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       gardé.
     - **c** : Laisser. Contre : l'auditeur lit du JSON.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 184. **États vides : cinq façons de dire « rien »** — posée le 10/12/2026,
     audit de design (D17).
@@ -543,7 +543,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **b** : En-têtes masqués seulement. Contre : forme incohérente.
     - **c** : Laisser. Contre : vide ou panne, on ne sait pas.
 
-    Tranchée le même jour (choix a, réponse « À »). À réaliser.
+    Tranchée le même jour (choix a, réponse « À »). Réalisée le 11/12/2026.
 
 183. **« Rapports à viser » : trois nombres sous les mêmes mots** — posée le
     10/12/2026, audit de design (D16).
@@ -634,7 +634,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       décider écran par écran.
     - **c** : Laisser. Contre : environ 140 px perdus par écran.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026.
 
 177. **Rapport de session à trois critères : visas seuls en page 2** —
     posée le 10/12/2026, audit de design (D10, point connu a).
@@ -653,7 +653,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     - **c** : Règle actuelle et en-tête sur les pages de repli. Contre :
       signature toujours séparée de la synthèse.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser ; touche
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026 ; touche
     les questions 160 et 164.
 
 176. **Mots coupés dans les tableaux** — posée le 10/12/2026, audit de
@@ -671,7 +671,7 @@ telle. Ordre : ce qui change le déploiement en premier.
       tableau.
     - **c** : Césure française. Contre : mots toujours coupés.
 
-    Tranchée le même jour (choix a, réponse « a »). À réaliser.
+    Tranchée le même jour (choix a, réponse « a »). Réalisée le 11/12/2026.
 
 175. **Accueil de l'agent : vignette vide sur 7 modules sur 13** — posée
     le 10/12/2026, audit de design (D8).
@@ -815,7 +815,7 @@ telle. Ordre : ce qui change le déploiement en premier.
     Tranchée le même jour (choix c, réponse « c »), contre la
     recommandation. Sur écran tactile ou étroit, « À faire » devient une
     grille de pastilles sur deux colonnes, cibles de 44 px (52 px en mode
-    zone) ; le nom lu garde le libellé entier. À réaliser.
+    zone) ; le nom lu garde le libellé entier. Réalisée le 11/12/2026.
 
 166. **Sous-session « design du site » : quel périmètre ?** — posée le
     09/12/2026, à la demande d'une sous-session de design.
