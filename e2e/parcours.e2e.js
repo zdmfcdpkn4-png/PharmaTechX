@@ -1749,7 +1749,44 @@ Justification : cf. procédure interne.`,
   assert.ok(htmlNom.includes("porté à l'édition, hors sceau, non enregistré"));
   await captureHtml("04-a4-pseudonyme", html);
   await captureHtml("05-a4-nom-porte", htmlNom);
-  await ok("rapport A4 : pseudonyme en GET, nom porté à l'édition en POST, verdict arbitré, signature incrustée ; note entière sous les visas (question 160) ; trois logos en en-tête d'annexe (question 163)");
+  // Lot B de design, mesuré à l'impression (questions 177, 186, 187, 189, 190).
+  {
+    assert.ok(/@font-face \{ font-family: "Inter";[^}]*src: url\("data:font\/woff2;base64,[A-Za-z0-9+/=]{60000,}"\)/.test(html), "question 189 : Inter latin embarquée en data URI");
+    const p2 = await ctx.newPage();
+    await p2.setContent(html, { waitUntil: "load" });
+    await p2.emulateMedia({ media: "print" });
+    const m = await p2.evaluate(async () => {
+      await document.fonts.ready;
+      const boite = (s) => document.querySelector(s)?.getBoundingClientRect();
+      const hdv = boite(".entete-page img.hdv"), entete = boite(".entete-page"), sep = boite(".entete-page .sep");
+      const hdvA = boite(".entete-annexe img.hdv"), enteteA = boite("table.annexe .entete-annexe"), voisinA = boite("table.annexe .entete-annexe img.pharmaco");
+      const chd = document.querySelector(".entete-page .coin .chd"), p = boite(".entete-page .coin img.pharmaco-p"), t = boite(".entete-page .t");
+      const police = (s) => getComputedStyle(document.querySelector(s)).fontFamily;
+      return {
+        inter: [...document.fonts].some((f) => f.family.replace(/"/g, "") === "Inter" && f.status === "loaded"),
+        hdv: hdv.height, blancFilet: entete.bottom - hdv.bottom, blancSep: sep.left - hdv.right,
+        hdvA: hdvA.height, blancFiletA: enteteA.bottom - hdvA.bottom, blancVoisinA: voisinA.left - hdvA.right,
+        chd: chd?.textContent, chdAuDessus: chd && chd.getBoundingClientRect().bottom <= p.top, chdADroite: chd && chd.getBoundingClientRect().left >= t.right,
+        surTitre: police(".sur-titre"), ref: police(".entete-page .ref"), numero: police(".entete-page .ref .mono"),
+        caseVisa: [...document.querySelectorAll(".visas td.vide")].map((c) => Math.round(c.getBoundingClientRect().height)),
+        lignesIdent: document.querySelectorAll(".ident tr").length,
+      };
+    });
+    await p2.close();
+    const mm = 96 / 25.4;
+    assert.ok(m.inter, "question 189 : la police embarquée est chargée");
+    assert.ok(m.hdv >= 10 * mm - 0.5 && m.hdvA >= 10 * mm - 0.5, `question 186 : logo HdV à 10 mm en page 1 et en annexe (${m.hdv}, ${m.hdvA} px)`);
+    assert.ok(m.blancFilet >= 5 * mm - 0.5 && m.blancSep >= 5 * mm - 0.5, `question 186 : 5 mm de blanc en page 1 (${m.blancFilet}, ${m.blancSep} px)`);
+    assert.ok(m.blancFiletA >= 5 * mm - 0.5 && m.blancVoisinA >= 5 * mm - 0.5, `question 186 : 5 mm de blanc en annexe (${m.blancFiletA}, ${m.blancVoisinA} px)`);
+    assert.equal(m.chd, "CHD Vendée", "question 187 : emplacement du logo de l'établissement, en texte");
+    assert.ok(m.chdAuDessus && m.chdADroite, "question 187 : en haut à droite, le monogramme dessous");
+    assert.doesNotMatch(m.surTitre, /mono/i, "question 190 : sur-titre du rapport en police du texte");
+    assert.doesNotMatch(m.ref, /mono/i, "question 190 : référence et date en police du texte");
+    assert.match(m.numero, /mono/i, "question 190 : le numéro, qui se recopie, en chasse fixe");
+    assert.equal(m.lignesIdent, 1, "question 177 : identification sur une ligne");
+    assert.ok(m.caseVisa.every((h) => h <= 31), `question 177 : cases de visa de 30 px (${m.caseVisa.join(", ")})`);
+  }
+  await ok("rapport A4 : pseudonyme en GET, nom porté à l'édition en POST, verdict arbitré, signature incrustée ; note entière sous les visas (question 160) ; trois logos en en-tête d'annexe (question 163) ; logo HdV à 10 mm et 5 mm de blanc (question 186), emplacement du logo CHD (question 187), Inter embarquée (question 189), sur-titre et référence en police du texte (question 190), identification sur une ligne et cases de visa de 30 px (question 177)");
 
   // 10e. mention de preuve pour la colonne « Outils / Preuve de compétence »
   //      (question 48, choix b) : composée sur un rapport clos, sans empreinte.
@@ -1908,7 +1945,25 @@ Justification : cf. procédure interne.`,
   await page.waitForSelector("code:has-text('export:impression')");
   const journal = await page.content();
   assert.ok(!journal.includes("Apprenant Test"));
-  await ok("journal renseigné : émission, arbitrage, visas, signature, identifiant ; aucun nom");
+  // Question 185 (choix a) : l'action en mots, son code en légende ; la cible sans préfixe ; les détails en
+  // « clé : valeur » dans un repli fermé ; plus de JSON brut.
+  {
+    const ligne = page.locator("table.tableau-journal tbody tr", { has: page.locator("code:text-is('emission-rapport')") }).first();
+    assert.equal((await ligne.locator("td:nth-child(3) > a").innerText()).trim(), "Rapport émis", "question 185 : l'action en mots");
+    assert.equal(await ligne.locator("td:nth-child(3) .legende code").count(), 1, "question 185 : le code en légende");
+    assert.match((await ligne.locator("td:nth-child(4)").innerText()).trim(), /^RAP-\d{4}-\d{4}$/, "question 185 : la cible sans « rapport: »");
+    const repli = ligne.locator("details.journal-repli");
+    assert.equal(await repli.evaluate((d) => d.open), false, "question 185 : détails repliés");
+    await repli.locator("summary").click();
+    assert.ok(await repli.locator("dt", { hasText: "verdict" }).isVisible(), "question 185 : « clé : valeur »");
+    assert.doesNotMatch(await page.locator("table.tableau-journal").innerText(), /[{}]"/, "question 185 : plus de JSON brut");
+    assert.equal(
+      await page.locator("form.filtres-journal select[name=action] option[value='emission-rapport']").evaluate((o) => o.textContent.startsWith("Rapport émis (")),
+      true,
+      "question 185 : le filtre en mots, la valeur reste le code",
+    );
+  }
+  await ok("journal renseigné : émission, arbitrage, visas, signature, identifiant ; aucun nom ; actions en mots, code en légende, cible lisible, détails repliés en « clé : valeur » (question 185)");
 
   // 11b. purge manuelle : purge datée (rien avant aujourd'hui), puis suppression du rapport
   const aujourdhui = new Date().toISOString().slice(0, 10);
@@ -1923,7 +1978,9 @@ Justification : cf. procédure interne.`,
   await page.click("button:has-text('Supprimer définitivement')");
   await page.waitForURL(/ok=purge&n=1/);
   await page.waitForSelector("text=1 rapport supprimé définitivement");
-  await page.waitForSelector("text=Aucun rapport.");
+  // Question 184 (choix a) : plus aucun rapport — la phrase de l'état vide, ni tableau ni en-têtes.
+  await page.locator(".etat-vide", { hasText: "Aucun rapport émis : il en naît un quand un agent émet son évaluation." }).waitFor();
+  assert.equal(await page.locator("table.tableau-rapports, table.tableau-rapports th").count(), 0, "question 184 : en-têtes masqués sans ligne");
   await page.goto(BASE + "/admin/journal");
   await page.waitForSelector("code:has-text('purge-rapport')");
   await ok("purge manuelle : purge datée à vide, confirmation exigée, rapport supprimé et journalisé");
@@ -2875,6 +2932,38 @@ Justification : justification deux.`;
   assert.equal(await hauteurEntete(), 61, "téléphone : l'en-tête garde sa hauteur");
   await page.setViewportSize({ width: 1280, height: 900 });
   await ok("barre de recherche de l'en-tête (question 93, choix b) : champ sur poste, loupe sur tablette, rien sur téléphone, en-tête inchangé ; un clic ouvre l'accès rapide, curseur dans sa recherche, une lettre tapée l'ouvre filtré, Échap rend le focus à la barre");
+
+  // Lot B de design à 1 280 px : coin de l'établissement (question 187), sur-titres en police du texte (question
+  // 190), un écart unique de 24 px entre les blocs de l'administration, 12 px sous un fil ou un titre (question 178).
+  {
+    await page.goto(BASE + "/admin/personnel");
+    const m = await page.evaluate(() => {
+      const boite = (s) => document.querySelector(s)?.getBoundingClientRect();
+      const coin = document.querySelector(".coin-etablissement .logo-etablissement");
+      const visibles = [...document.querySelectorAll("main.page > article > *")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 0);
+      const ecarts = visibles.slice(1).map((e, i) => ({
+        apres: visibles[i].className || visibles[i].tagName,
+        ecart: Math.round(e.getBoundingClientRect().top - visibles[i].getBoundingClientRect().bottom),
+      }));
+      const st = getComputedStyle(document.querySelector(".panneau-titre .sur-titre, .sur-titre"));
+      return {
+        coin: coin?.textContent.trim(),
+        coinAuDessus: coin && coin.getBoundingClientRect().bottom <= boite(".coin-etablissement img.pharmaco-p").top,
+        coinADroite: coin && coin.getBoundingClientRect().left > boite(".bandeau").right,
+        ecarts,
+        surTitre: { police: st.fontFamily, taille: st.fontSize, graisse: st.fontWeight, casse: st.textTransform },
+      };
+    });
+    assert.equal(m.coin, "CHD Vendée", "question 187 : emplacement du logo de l'établissement, en texte");
+    assert.ok(m.coinAuDessus && m.coinADroite, "question 187 : en haut à droite, le monogramme dessous");
+    assert.doesNotMatch(m.surTitre.police, /mono/i, "question 190 : sur-titre en police du texte");
+    assert.deepEqual([m.surTitre.taille, m.surTitre.graisse, m.surTitre.casse], ["14px", "600", "uppercase"], "question 190 : 14 px, demi-gras, capitales");
+    for (const { apres, ecart } of m.ecarts) {
+      const titre = /(^|\s)(fil|section-titre)(\s|$)|^H2$/.test(apres);
+      assert.equal(ecart, titre ? 12 : 24, `question 178 : écart après « ${apres} » (${ecart} px)`);
+    }
+  }
+  await ok("lot B de design à 1 280 px : coin de l'établissement en haut à droite, monogramme dessous (question 187) ; sur-titres en police du texte, 14 px, demi-gras (question 190) ; Personnel, 24 px entre les blocs, 12 px sous un fil ou un titre (question 178)");
 
   // Question 167 (choix c, 10/12/2026) : sur téléphone, « À faire » est une grille de pastilles sur
   // deux colonnes, libellé court et compteur, cibles de 44 px ; le nom lu garde le libellé entier.
@@ -5207,7 +5296,8 @@ Justification : cf. procédure interne.`,
   await page.goto(BASE + `/admin/journal?action=niveau-question&du=${jourParis}&au=${jourParis}`);
   assert.ok((await page.locator("table.tableau tbody code").count()) >= 3, "filtre par jour, à l'heure de Paris");
   await page.goto(BASE + "/admin/journal?du=2000-01-01&au=2000-12-31");
-  await page.locator("table.tableau td", { hasText: "Aucune ligne pour ces filtres." }).waitFor();
+  await page.locator(".etat-vide", { hasText: "Aucune ligne pour ces filtres :" }).waitFor();
+  assert.equal(await page.locator("table.tableau-journal").count(), 0, "question 184 : journal filtré à vide, sans en-têtes");
   await page.click("form.filtres-journal a:has-text('Tout effacer')");
   await page.waitForURL(/\/admin\/journal$/);
   await page.goto(adresseJeton);
@@ -5216,7 +5306,8 @@ Justification : cf. procédure interne.`,
   const ciblesRetenues = (await page.locator("table.tableau tbody td:nth-child(4)").allInnerTexts()).map((c) => c.trim());
   assert.ok(ciblesRetenues.length >= 6 && ciblesRetenues.every((c) => c === idsLot[0]), "par question : ses lignes, elles seules");
   // Une action du tableau filtre sur elle, la question gardée.
-  await page.locator("table.tableau tbody a:has(code:text-is('niveau-question'))").first().click();
+  // Question 185 : l'action se lit en mots, son code en légende dans la même cellule.
+  await page.locator("table.tableau tbody tr:has(code:text-is('niveau-question')) td:nth-child(3) > a").first().click();
   await page.waitForURL(/cible=.*action=|action=.*cible=/);
   assert.ok((await page.locator("table.tableau tbody tr").count()) >= 1, "action et question ensemble");
   await page.goto(BASE + "/admin/journal");
@@ -7613,6 +7704,37 @@ Source : Procédure statistiques — section 5`;
       assert.equal(/s$/.test(libelle.split(" ")[0]), Number(valeur) > 1, `question 181 : « ${valeur} ${libelle} » accordé`);
     }
     assert.equal(r.debord, 0, "question 181 : aucun débord à 390 px");
+    // Question 176 (choix a) : à 320 px, aucun mot du tableau de « Ma progression » coupé entre deux lettres ; trop
+    // large, le tableau défile dans son cadre, la page ne déborde pas. Sans trace, l'état vide, sans en-têtes.
+    await pi.setViewportSize({ width: 320, height: 844 });
+    const t = await pi.evaluate(() => {
+      const table = document.querySelector("#progression table.tableau");
+      if (!table) return { table: false, vide: Boolean(document.querySelector("#progression .etat-vide")), entetes: document.querySelectorAll("#progression th").length };
+      const coupes = [];
+      const w = document.createTreeWalker(table, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        for (const m of n.data.matchAll(/[A-Za-zÀ-ÿ0-9'’]{2,}/g)) {
+          const x = document.createRange();
+          x.setStart(n, m.index);
+          x.setEnd(n, m.index + m[0].length);
+          if (new Set([...x.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size > 1) coupes.push(m[0]);
+        }
+      }
+      const lignes = (td) => {
+        const x = document.createRange();
+        x.selectNodeContents(td);
+        return new Set([...x.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top))).size;
+      };
+      return { table: true, coupes, lignesInsecables: Math.max(1, ...[...table.querySelectorAll("tbody td.insecable")].map(lignes)), defile: getComputedStyle(table).overflowX, debord: document.documentElement.scrollWidth - innerWidth };
+    });
+    if (t.table) {
+      assert.deepEqual(t.coupes, [], "question 176 : aucun mot coupé dans le tableau de « Ma progression » à 320 px");
+      assert.equal(t.lignesInsecables, 1, "question 176 : date et résultat sur une ligne");
+      assert.equal(t.defile, "auto", "question 176 : le tableau défile dans son cadre");
+      assert.equal(t.debord, 0, "question 176 : la page ne déborde pas à 320 px");
+    } else {
+      assert.ok(t.vide && t.entetes === 0, "question 184 : sans trace, l'état vide, sans en-têtes");
+    }
     await pi.setViewportSize(vue);
   }
   assert.equal(await pi.locator(".nav-sections a", { hasText: "Intérimaire test" }).count(), 0, "poste : le programme d'un autre code n'est pas proposé");
@@ -7665,6 +7787,25 @@ Source : Procédure statistiques — section 5`;
   );
   assert.ok(ordreReglage.every((y, i) => y >= 0 && (i === 0 || y > ordreReglage[i - 1])), "question 172 : règles, « M'évaluer », puis l'identité");
   assert.match((await reglage.locator(".reglage-identite").innerText()).replace(/\s+/g, " ").trim(), new RegExp(`^Rattaché à ${agentImpose} · Ce n'est pas moi$`));
+  // Question 178 (choix a) : au réglage, fil d'habilitation à 12 px de la page (72 avant), 24 px entre l'en-tête
+  // et la carte du réglage (2 avant).
+  {
+    const e = await pi.evaluate(() => {
+      const fil = document.querySelector("main.page > .fil-habilitation");
+      let suivant = fil.nextElementSibling;
+      while (suivant && !suivant.checkVisibility()) suivant = suivant.nextElementSibling;
+      const premier = [...suivant.children].find((c) => c.checkVisibility());
+      const panneau = document.querySelector("main.page > article > .panneau-titre");
+      let apres = panneau.nextElementSibling;
+      while (apres && !(apres.checkVisibility() && apres.getBoundingClientRect().height > 0)) apres = apres.nextElementSibling;
+      return {
+        fil: Math.round(premier.getBoundingClientRect().top - fil.getBoundingClientRect().bottom),
+        cartes: Math.round(apres.getBoundingClientRect().top - panneau.getBoundingClientRect().bottom),
+      };
+    });
+    assert.equal(e.fil, 12, `question 178 : fil d'habilitation à 12 px (${e.fil})`);
+    assert.equal(e.cartes, 24, `question 178 : 24 px entre deux blocs (${e.cartes})`);
+  }
   await pi.waitForSelector("footer.pied:has-text('ne vaut pas habilitation')");
   await pi.goto(BASE + "/module/comportement-zac");
   assert.doesNotMatch(await pi.locator("article").innerText(), /ne vaut pas habilitation/, "page du module sans la phrase");
